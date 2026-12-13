@@ -74,8 +74,9 @@ into the page cache. Send a warm-up request before measuring.
 RunPod warns about high memory use (~94% of 175 GiB) after loading. That is mostly page cache of
 the mapped model files, which the kernel can drop, so it is not an out-of-memory risk.
 
-**Cost of this first test:** about 50 minutes of pod time at $2.75/hr (GPU $2.69 + disks), so
-**~$2.30** in total: ~$0.27 for the download, ~$0.25 for loading, the rest for testing.
+**Cost of this first test:** **~$2.15** for ~50 minutes of pod
+time at $2.75/hr (GPU $2.69 + disks): ~$0.27 for the download, ~$0.25 for loading, the rest for
+testing.
 
 To compare another quant or setting, run both scripts with a new label and compare
 `results/<label>/summary.json`:
