@@ -541,6 +541,51 @@ the only cost that scales with use; the download and model load come on top once
 - Download speed varies a lot between machines (240-3,136 MB/s), so the once-per-pod cost ranges
   from a few minutes to almost half an hour of GPU time. Check the average MB/s in the pod log.
 
+### Owning vs renting (indicative)
+
+Is it cheaper to buy a server like the 2-GPU pod? A rough calculation, not a quote. Prices are list
+prices from the configurator at [primeline-solutions.com](https://www.primeline-solutions.com/)
+(December 2026), net of VAT. **We did not negotiate and did not compare other shops**; both can
+lower the price.
+
+Server: Gigabyte G294-Z41 with 2× AMD EPYC 9335 (32 cores each), 2× RTX PRO 6000 Blackwell
+Server Edition, 1.92 TB NVMe, 36 months parts replacement.
+
+| Item | Net price |
+|---|---|
+| Server with 512 GB RAM (4× 128 GB) | €67,698 |
+| RAM upgrade to 768 GB (12× 64 GB), see note below | +€11,600 |
+| Network (10 GbE adapter, switch) and UPS, our guess | +€2,000 |
+| **Total** | **€81,298** |
+
+**RAM layout matters.** 4 modules on two sockets use only 4 of 24 memory channels. With
+`LLAMA_N_CPU_MOE=6`, some expert weights are read from RAM for every token, so low bandwidth slows
+decoding (by our estimate up to about a quarter). 12 modules triple the bandwidth and leave room
+for UD-Q4_K_XL with the Q6_K Engram table (459 GB). 24 modules (+€44,000) are not worth it.
+
+Assumptions:
+
+- Electricity €0.28/kWh (business tariff in Germany). The server draws about 1.0 kW during
+  inference and 0.3 kW idle, our estimate, not measured.
+- Written off evenly over 3 years (the warranty) or 5 years. No resale value, financing or taxes.
+- 1 € = $1.10.
+- **Not included:** server room or colocation, air conditioning (adds roughly 30-50% to the
+  electricity), maintenance and admin time. The server is too loud for an office.
+
+| | 3 years | 5 years |
+|---|---|---|
+| Hardware per hour, running 24/7 | €3.09 | €1.86 |
+| Electricity under load | €0.28 | €0.28 |
+| **Total per hour at 24/7 use** | **€3.37 = $3.71** | **€2.14 = $2.35** |
+| RunPod 2-GPU pod, Secure Cloud | $5.44 | $5.44 |
+| **Break-even: use per day** | **about 16 h (67%)** | **about 10 h (41%)** |
+
+The break-even assumes the server stays on and idles when unused; RunPod bills only while the pod
+runs. Below 10-16 hours of real use per day, renting is cheaper. For test sessions like ours (a few
+hours a week, $5-20 each) it is far cheaper. On Community Cloud (2× $1.69 instead of 2× $2.69) the
+break-even rises further. Owning pays off for constant load, or when data must not leave the
+building.
+
 ## Updating llama.cpp
 
 Change the image tag in the template. Not every llama.cpp build has an image; the available tags are
