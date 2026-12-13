@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-13
+
+First release. Experimental: every setup was measured on one pod.
+
+### Added
+
+- RunPod template that runs DeepSeek-V4.1-Flash (Unsloth GGUF) with llama.cpp's `llama-server`
+  (official image `server-cuda-b13186`) and an OpenAI-compatible API on port 8000. No custom
+  Docker image: the start command fetches `start.sh` from this repo.
+- `start.sh`: downloads the selected quant to the volume (`DS_QUANT`, default UD-Q2_K_XL), logs
+  download speed and its GPU cost, and starts `llama-server` with experts split between GPU and
+  system RAM (`LLAMA_N_CPU_MOE`).
+- `DS_DRAFT`: optional DSpark speculative decoding with the Q8_0 or BF16 drafter.
+- `DS_ENGRAM`: swaps the quant's MXFP8 Engram table, which mainline llama.cpp reads wrongly, for
+  Q6_K, Q5_K or IQ4_NL from the repo's `engram/` folder.
+- `scripts/axel_suite.py`: the Axel Labs tests (pelican SVG, 18 short prompts, needle in a long
+  log), with `--effort` for thinking and `--repeat` for several pelican runs.
+- `scripts/eval.py` (GSM8K) and `scripts/bench.sh` (prompt and decode speed).
+- `runpod-template.md`: the template README, plus template setup in the README.
+- Results for UD-Q2_K_XL on 1 and 2 RTX PRO 6000 (with and without DSpark), UD-Q4_K_XL on 3 with
+  DSpark (thinking off and on), and UD-Q8_K_XL on 4 with everything in VRAM.
+- Reference pelicans from Claude Opus, Sonnet, Fable and Haiku, and a frame-by-frame animation
+  check against Axel Labs' result.
+- Cost per result, and an indicative owning vs renting comparison.
+- MIT license.
+
+[Unreleased]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/AWolf81/runpod-deepseek-v41-flash/releases/tag/v0.1.0

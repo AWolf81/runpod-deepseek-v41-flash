@@ -1,15 +1,27 @@
 # DeepSeek-V4.1-Flash on a RunPod Pod (llama.cpp)
 
-Run the 748B-parameter DeepSeek-V4.1-Flash on one rented RTX Pro 6000 and use it through an
+[![Release](https://img.shields.io/github/v/release/AWolf81/runpod-deepseek-v41-flash?include_prereleases)](https://github.com/AWolf81/runpod-deepseek-v41-flash/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Status: experimental](https://img.shields.io/badge/status-experimental-orange)](#results)
+[![llama.cpp b13186](https://img.shields.io/badge/llama.cpp-b13186-informational)](https://github.com/ggml-org/llama.cpp/releases/tag/b13186)
+[![RunPod template](https://img.shields.io/badge/RunPod-template-673ab7)](#1-create-the-template-once)
+
+Run the 748B-parameter DeepSeek-V4.1-Flash on rented RTX PRO 6000 cards and use it through an
 OpenAI-compatible API. There is no Docker image to build: the RunPod template uses the official
 llama.cpp image and runs [start.sh](start.sh) from this repo. You set the options as environment
 variables when you create the pod.
 
+**Recommended: 2× RTX PRO 6000 with DSpark speculative decoding** (`DS_DRAFT=Q8_0`,
+`LLAMA_N_CPU_MOE=6`, `LLAMA_EXTRA_ARGS=--tensor-split 55,45`). It decodes at 66-86 tok/s for
+about $5.44/hr, the lowest cost per token of all setups we measured, and faster than a 4-GPU pod
+with the whole model in VRAM. One GPU works too (25-30 tok/s, experts in system RAM). See
+[Results](#results) and [Cost per result](#cost-per-result).
+
 > [!WARNING]
-> **Experimental.** Tested on 2026-12-13 with UD-Q2_K_XL on 1× RTX PRO 6000 (25-30 tok/s) and
-> 2× RTX PRO 6000 (55-59 tok/s, 66-85 tok/s with DSpark), and with UD-Q4_K_XL on 3× RTX PRO 6000
-> with DSpark (68-87 tok/s), see [Results](#results). Other quants are untested, and each setup was
-> measured on one pod only. Please open an issue with your results.
+> **Experimental.** Tested on 2026-12-13 on seven pods: UD-Q2_K_XL on 1× RTX PRO 6000
+> (25-30 tok/s) and 2× (55-59 tok/s, 66-86 tok/s with DSpark), UD-Q4_K_XL on 3× with DSpark
+> (68-87 tok/s) and UD-Q8_K_XL on 4× with everything in VRAM (48 tok/s), see [Results](#results).
+> Other quants are untested, and each setting ran on one pod. Please open an issue with your results.
 
 The model is split three ways:
 
@@ -37,7 +49,7 @@ tools. It is not a reproduction, so don't expect the same numbers:
 
 ## Results
 
-Tested 2026-12-13 with image `server-cuda-b13186`, Secure Cloud, on six pods (UD-Q2_K_XL unless
+Tested 2026-12-13 with image `server-cuda-b13186`, Secure Cloud, on seven pods (UD-Q2_K_XL unless
 noted):
 
 - **1× RTX PRO 6000** Blackwell Server Edition, 188 GB RAM, 32 vCPUs (EPYC 9554), $2.69/hr:
@@ -46,6 +58,7 @@ noted):
   `LLAMA_EXTRA_ARGS=--tensor-split 55,45`, 64K context.
 - **2× RTX PRO 6000 + DSpark**, same pod type: `LLAMA_N_CPU_MOE=6`, the same tensor split,
   `DS_DRAFT=Q8_0` ([speculative decoding](#speculative-decoding-dspark), 3 tokens per step).
+  A second pod (566 GB RAM) with the same settings ran four more pelicans with thinking off (shown under [Thinking on](#thinking-on)).
 - **3× RTX PRO 6000 + DSpark, UD-Q4_K_XL** (original MXFP4 experts, Q6_K Engram table), 565 GB RAM,
   48 vCPUs, $8.07/hr: `DS_QUANT=UD-Q4_K_XL`, `DS_ENGRAM=Q6_K`, `DS_DRAFT=Q8_0`,
   `LLAMA_N_CPU_MOE=5`, `--tensor-split 40,30,30`. See [Closest to Axel Labs](#closest-to-axel-labs-ud-q4_k_xl-on-3-gpus).
