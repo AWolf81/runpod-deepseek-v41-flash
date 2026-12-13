@@ -1,18 +1,37 @@
-# DeepSeek-V4.1-Flash (llama.cpp) — experimental
+# DeepSeek-V4.1-Flash (llama.cpp) — v0.1.0, experimental
 
-Serves DeepSeek-V4.1-Flash (Unsloth GGUF, UD-Q2_K_XL) with llama.cpp's `llama-server`
-on port 8000, OpenAI-compatible API. **Experimental.** Tested 2026-12-13: 25-30 tok/s on 1 GPU, 55-59 tok/s on 2 GPUs, up to 85 tok/s with DSpark, see the repo for benchmarks.
+## Settings: pick the number of GPUs first
 
-Full docs: https://github.com/AWolf81/runpod-deepseek-v41-flash
+| | **2× RTX PRO 6000 (recommended, template default)** | 1× RTX PRO 6000 |
+|---|---|---|
+| GPU count when deploying | **2** | 1 |
+| `DS_DRAFT` | `Q8_0` | remove it |
+| `LLAMA_N_CPU_MOE` | `6` | `24` |
+| `LLAMA_EXTRA_ARGS` | `--tensor-split 55,45` | remove it |
+| `GPU_PRICE_PER_HR` (download cost in the log) | `5.44` | `2.75` |
+| Decode speed | 66-86 tok/s | 25-30 tok/s |
+| Cost (Secure Cloud) | about $5.44/hr | about $2.75/hr |
 
-## Before deploying
-- GPU: RTX PRO 6000 (96 GB), CUDA 12.8+ driver
-- Volume disk: 400 GB at `/workspace` (not a network volume)
-- Set `LLAMA_API_KEY` (required) and optionally `HF_TOKEN`
+The template is set for **2 GPUs**. Deploying it unchanged on 1 GPU runs out of memory while
+loading: change the variables in the right column under "Edit Template" before deploying.
+
+Both: RTX PRO 6000 (96 GB), CUDA 12.8+ driver, **400 GB Volume disk** at `/workspace` (not a
+network volume), and a RunPod secret `LLAMA_API_KEY` (required, protects your endpoint).
+`HF_TOKEN` is optional and not set (the model repo is public); add it if you have one.
+
+RAM is assigned per GPU and the deploy page cannot filter on it. To get enough, deploy with the
+REST API and `minRAMPerGPU` (2 GPUs: 100, 1 GPU: 150), see "Create a pod" in the repo README.
+
+---
+
+Serves DeepSeek-V4.1-Flash (Unsloth GGUF, UD-Q2_K_XL) with llama.cpp's `llama-server` on port
+8000, OpenAI-compatible API. **Experimental.** Tested 2026-12-13.
+Full docs and benchmarks: https://github.com/AWolf81/runpod-deepseek-v41-flash
 
 ## First boot
-Downloads ~335 GB to `/workspace/models` (the log shows time, speed and GPU cost).
-Later boots of the same pod reuse it. Terminating deletes it.
+Downloads ~343 GB (model + drafter; 335 GB without drafter) to `/workspace/models`; the log shows
+time, speed and GPU cost. Download speed varies by host (240-3,136 MB/s seen). Later boots of the
+same pod reuse it. Terminating deletes it.
 
 ## Use
     curl https://<pod-id>-8000.proxy.runpod.net/v1/chat/completions \
@@ -20,11 +39,15 @@ Later boots of the same pod reuse it. Terminating deletes it.
       -d '{"model":"deepseek-v4.1-flash","stream":true,"messages":[{"role":"user","content":"Hi"}]}'
 
 Use streaming: the RunPod proxy cuts requests that take longer than 100 s.
+Web UI: `https://<pod-id>-8000.proxy.runpod.net/` (asks for the API key).
+Thinking: `"chat_template_kwargs": {"thinking_mode": "chat"}` (off, fastest) or
+`{"thinking_mode": "thinking", "reasoning_effort": 100}` (best quality, much slower).
 
-## Tuning
-`LLAMA_N_CPU_MOE` (default 28) is how many expert layers stay in system RAM.
-Lower = faster, but needs more VRAM. 24 tested best on a 96 GB card (25-30 tok/s).
-2 GPUs: `LLAMA_N_CPU_MOE=4` and `LLAMA_EXTRA_ARGS=--tensor-split 55,45` (55-59 tok/s).
-2 GPUs + speculative decoding (recommended): add `DS_DRAFT=Q8_0` and use `LLAMA_N_CPU_MOE=6` (66-85 tok/s).
-Closest to the original weights: 3 GPUs, 500 GB volume, `DS_QUANT=UD-Q4_K_XL`, `DS_ENGRAM=Q6_K`,
-`DS_DRAFT=Q8_0`, `LLAMA_N_CPU_MOE=5`, `LLAMA_EXTRA_ARGS=--tensor-split 40,30,30` (68-87 tok/s).
+## Other setups
+- 2 GPUs without drafter: remove `DS_DRAFT`, `LLAMA_N_CPU_MOE=4` (55-59 tok/s).
+- Closest to the original weights: 3 GPUs, 500 GB volume, `DS_QUANT=UD-Q4_K_XL`, `DS_ENGRAM=Q6_K`,
+  `DS_DRAFT=Q8_0`, `LLAMA_N_CPU_MOE=5`, `LLAMA_EXTRA_ARGS=--tensor-split 40,30,30` (68-87 tok/s).
+
+`LLAMA_N_CPU_MOE` is how many expert layers stay in system RAM: lower is faster but needs more VRAM.
+Set options with the variables above and `LLAMA_EXTRA_ARGS`; `LLAMA_ARG_*` variables are
+overridden by the flags the start script passes.

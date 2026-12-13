@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- REST API deploy example with `minRAMPerGPU` (RunPod assigns RAM per GPU; the deploy page and
+  `runpodctl` cannot filter on it).
+- Notes on llama-server's web UI and on `LLAMA_ARG_*` variables.
+
+### Changed
+
+- Template defaults are now the recommended 2-GPU + DSpark setup (`DS_DRAFT=Q8_0`,
+  `LLAMA_N_CPU_MOE=6`, `LLAMA_EXTRA_ARGS=--tensor-split 55,45`). The template README starts with
+  the 1-GPU and 2-GPU settings side by side.
+- The template no longer sets `HF_TOKEN` (it referenced a secret), so deploying does not fail
+  without that secret. Add it per pod if you have one.
+- Minimum vRAM in the template's GPU compatibility: 96 GB.
+
 ## [0.1.0] - 2026-12-13
 
 First release. Experimental: every setup was measured on one pod.

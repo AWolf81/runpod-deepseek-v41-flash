@@ -260,15 +260,20 @@ Or with [runpodctl](https://docs.runpod.io/runpodctl/overview):
 
 ```bash
 runpodctl template create \
-  --name deepseek-v41-flash \
+  --name "deepseek-v41-flash v0.1.0" \
   --image ghcr.io/ggml-org/llama.cpp:server-cuda-b13186 \
   --container-disk-in-gb 20 --volume-in-gb 400 --volume-mount-path /workspace \
   --ports "8000/http,22/tcp" --port-labels "8000=api,22=ssh" \
-  --env '{"LLAMA_API_KEY":"{{ RUNPOD_SECRET_LLAMA_API_KEY }}","HF_TOKEN":"{{ RUNPOD_SECRET_HF_TOKEN }}","LLAMA_N_CPU_MOE":"28"}' \
+  --env '{"LLAMA_API_KEY":"{{ RUNPOD_SECRET_LLAMA_API_KEY }}","DS_DRAFT":"Q8_0","LLAMA_N_CPU_MOE":"6","LLAMA_EXTRA_ARGS":"--tensor-split 55,45","GPU_PRICE_PER_HR":"5.44"}' \
   --docker-entrypoint "bash,-c" \
   --docker-start-cmd "curl -fsSL https://raw.githubusercontent.com/AWolf81/runpod-deepseek-v41-flash/main/start.sh -o /start.sh && exec bash /start.sh" \
   --readme "$(cat runpod-template.md)"
 ```
+
+These variables are the recommended [2 GPUs + DSpark](#speculative-decoding-dspark) setup; deploy
+the template with 2 GPUs. For 1 GPU, remove `DS_DRAFT` and `LLAMA_EXTRA_ARGS` and set
+`LLAMA_N_CPU_MOE=24` when you create the pod. Without any of them, `start.sh` falls back to its
+1-GPU defaults (`LLAMA_N_CPU_MOE=28`, no drafter).
 
 Run it from the repo root: [runpod-template.md](runpod-template.md) is the README shown in RunPod
 when someone picks the template. To refresh it on an existing template:
@@ -281,22 +286,23 @@ GPU Compatibility):
 - **Recommended GPUs:** RTX PRO 6000.
 - **Advanced compatibility settings:**
   - Allowed CUDA versions: 12.8 and newer only (the image needs a 12.8+ driver).
-  - Minimum vRAM: 80 GB (the GPU part needs ~68 GiB at `LLAMA_N_CPU_MOE=28`). This already
-    excludes smaller cards, so the incompatible list can stay empty. Use 96 to allow only
-    RTX PRO 6000 class and larger.
+  - Minimum vRAM: 96 GB. RunPod checks this per GPU, not per pod, so it cannot require two cards;
+    the GPU count is chosen when deploying. 96 allows only RTX PRO 6000 class and larger.
   - Minimum RAM: 150 GB (~127 GB of experts live in system RAM at `LLAMA_N_CPU_MOE=28`).
 
 `{{ RUNPOD_SECRET_LLAMA_API_KEY }}` reads a RunPod secret named `LLAMA_API_KEY` (Settings →
 Secrets). Use an upper-case secret name: the template editor's secret picker did not find a
-lower-case one. `HF_TOKEN` works the same way; drop it from `--env` if you have no such secret.
-You can also type the key in when you create the pod.
+lower-case one. You can also type the key in when you create the pod. The template does not
+set `HF_TOKEN`, so deploying never fails on a missing secret; add it when you create the pod
+(a token or `{{ RUNPOD_SECRET_HF_TOKEN }}`) if you want higher Hugging Face rate limits. The
+Unsloth repo is public.
 
 Use the **volume disk**, not a network volume. Engram rows are read from disk during generation,
 and the latency of a network volume would slow down decoding.
 
 ### 2. Create a pod
 
-Pods → Deploy → **RTX Pro 6000** (96 GB VRAM, ~188 GB RAM, 16-32 vCPUs) → select the template →
+Pods → Deploy → **2× RTX Pro 6000** (96 GB VRAM each) → select the template →
 **Edit Template** → set the environment variables for this pod. The host's driver has to support
 CUDA 12.8 or newer.
 
@@ -307,13 +313,14 @@ here:
 runpodctl pod create \
   --template-id <template-id> \
   --gpu-id "NVIDIA RTX PRO 6000 Blackwell Server Edition" \
+  --gpu-count 2 \
   --min-cuda-version 12.8 \
   --name deepseek-v41-flash \
   --wait-for running
 ```
 
 `--gpu-id "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"` is the other 96 GB variant.
-For two GPUs add `--gpu-count 2` and see [Two GPUs](#two-gpus). `--env` replaces all of the
+For one GPU use `--gpu-count 1` and the 1-GPU variables above. `--env` replaces all of the
 template's variables instead of adding to them, so repeat `LLAMA_API_KEY` and `HF_TOKEN` when you
 use it. Download speed depends on the machine: 965 MB/s on the first test pod, 190-240 MB/s on
 the next two, with and without `HF_TOKEN`.
@@ -334,6 +341,21 @@ minute, and at the end:
 
 On the first test pod this took 347 s (965 MB/s), and loading took another 5.5 minutes.
 
+**With a RAM filter (REST API).** RunPod assigns system RAM per GPU, and neither the deploy page
+nor `runpodctl pod create` can filter on it. The REST API can, with `minRAMPerGPU` (GB per GPU):
+
+```bash
+curl -X POST https://rest.runpod.io/v1/pods \
+  -H "Authorization: Bearer $RUNPOD_API_KEY" -H "Content-Type: application/json" \
+  -d '{"templateId":"<template-id>","name":"deepseek-v41-flash","cloudType":"SECURE",
+       "gpuTypeIds":["NVIDIA RTX PRO 6000 Blackwell Server Edition","NVIDIA RTX PRO 6000 Blackwell Workstation Edition"],
+       "gpuCount":2,"minRAMPerGPU":100,"allowedCudaVersions":["12.8","12.9","13.0"]}'
+```
+
+Use `"gpuCount":1,"minRAMPerGPU":150` for one GPU: at `LLAMA_N_CPU_MOE=24` about 110 GB of experts
+live in system RAM, and the Engram table runs faster when it fits in the page cache too. With
+2 GPUs only 6 expert layers are in RAM. Our 2-GPU pods had 377 and 566 GB.
+
 ### 3. Test it
 
 `/health` answers 200 when the model is ready. Then:
@@ -347,7 +369,8 @@ curl "$BASE_URL/v1/chat/completions" \
   -d '{"model":"deepseek-v4.1-flash","stream":true,"messages":[{"role":"user","content":"Hi"}]}'
 ```
 
-Any OpenAI-compatible client can use `$BASE_URL/v1`. **Turn streaming on:** the RunPod proxy closes
+Any OpenAI-compatible client can use `$BASE_URL/v1`. llama-server's chat web UI is at
+`$BASE_URL/` and asks for the API key. **Turn streaming on:** the RunPod proxy closes
 a request that has not answered after 100 seconds (HTTP 524), and a long non-streamed answer takes
 longer than that.
 
@@ -356,7 +379,7 @@ longer than that.
 | Variable | Default | |
 |---|---|---|
 | `LLAMA_API_KEY` | none, **required** | The proxy URL is public. Create one with `openssl rand -hex 32` |
-| `HF_TOKEN` | none | Only raises Hugging Face rate limits |
+| `HF_TOKEN` | not set | Optional. Only raises Hugging Face rate limits |
 | `DS_QUANT` | `UD-Q2_K_XL` | Folder name in the GGUF repo, see [Quants](#quants) |
 | `LLAMA_N_CPU_MOE` | `28` | See [Tuning](#tuning) |
 | `LLAMA_CTX_SIZE` | `65536` | Shared by all parallel slots |
@@ -372,6 +395,10 @@ longer than that.
 | `PUBLIC_KEY` | set by RunPod | Starts SSH, see below |
 
 [.env.example](.env.example) lists the common ones.
+
+llama-server also reads `LLAMA_ARG_*` variables (for example `LLAMA_ARG_CTX_SIZE`), but
+`start.sh` passes most of those settings as flags, and flags win. Use the variables above, and
+`LLAMA_EXTRA_ARGS` for anything else.
 
 ### SSH (optional)
 
