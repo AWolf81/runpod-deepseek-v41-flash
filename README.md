@@ -103,11 +103,10 @@ so decode drops to about 55 tok/s. One effort 100 run used 64,610 of the 65,536 
 set `LLAMA_CTX_SIZE=131072` for effort 100. The thinking text of every run is in
 [results/](results/) (`pelican-N_reasoning.txt`).
 
-| Effort 75, run 1 | Effort 75, run 2 | Effort 75, run 3 |
-|---|---|---|
-| ![Pelican, thinking effort 75, run 1](docs/pelican-UD-Q4_K_XL-think75-1.svg) | ![Pelican, thinking effort 75, run 2](docs/pelican-UD-Q4_K_XL-think75-2.svg) | ![Pelican, thinking effort 75, run 3](docs/pelican-UD-Q4_K_XL-think75-3.svg) |
-| **Effort 100, run 1** | **Effort 100, run 2** | **Effort 100, run 3** |
-| ![Pelican, thinking effort 100, run 1](docs/pelican-UD-Q4_K_XL-think100-1.svg) | ![Pelican, thinking effort 100, run 2](docs/pelican-UD-Q4_K_XL-think100-2.svg) | ![Pelican, thinking effort 100, run 3](docs/pelican-UD-Q4_K_XL-think100-3.svg) |
+<table>
+<tr><td align="center"><b>Effort 75, run 1</b><br><img src="docs/pelican-UD-Q4_K_XL-think75-1.svg" width="260" alt="Pelican, thinking effort 75, run 1"></td><td align="center"><b>Effort 75, run 2</b><br><img src="docs/pelican-UD-Q4_K_XL-think75-2.svg" width="260" alt="Pelican, thinking effort 75, run 2"></td><td align="center"><b>Effort 75, run 3</b><br><img src="docs/pelican-UD-Q4_K_XL-think75-3.svg" width="260" alt="Pelican, thinking effort 75, run 3"></td></tr>
+<tr><td align="center"><b>Effort 100, run 1</b><br><img src="docs/pelican-UD-Q4_K_XL-think100-1.svg" width="260" alt="Pelican, thinking effort 100, run 1"></td><td align="center"><b>Effort 100, run 2</b><br><img src="docs/pelican-UD-Q4_K_XL-think100-2.svg" width="260" alt="Pelican, thinking effort 100, run 2"></td><td align="center"><b>Effort 100, run 3</b><br><img src="docs/pelican-UD-Q4_K_XL-think100-3.svg" width="260" alt="Pelican, thinking effort 100, run 3"></td></tr>
+</table>
 
 ### Axel Labs tests
 
