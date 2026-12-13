@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14202e"/>
+      <stop offset="0.7" stop-color="#3b5b7a"/>
+      <stop offset="1" stop-color="#6d8ea8"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2d33"/>
+      <stop offset="1" stop-color="#1c1d21"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#76b900" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#76b900" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff9a2e"/>
+      <stop offset="1" stop-color="#e06a00"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <circle cx="680" cy="90" r="34" fill="#f3efe0" opacity="0.85"/>
+  <rect y="418" width="800" height="82" fill="url(#road)"/>
+  <rect y="416" width="800" height="4" fill="#4a4d55"/>
+
+  <!-- Road markings flying past -->
+  <line x1="0" y1="458" x2="800" y2="458" stroke="#f5f5f5" stroke-width="4" stroke-dasharray="46 34Z">
+    <animate attributeName="stroke-dasharray" values="46 34" dur="1s" repeatCount="indefinite"/>
+  </line>
+  <g stroke="#f5f5f5" stroke-width="4" stroke-dasharray="46 34" opacity="0.9">
+    <line x1="0" y1="458" x2="800" y2="458">
+      <animate attributeName="stroke-dashoffset" from="0" to="-80" dur="0.4s" repeatCount="indefinite"/>
+    </line>
+  </g>
+  <g stroke="#ffffff" stroke-width="2" opacity="0.35" stroke-linecap="round">
+    <line x1="0" y1="440" x2="60" y2="440"><animate attributeName="x1" from="820" to="-80" dur="0.7s" repeatCount="indefinite"/><animate attributeName="x2" from="880" to="-20" dur="0.7s" repeatCount="indefinite"/></line>
+    <line x1="0" y1="480" x2="90" y2="480"><animate attributeName="x1" from="820" to="-80" dur="0.5s" repeatCount="indefinite"/><animate attributeName="x2" from="910" to="10" dur="0.5s" repeatCount="indefinite"/></line>
+    <line x1="0" y1="430" x2="40" y2="430"><animate attributeName="x1" from="820" to="-80" dur="0.9s" repeatCount="indefinite"/><animate attributeName="x2" from="860" to="-40" dur="0.9s" repeatCount="indefinite"/></line>
+  </g>
+
+  <!-- Rear wheel -->
+  <g transform="translate(210,380)">
+    <circle r="88" fill="none" stroke="#111" stroke-width="10"/>
+    <circle r="80" fill="none" stroke="#c9ced3" stroke-width="2"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.5s" repeatCount="indefinite"/>
+      <g stroke="#dfe4e8" stroke-width="1.5">
+        <line x1="0" y1="0" x2="0" y2="-80"/>
+        <line x1="0" y1="0" x2="0" y2="-80" transform="rotate(45)"/>
+        <line x1="0" y1="0" x2="0" y2="-80" transform="rotate(90)"/>
+        <line x1="0" y1="0" x2="0" y2="-80" transform="rotate(135)"/>
+        <line x1="0" y1="0" x2="0" y2="-80" transform="rotate(180)"/>
+        <line x1="0" y1="0" x2="0" y2="-80" transform="rotate(225)"/>
+        <line x1="0" y1="0" x2="0" y2="-80" transform="rotate(270)"/>
+        <line x1="0" y1="0" x2="0" y2="-80" transform="rotate(315)"/>
+      </g>
+    </g>
+    <circle r="6" fill="#888"/>
+  </g>
+
+  <!-- Front wheel -->
+  <g transform="translate(590,380)">
+    <circle r="88" fill="none" stroke="#111" stroke-width="10"/>
+    <circle r="80" fill="none" stroke="#c9ced3" stroke-width="2"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.5s" repeatCount="indefinite"/>
+      <g stroke="#dfe4e8" stroke-width="1.5">
+        <line x1="0" y1="0" x2="0" y2="-80"/>
+        <line x1="0" y1="0" x2="0" y2="-80" transform="rotate(45)"/>
+        <line x1="0" y1="0" x2="0" y2="-80" transform="rotate(90)"/>
+        <line x1="0" y1="0" x2="0" y2="-80" transform="rotate(135)"/>
+        <line x1="0" y1="0" x2="0" y2="-80" transform="rotate(180)"/>
+        <line x1="0" y1="0" x2="0" y2="-80" transform="rotate(225)"/>
+        <line x1="0" y1="0" x2="0" y2="-80" transform="rotate(270)"/>
+        <line x1="0" y1="0" x2="0" y2="-80" transform="rotate(315)"/>
+      </g>
+    </g>
+    <circle r="6" fill="#888"/>
+  </g>
+
+  <!-- Diamond frame -->
+  <g fill="none" stroke="#d7263d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M210,380 L400,372 L330,250 Z"/>
+    <path d="M330,250 L520,235"/>
+    <path d="M400,372 L525,285"/>
+    <path d="M520,235 L528,285"/>
+    <path d="M528,285 L590,380"/>
+    <path d="M210,380 L330,250"/>
+  </g>
+  <!-- Seat and handlebars -->
+  <path d="M322,246 L330,236" stroke="#222" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="326" cy="240" rx="22" ry="6" fill="#1a1a1a"/>
+  <path d="M520,235 Q540,205 566,228" fill="none" stroke="#222" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Green glow behind the card -->
+  <circle cx="330" cy="190" r="120" fill="url(#glow)">
+    <animate attributeName="opacity" values="0.45;0.9;0.45" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Pelican body -->
+  <ellipse cx="392" cy="242" rx="110" ry="42" transform="rotate(12 392 242)" fill="#fbfbfb" stroke="#d5dbe0" stroke-width="2"/>
+  <!-- Tail feathers swept back -->
+  <path d="M292,232 L232,214 L240,228 L226,240 L244,246 L290,252 Z" fill="#f0f2f4" stroke="#cfd6dc" stroke-width="1.5"/>
+  <!-- Wing -->
+  <path d="M368,226 Q320,196 258,214 Q300,232 262,240 Q330,248 380,250 Z" fill="#ffffff" stroke="#c9d1d8" stroke-width="1.5"/>
+  <path d="M300,228 L262,236 M322,232 L280,242" stroke="#b8c2cb" stroke-width="1.2" fill="none"/>
+  <!-- Neck and head -->
+  <path d="M466,240 Q486,216 500,200" fill="none" stroke="#fbfbfb" stroke-width="30" stroke-linecap="round"/>
+  <circle cx="510" cy="192" r="22" fill="#fbfbfb" stroke="#d5dbe0" stroke-width="1.5"/>
+  <!-- Bill pointing straight ahead with throat pouch -->
+  <path d="M526,180 L626,190 Q634,196 626,202 L526,204 Z" fill="url(#bill)"/>
+  <path d="M530,202 Q566,236 548,212 Z" fill="#f57c00" opacity="0.85"/>
+  <circle cx="518" cy="186" r="3.2" fill="#111"/>
+
+  <!-- Thigh (fixed) -->
+  <path d="M386,262 Q410,290 418,318" fill="none" stroke="#f2f4f6" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- Wind streaks -->
+  <g stroke="#ffffff" stroke-width="2" opacity="0.45" stroke-linecap="round">
+    <path d="M190,262 Q210,258 232,262"><animate attributeName="d" values="M190,262 Q210,258 232,262;M170,262 Q190,258 212,262;M190,262 Q210,258 232,262" dur="0.4s" repeatCount="indefinite"/></path>
+    <path d="M176,276 Q198,272 222,276"><animate attributeName="d" values="M176,276 Q198,272 222,276;M156,276 Q178,272 202,276;M176,276 Q198,272 222,276" dur="0.5s" repeatCount="indefinite"/></path>
+  </g>
+
+  <!-- Backpack: RTX 4090 (facing us) -->
+  <rect x="250" y="158" width="160" height="64" rx="6" fill="#121212" stroke="#76b900" stroke-width="2.5"/>
+  <rect x="256" y="164" width="148" height="4" rx="2" fill="#76b900" opacity="0.7"/>
+  <g>
+    <circle cx="282" cy="188" r="22" fill="#1e1e1e" stroke="#76b900" stroke-width="2"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0 282 188" to="360 282 188" dur="0.35s" repeatCount="indefinite"/>
+      <path d="M282,188 L278,170 Q282,166 286,170 Z" fill="#3a3a3a"/>
+      <path d="M282,188 L278,170 Q282,166 286,170 Z" fill="#3a3a3a" transform="rotate(120 282 188)"/>
+      <path d="M282,188 L278,170 Q282,166 286,170 Z" fill="#3a3a3a" transform="rotate(240 282 188)"/>
+    </g>
+  </g>
+  <g>
+    <circle cx="330" cy="188" r="22" fill="#1e1e1e" stroke="#76b900" stroke-width="2"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0 330 188" to="360 330 188" dur="0.35s" repeatCount="indefinite"/>
+      <path d="M330,188 L326,170 Q330,166 334,170 Z" fill="#3a3a3a"/>
+      <path d="M330,188 L326,170 Q330,166 334,170 Z" fill="#3a3a3a" transform="rotate(120 330 188)"/>
+      <path d="M330,188 L326,170 Q330,166 334,170 Z" fill="#3a3a3a" transform="rotate(240 330 188)"/>
+    </g>
+  </g>
+  <g>
+    <circle cx="378" cy="188" r="22" fill="#1e1e1e" stroke="#76b900" stroke-width="2"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0 378 188" to="360 378 188" dur="0.35s" repeatCount="indefinite"/>
+      <path d="M378,188 L374,170 Q378,166 382,170 Z" fill="#3a3a3a"/>
+      <path d="M378,188 L374,170 Q378,166 382,170 Z" fill="#3a3a3a" transform="rotate(120 378 188)"/>
+      <path d="M378,188 L374,170 Q378,166 382,170 Z" fill="#3a3a3a" transform="rotate(240 378 188)"/>
+    </g>
+  </g>
+  <text x="330" y="217" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="12" font-weight="bold" fill="#76b900" letter-spacing="1">RTX 4090</text>
+
+  <!-- Far-side foot and crank (darker) -->
+  <g transform="translate(400,372)">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="180" to="540" dur="0.8s" repeatCount="indefinite"/>
+      <line x1="0" y1="0" x2="0" y2="-35" stroke="#444" stroke-width="5" stroke-linecap="round"/>
+      <rect x="-8" y="-40" width="16" height="5" rx="2" fill="#333"/>
+      <path d="M-6,-38 L14,-37 L24,-31 L15,-30 L11,-25 L4,-31 L-6,-30 Z" fill="#e06a00"/>
+    </g>
+  </g>
+
+  <!-- Near-side leg, crank and webbed foot -->
+  <path d="M418,318 Q412,342 400,372" fill="none" stroke="#f2f4f6" stroke-width="11" stroke-linecap="round" opacity="0.0"/>
+  <g transform="translate(400,372)">
+    <circle r="7" fill="#555"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.8s" repeatCount="indefinite"/>
+      <line x1="0" y1="0" x2="0" y2="-35" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/>
+      <rect x="-9" y="-40" width="18" height="6" rx="2" fill="#222"/>
+      <path d="M-6,-38 L16,-37 L26,-31 L17,-30 L13,-25 L5,-31 L-6,-30 Z" fill="#ff8c1a" stroke="#c75c00" stroke-width="0.8"/>
+    </g>
+  </g>
+</svg>
