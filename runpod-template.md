@@ -26,3 +26,5 @@ Use streaming: the RunPod proxy cuts requests that take longer than 100 s.
 Lower = faster, but needs more VRAM. 24 tested best on a 96 GB card (25-30 tok/s).
 2 GPUs: `LLAMA_N_CPU_MOE=4` and `LLAMA_EXTRA_ARGS=--tensor-split 55,45` (55-59 tok/s).
 2 GPUs + speculative decoding (recommended): add `DS_DRAFT=Q8_0` and use `LLAMA_N_CPU_MOE=6` (66-85 tok/s).
+Closest to the original weights: 3 GPUs, 500 GB volume, `DS_QUANT=UD-Q4_K_XL`, `DS_ENGRAM=Q6_K`,
+`DS_DRAFT=Q8_0`, `LLAMA_N_CPU_MOE=5`, `LLAMA_EXTRA_ARGS=--tensor-split 40,30,30` (68-87 tok/s).
