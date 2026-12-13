@@ -183,6 +183,12 @@ runpodctl pod create \
 
 `--gpu-id "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"` is the other 96 GB variant.
 
+The console's newer deploy page may not apply the template's volume and asks you to create
+storage ("Nothing mounted at the template's path"). Pick **Volume disk** (labelled "Legacy"),
+**400 GB**, mounted at `/workspace`. Global and network volumes are network storage: slower for
+the Engram reads during generation, and the global volume also bills per request. `runpodctl pod
+create --template-id ...` applies the template's volume without asking.
+
 The first boot downloads 335 GB and then loads the model. The pod log shows the progress once a
 minute, and at the end:
 
