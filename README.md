@@ -95,13 +95,32 @@ scripts/axel_suite.py --label <label> --effort 75 --repeat 3 pelican
 | Time per pelican | 66 s | 240 s avg | 844 s avg (up to 20 min) |
 | Decode | 87.2 tok/s | 69.3 tok/s | 59.2 tok/s |
 | DSpark drafts accepted | 88% | 71-72% | 49-72% |
-| Legs from the body to the pedals | no | 3/3 | 2/3 (run 1: mostly hidden behind the frame) |
+| Legs drawn from the body to the pedals | no | 3/3 (but no natural movement) | 2/3 (run 1: mostly hidden behind the frame) |
 
-Effort 75 fixes the legs in every run and takes about 3.5 times as long as thinking off. Effort 100 adds shading and
-backgrounds but takes about 3.5 times longer than 75 on average (up to 5 times). Long reasoning also lowers the draft acceptance,
-so decode drops to about 55 tok/s. One effort 100 run used 64,610 of the 65,536 context tokens;
-set `LLAMA_CTX_SIZE=131072` for effort 100. The thinking text of every run is in
-[results/](results/) (`pelican-N_reasoning.txt`).
+Effort 100 adds shading and backgrounds but takes about 3.5 times longer than 75 on average (up
+to 5 times). Long reasoning also lowers the draft acceptance, so decode drops to about 55 tok/s.
+One effort 100 run used 64,610 of the 65,536 context tokens; set `LLAMA_CTX_SIZE=131072` for
+effort 100. The thinking text of every run is in [results/](results/) (`pelican-N_reasoning.txt`).
+
+**Animation check.** We stepped through each animation frame by frame and compared it with Axel
+Labs' [pelican video](https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090/pelican.mp4):
+
+- **Axel Labs** (thinking off): two straight legs from the belly to the pedals. The feet follow
+  the pedals, but the legs have no knees, so the movement is stiff.
+- **Our runs, thinking off:** none matches that. Q4_K_XL draws only feet that circle the crank,
+  with no legs. The Q2 runs draw legs that hang from the body without following the pedals, or
+  sticks that spin around the crank. The closest to Axel is 2 GPUs, ncmoe 4.
+- **Effort 75:** legs are there in all three runs, but they don't move like legs.
+- **Effort 100, run 2** is the best DeepSeek pelican: bent legs that push the pedals with a
+  natural movement, close to the Opus result. It took 1,070 s for 58,213 tokens.
+
+**Recommendation for DeepSeek-V4.1-Flash:**
+
+| Use | Setting |
+|---|---|
+| Everyday use, speed | Thinking off (`"thinking_mode": "chat"`): 87 tok/s on 3 GPUs, answers in about a minute |
+| Best quality for hard tasks | Thinking on, `reasoning_effort` 100, with `LLAMA_CTX_SIZE=131072`. Close to Opus, but 15-20 minutes per answer like this one |
+| Effort 75 | Not worth it here: 3.5 times slower than thinking off without a clearly better result |
 
 <table>
 <tr><td align="center"><b>Effort 75, run 1</b><br><img src="docs/pelican-UD-Q4_K_XL-think75-1.svg" width="260" alt="Pelican, thinking effort 75, run 1"></td><td align="center"><b>Effort 75, run 2</b><br><img src="docs/pelican-UD-Q4_K_XL-think75-2.svg" width="260" alt="Pelican, thinking effort 75, run 2"></td><td align="center"><b>Effort 75, run 3</b><br><img src="docs/pelican-UD-Q4_K_XL-think75-3.svg" width="260" alt="Pelican, thinking effort 75, run 3"></td></tr>
