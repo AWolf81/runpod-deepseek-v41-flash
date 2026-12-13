@@ -72,7 +72,7 @@ Other measurements:
 | GSM8K, 20 questions, reasoning effort 50 ([scripts/eval.py](scripts/eval.py)) | 20/20, 23.4 tok/s | 20/20, 29.8 tok/s | **20/20, 57.4 tok/s** |
 | `scripts/bench.sh`, 2,068-token prompt, warm | prompt 209, decode 24 tok/s | prompt 195, decode 27 tok/s | **prompt 1,031, decode 54 tok/s** |
 | VRAM used | | ~95% of 96 GB, also with 128K context | fits after `--tensor-split 55,45` |
-| Download, 334.8 GB | 347 s, **965 MB/s** | (same pod) | ~23 min, **~240 MB/s**, no `HF_TOKEN` |
+| Download, 334.8 GB | 347 s, **965 MB/s** | (same pod) | about 23 min, **about 240 MB/s**, no `HF_TOKEN` |
 | Model load | 5.5 min | 6 min | **21 s** (files still in the page cache) |
 | Cost per hour | $2.75 | $2.75 | $5.44 |
 
