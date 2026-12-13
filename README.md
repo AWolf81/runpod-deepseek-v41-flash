@@ -501,6 +501,30 @@ GPU time also runs while the model downloads (335 GB):
 Check the average MB/s in the pod log after the first boot and compare again. Also watch your
 balance: RunPod terminates pods without a network volume when it reaches $0.
 
+### Cost per result
+
+Measured cost of the tests above, at the pod's total price per hour (GPU plus disk). GPU time is
+the only cost that scales with use; the download and model load come on top once per pod.
+
+| Setup | $/hr | Pelican, thinking off | Output tokens, pelican decode | Output tokens, short prompts | Download + load (once) |
+|---|---|---|---|---|---|
+| 1 GPU, ncmoe 24 | $2.75 | 255 s, **$0.19** | $30.0 per million | $28.3 per million | about 12 min, $0.55 |
+| 2 GPUs, ncmoe 4 | $5.44 | 118 s, $0.18 | $27.3 per million | $25.6 per million | 23 min, $2.10 (at 240 MB/s) |
+| **2 GPUs + DSpark** | $5.44 | 69 s, **$0.10** | **$17.8 per million** | **$23.0 per million** | 23 min, $2.10 (at 254 MB/s) |
+| Q4_K_XL, 3 GPUs + DSpark | $8.14 | 66 s, $0.15 | $25.9 per million | $33.5 per million | 3-6 min, $0.40-0.75 |
+| Q4_K_XL, 3 GPUs, effort 75 | $8.14 | 240 s, $0.54 | $32.6 per million | | |
+| Q4_K_XL, 3 GPUs, effort 100 | $8.14 | 844 s avg, **$1.91** (best run: 1,070 s, $2.42) | $38.2 per million | | |
+
+- **Cheapest per token: 2 GPUs + DSpark, UD-Q2_K_XL, thinking off.** About 40% cheaper than one
+  GPU per token (20-40% depending on the text), and 3.7 times as fast for the pelican.
+- **Q4_K_XL on 3 GPUs** costs about 45% more per token for the SVG and about the same speed. It is
+  closer to the original weights (KL divergence 0.009 vs 0.138 for Q2), which shows in harder tasks
+  more than in speed.
+- **Thinking costs more per answer than per token:** effort 100 writes 8 times as many tokens, so
+  one pelican costs about $2 instead of $0.10-0.15. Use it per request, not as a default.
+- Download speed varies a lot between machines (240-3,136 MB/s), so the once-per-pod cost can be
+  larger than many hours of use. Check the average MB/s in the pod log.
+
 ## Updating llama.cpp
 
 Change the image tag in the template. Not every llama.cpp build has an image; the available tags are
