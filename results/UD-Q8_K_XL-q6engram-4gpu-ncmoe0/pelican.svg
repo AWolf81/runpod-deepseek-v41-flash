@@ -1,0 +1,386 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <radialGradient id="greenGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#00ff44" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#00ff44" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gpuBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a2a2a"/>
+      <stop offset="50%" stop-color="#1a1a1a"/>
+      <stop offset="100%" stop-color="#0d0d0d"/>
+    </linearGradient>
+    <linearGradient id="gpuShroud" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3a3a3a"/>
+      <stop offset="100%" stop-color="#1a1a1a"/>
+    </linearGradient>
+    <radialGradient id="fanCenter" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#555"/>
+      <stop offset="100%" stop-color="#222"/>
+    </radialGradient>
+    <linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#444"/>
+      <stop offset="100%" stop-color="#333"/>
+    </linearGradient>
+    <filter id="glowFilter">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="greenDrop">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feFlood flood-color="#00ff44" flood-opacity="0.5"/>
+      <feComposite in2="blur" operator="in"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="600" fill="#1a1a2e"/>
+  <rect y="450" width="800" height="150" fill="url(#roadGrad)"/>
+
+  <!-- Road markings flying past -->
+  <g>
+    <rect x="0" y="500" width="60" height="8" fill="#ddd" rx="2">
+      <animate attributeName="x" from="100" to="-200" dur="0.4s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="150" y="500" width="60" height="8" fill="#ddd" rx="2">
+      <animate attributeName="x" from="250" to="-50" dur="0.4s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="300" y="500" width="60" height="8" fill="#ddd" rx="2">
+      <animate attributeName="x" from="400" to="100" dur="0.4s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="450" y="500" width="60" height="8" fill="#ddd" rx="2">
+      <animate attributeName="x" from="550" to="250" dur="0.4s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="600" y="500" width="60" height="8" fill="#ddd" rx="2">
+      <animate attributeName="x" from="700" to="400" dur="0.4s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="750" y="500" width="60" height="8" fill="#ddd" rx="2">
+      <animate attributeName="x" from="850" to="550" dur="0.4s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+
+  <!-- Speed lines -->
+  <g opacity="0.3" stroke="#aaffcc" stroke-width="2">
+    <line x1="50" y1="200" x2="150" y2="200">
+      <animate attributeName="x1" from="200" to="-100" dur="0.3s" repeatCount="indefinite"/>
+      <animate attributeName="x2" from="300" to="0" dur="0.3s" repeatCount="indefinite"/>
+    </line>
+    <line x1="100" y1="280" x2="200" y2="280">
+      <animate attributeName="x1" from="250" to="-50" dur="0.35s" repeatCount="indefinite"/>
+      <animate attributeName="x2" from="350" to="50" dur="0.35s" repeatCount="indefinite"/>
+    </line>
+    <line x1="30" y1="350" x2="130" y2="350">
+      <animate attributeName="x1" from="180" to="-120" dur="0.25s" repeatCount="indefinite"/>
+      <animate attributeName="x2" from="280" to="-20" dur="0.25s" repeatCount="indefinite"/>
+    </line>
+  </g>
+
+  <!-- Bicycle (diamond frame) -->
+  <g>
+    <!-- Rear wheel -->
+    <g>
+      <circle cx="260" cy="430" r="70" fill="none" stroke="#888" stroke-width="5"/>
+      <circle cx="260" cy="430" r="65" fill="none" stroke="#666" stroke-width="1"/>
+      <circle cx="260" cy="430" r="8" fill="#999"/>
+      <!-- Spokes rear -->
+      <g>
+        <line x1="260" y1="360" x2="260" y2="500" stroke="#aaa" stroke-width="1.5">
+          <animateTransform attributeName="transform" type="rotate" from="0 260 430" to="360 260 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="190" y1="430" x2="330" y2="430" stroke="#aaa" stroke-width="1.5">
+          <animateTransform attributeName="transform" type="rotate" from="0 260 430" to="360 260 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="210" y1="380" x2="310" y2="480" stroke="#aaa" stroke-width="1.5">
+          <animateTransform attributeName="transform" type="rotate" from="0 260 430" to="360 260 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="310" y1="380" x2="210" y2="480" stroke="#aaa" stroke-width="1.5">
+          <animateTransform attributeName="transform" type="rotate" from="0 260 430" to="360 260 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="225" y1="365" x2="295" y2="495" stroke="#aaa" stroke-width="1">
+          <animateTransform attributeName="transform" type="rotate" from="0 260 430" to="360 260 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="295" y1="365" x2="225" y2="495" stroke="#aaa" stroke-width="1">
+          <animateTransform attributeName="transform" type="rotate" from="0 260 430" to="360 260 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="260" y1="365" x2="260" y2="495" stroke="#aaa" stroke-width="1">
+          <animateTransform attributeName="transform" type="rotate" from="0 260 430" to="360 260 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="225" y1="430" x2="295" y2="430" stroke="#aaa" stroke-width="1">
+          <animateTransform attributeName="transform" type="rotate" from="0 260 430" to="360 260 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="240" y1="370" x2="280" y2="490" stroke="#aaa" stroke-width="0.8">
+          <animateTransform attributeName="transform" type="rotate" from="0 260 430" to="360 260 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="280" y1="370" x2="240" y2="490" stroke="#aaa" stroke-width="0.8">
+          <animateTransform attributeName="transform" type="rotate" from="0 260 430" to="360 260 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+      </g>
+    </g>
+
+    <!-- Front wheel -->
+    <g>
+      <circle cx="560" cy="430" r="70" fill="none" stroke="#888" stroke-width="5"/>
+      <circle cx="560" cy="430" r="65" fill="none" stroke="#666" stroke-width="1"/>
+      <circle cx="560" cy="430" r="8" fill="#999"/>
+      <!-- Spokes front -->
+      <g>
+        <line x1="560" y1="360" x2="560" y2="500" stroke="#aaa" stroke-width="1.5">
+          <animateTransform attributeName="transform" type="rotate" from="0 560 430" to="360 560 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="490" y1="430" x2="630" y2="430" stroke="#aaa" stroke-width="1.5">
+          <animateTransform attributeName="transform" type="rotate" from="0 560 430" to="360 560 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="510" y1="380" x2="610" y2="480" stroke="#aaa" stroke-width="1.5">
+          <animateTransform attributeName="transform" type="rotate" from="0 560 430" to="360 560 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="610" y1="380" x2="510" y2="480" stroke="#aaa" stroke-width="1.5">
+          <animateTransform attributeName="transform" type="rotate" from="0 560 430" to="360 560 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="525" y1="365" x2="595" y2="495" stroke="#aaa" stroke-width="1">
+          <animateTransform attributeName="transform" type="rotate" from="0 560 430" to="360 560 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="595" y1="365" x2="525" y2="495" stroke="#aaa" stroke-width="1">
+          <animateTransform attributeName="transform" type="rotate" from="0 560 430" to="360 560 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="560" y1="365" x2="560" y2="495" stroke="#aaa" stroke-width="1">
+          <animateTransform attributeName="transform" type="rotate" from="0 560 430" to="360 560 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="525" y1="430" x2="595" y2="430" stroke="#aaa" stroke-width="1">
+          <animateTransform attributeName="transform" type="rotate" from="0 560 430" to="360 560 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="540" y1="370" x2="580" y2="490" stroke="#aaa" stroke-width="0.8">
+          <animateTransform attributeName="transform" type="rotate" from="0 560 430" to="360 560 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+        <line x1="580" y1="370" x2="540" y2="490" stroke="#aaa" stroke-width="0.8">
+          <animateTransform attributeName="transform" type="rotate" from="0 560 430" to="360 560 430" dur="0.5s" repeatCount="indefinite"/>
+        </line>
+      </g>
+    </g>
+
+    <!-- Frame - diamond -->
+    <line x1="260" y1="430" x2="410" y2="320" stroke="#cc3333" stroke-width="7" stroke-linecap="round"/>
+    <line x1="410" y1="320" x2="500" y2="320" stroke="#cc3333" stroke-width="7" stroke-linecap="round"/>
+    <line x1="500" y1="320" x2="560" y2="430" stroke="#cc3333" stroke-width="7" stroke-linecap="round"/>
+    <line x1="410" y1="320" x2="400" y2="400" stroke="#cc3333" stroke-width="6"/>
+    <line x1="400" y1="400" x2="260" y2="430" stroke="#cc3333" stroke-width="6"/>
+    <line x1="400" y1="400" x2="500" y2="320" stroke="#cc3333" stroke-width="5"/>
+    <line x1="500" y1="320" x2="510" y2="400" stroke="#cc3333" stroke-width="5"/>
+
+    <!-- Seat post and seat -->
+    <line x1="400" y1="400" x2="390" y2="360" stroke="#999" stroke-width="5"/>
+    <ellipse cx="385" cy="355" rx="22" ry="6" fill="#222"/>
+
+    <!-- Handlebar stem and bars -->
+    <line x1="500" y1="320" x2="510" y2="290" stroke="#999" stroke-width="5"/>
+    <path d="M490 285 Q510 275 530 290" stroke="#999" stroke-width="5" fill="none" stroke-linecap="round"/>
+
+    <!-- Chainring -->
+    <circle cx="400" cy="400" r="18" fill="none" stroke="#777" stroke-width="3"/>
+    <circle cx="400" cy="400" r="5" fill="#999"/>
+    <!-- Chain -->
+    <path d="M400 418 L260 430" stroke="#666" stroke-width="2" stroke-dasharray="3,2"/>
+    <path d="M400 382 L260 430" stroke="#666" stroke-width="2" stroke-dasharray="3,2"/>
+
+    <!-- Pedals cranks -->
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0 400 400" to="360 400 400" dur="0.5s" repeatCount="indefinite"/>
+      <line x1="400" y1="400" x2="400" y2="425" stroke="#666" stroke-width="4"/>
+      <rect x="388" y="422" width="24" height="6" rx="2" fill="#555"/>
+      <line x1="400" y1="400" x2="400" y2="375" stroke="#666" stroke-width="4"/>
+      <rect x="388" y="370" width="24" height="6" rx="2" fill="#555"/>
+    </g>
+  </g>
+
+  <!-- Pelican body -->
+  <g>
+    <!-- Body -->
+    <ellipse cx="430" cy="270" rx="75" ry="45" fill="#f0f0f0" transform="rotate(-10 430 270)"/>
+    <!-- Wing/tail feathers swept back -->
+    <path d="M480 250 Q520 230 540 250 Q520 260 500 270" fill="#e0e0e0" stroke="#ccc" stroke-width="1"/>
+    <path d="M470 265 Q515 250 535 270 Q510 275 490 285" fill="#ddd" stroke="#bbb" stroke-width="1"/>
+    <path d="M460 280 Q505 270 525 290 Q500 290 480 298" fill="#d0d0d0" stroke="#aaa" stroke-width="1"/>
+    <!-- Feather texture -->
+    <path d="M400 250 Q430 240 460 250" stroke="#ddd" stroke-width="1.5" fill="none"/>
+    <path d="M395 265 Q430 255 465 265" stroke="#ddd" stroke-width="1.5" fill="none"/>
+    <path d="M395 280 Q425 272 455 282" stroke="#ddd" stroke-width="1.5" fill="none"/>
+
+    <!-- Neck -->
+    <path d="M380 260 Q360 220 370 180 Q380 150 410 140" fill="none" stroke="#f0f0f0" stroke-width="22" stroke-linecap="round"/>
+    <path d="M380 260 Q360 220 370 180 Q380 150 410 140" fill="none" stroke="#e8e8e8" stroke-width="20" stroke-linecap="round"/>
+
+    <!-- Head -->
+    <ellipse cx="420" cy="130" rx="28" ry="24" fill="#f5f5f5"/>
+    <!-- Eye -->
+    <circle cx="435" cy="125" r="4" fill="#111"/>
+    <circle cx="436" cy="124" r="1.5" fill="#fff"/>
+    <!-- Eye ring -->
+    <circle cx="435" cy="125" r="6" fill="none" stroke="#ffd700" stroke-width="1.5"/>
+
+    <!-- Beak - long orange bill pointing straight ahead -->
+    <path d="M445 125 L560 115 L565 120 L560 128 L448 140 Z" fill="#ff8c00"/>
+    <path d="M445 130 L555 120 L558 124 L448 136 Z" fill="#ffa500"/>
+    <!-- Throat pouch -->
+    <path d="M448 138 Q490 165 530 148 Q540 140 555 128" fill="#ffb366" stroke="#ff8c00" stroke-width="1.5"/>
+    <path d="M448 138 Q490 160 530 148" fill="none" stroke="#ffcc88" stroke-width="1"/>
+
+    <!-- Head crest feathers swept back -->
+    <path d="M400 120 Q380 110 370 100" stroke="#e0e0e0" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M398 128 Q375 120 365 112" stroke="#e0e0e0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M402 112 Q385 100 378 88" stroke="#e0e0e0" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- Legs and webbed feet on pedals -->
+  <g>
+    <!-- Left leg (back) -->
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0 385 355" to="0 385 355" dur="0" repeatCount="indefinite"/>
+      <path d="M390 310 Q380 350 395 380 Q400 395 400 400" stroke="#ff8c00" stroke-width="5" fill="none" stroke-linecap="round">
+        <animate attributeName="d" 
+          values="M390 310 Q380 350 395 380 Q400 395 400 400;
+                  M390 310 Q370 345 385 375 Q400 395 400 400;
+                  M390 310 Q380 350 395 380 Q400 395 400 400"
+          dur="0.5s" repeatCount="indefinite"/>
+      </path>
+      <!-- Webbed foot -->
+      <path d="M388 398 L375 405 L385 408 L378 414 L390 410 L395 415 L400 408 L405 414 L408 405 L400 400 Z" fill="#ff8c00">
+        <animate attributeName="d"
+          values="M388 398 L375 405 L385 408 L378 414 L390 410 L395 415 L400 408 L405 414 L408 405 L400 400 Z;
+                  M388 398 L372 400 L382 408 L375 412 L390 408 L392 415 L400 406 L402 414 L408 403 L400 400 Z;
+                  M388 398 L375 405 L385 408 L378 414 L390 410 L395 415 L400 408 L405 414 L408 405 L400 400 Z"
+          dur="0.5s" repeatCount="indefinite"/>
+      </path>
+    </g>
+    <!-- Right leg (front) -->
+    <g>
+      <path d="M410 310 Q420 350 405 380 Q400 395 400 400" stroke="#ff8c00" stroke-width="5" fill="none" stroke-linecap="round">
+        <animate attributeName="d"
+          values="M410 310 Q420 350 405 380 Q400 395 400 400;
+                  M410 310 Q430 345 415 375 Q400 395 400 400;
+                  M410 310 Q420 350 405 380 Q400 395 400 400"
+          dur="0.5s" repeatCount="indefinite"/>
+      </path>
+      <path d="M392 398 L380 403 L388 408 L382 412 L392 408 L396 414 L402 406 L406 413 L408 404 L401 399 Z" fill="#ff8c00">
+        <animate attributeName="d"
+          values="M392 398 L380 403 L388 408 L382 412 L392 408 L396 414 L402 406 L406 413 L408 404 L401 399 Z;
+                  M392 398 L377 398 L385 407 L378 410 L392 406 L395 413 L403 404 L408 412 L410 402 L401 399 Z;
+                  M392 398 L380 403 L388 408 L382 412 L392 408 L396 414 L402 406 L406 413 L408 404 L401 399 Z"
+          dur="0.5s" repeatCount="indefinite"/>
+      </path>
+    </g>
+  </g>
+
+  <!-- GPU RTX 4090 on back -->
+  <g>
+    <!-- Green glow behind GPU -->
+    <ellipse cx="440" cy="230" rx="100" ry="70" fill="url(#greenGlow)">
+      <animate attributeName="rx" values="100;110;100" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="ry" values="70;78;70" dur="2s" repeatCount="indefinite"/>
+    </ellipse>
+
+    <!-- GPU body -->
+    <rect x="360" y="185" width="160" height="80" rx="6" fill="url(#gpuBody)" stroke="#444" stroke-width="2"/>
+    <!-- GPU shroud top ridge -->
+    <rect x="360" y="182" width="160" height="10" rx="3" fill="url(#gpuShroud)"/>
+
+    <!-- Three fans on GPU -->
+    <!-- Fan 1 -->
+    <g>
+      <circle cx="390" cy="225" r="22" fill="#111" stroke="#444" stroke-width="1.5"/>
+      <circle cx="390" cy="225" r="6" fill="url(#fanCenter)"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" from="0 390 225" to="360 390 225" dur="0.4s" repeatCount="indefinite"/>
+        <path d="M390 207 L393 215 L400 220 L393 220 L390 225 L387 220 L380 220 L387 215 Z" fill="#555"/>
+        <path d="M390 243 L393 235 L400 230 L393 230 L390 225 L387 230 L380 230 L387 235 Z" fill="#555"/>
+        <path d="M372 225 L380 222 L385 215 L385 222 L390 225 L385 228 L385 235 L380 228 Z" fill="#555"/>
+        <path d="M408 225 L400 222 L395 215 L395 222 L390 225 L395 228 L395 235 L400 228 Z" fill="#555"/>
+      </g>
+    </g>
+    <!-- Fan 2 -->
+    <g>
+      <circle cx="440" cy="225" r="22" fill="#111" stroke="#444" stroke-width="1.5"/>
+      <circle cx="440" cy="225" r="6" fill="url(#fanCenter)"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" from="0 440 225" to="360 440 225" dur="0.4s" repeatCount="indefinite"/>
+        <path d="M440 207 L443 215 L450 220 L443 220 L440 225 L437 220 L430 220 L437 215 Z" fill="#555"/>
+        <path d="M440 243 L443 235 L450 230 L443 230 L440 225 L437 230 L430 230 L437 235 Z" fill="#555"/>
+        <path d="M422 225 L430 222 L435 215 L435 222 L440 225 L435 228 L435 235 L430 228 Z" fill="#555"/>
+        <path d="M458 225 L450 222 L445 215 L445 222 L440 225 L445 228 L445 235 L450 228 Z" fill="#555"/>
+      </g>
+    </g>
+    <!-- Fan 3 -->
+    <g>
+      <circle cx="490" cy="225" r="22" fill="#111" stroke="#444" stroke-width="1.5"/>
+      <circle cx="490" cy="225" r="6" fill="url(#fanCenter)"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" from="360 490 225" to="0 490 225" dur="0.4s" repeatCount="indefinite"/>
+        <path d="M490 207 L493 215 L500 220 L493 220 L490 225 L487 220 L480 220 L487 215 Z" fill="#555"/>
+        <path d="M490 243 L493 235 L500 230 L493 230 L490 225 L487 230 L480 230 L487 235 Z" fill="#555"/>
+        <path d="M472 225 L480 222 L485 215 L485 222 L490 225 L485 228 L485 235 L480 228 Z" fill="#555"/>
+        <path d="M508 225 L500 222 L495 215 L495 222 L490 225 L495 228 L495 235 L500 228 Z" fill="#555"/>
+      </g>
+    </g>
+
+    <!-- RTX 4090 Label -->
+    <text x="440" y="260" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#00ff44" filter="url(#glowFilter)">RTX 4090</text>
+
+    <!-- GPU green accent line -->
+    <rect x="390" y="265" width="100" height="2" fill="#00ff44" opacity="0.8">
+      <animate attributeName="opacity" values="0.8;0.4;0.8" dur="1.5s" repeatCount="indefinite"/>
+    </rect>
+
+    <!-- GPU power connector -->
+    <rect x="510" y="200" width="8" height="15" rx="2" fill="#333" stroke="#555" stroke-width="1"/>
+
+    <!-- Straps -->
+    <path d="M370 190 Q365 210 360 240" stroke="#884400" stroke-width="3" fill="none"/>
+    <path d="M510 190 Q515 210 520 240" stroke="#884400" stroke-width="3" fill="none"/>
+  </g>
+
+  <!-- Green light reflections on feathers -->
+  <g opacity="0.4">
+    <ellipse cx="380" cy="250" rx="15" ry="8" fill="#00ff44"/>
+    <ellipse cx="400" cy="235" rx="10" ry="5" fill="#00ff44"/>
+    <ellipse cx="420" cy="290" rx="12" ry="6" fill="#00ff44"/>
+  </g>
+
+  <!-- Handlebar mount/pelican grip -->
+  <g>
+    <path d="M415 280 Q450 285 480 290 Q500 293 510 290" stroke="#f0f0f0" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <!-- Feathers on arm -->
+    <path d="M440 278 Q445 272 450 278" stroke="#ddd" stroke-width="1" fill="none"/>
+    <path d="M460 282 Q465 276 470 282" stroke="#ddd" stroke-width="1" fill="none"/>
+  </g>
+
+  <!-- Additional wind effect on pelican -->
+  <g opacity="0.25" stroke="#aaffcc" stroke-width="1.5">
+    <line x1="500" y1="150" x2="560" y2="148">
+      <animate attributeName="x1" values="500;480;500" dur="0.8s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="560;540;560" dur="0.8s" repeatCount="indefinite"/>
+    </line>
+    <line x1="490" y1="170" x2="540" y2="168">
+      <animate attributeName="x1" values="490;470;490" dur="0.7s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="540;520;540" dur="0.7s" repeatCount="indefinite"/>
+    </line>
+  </g>
+
+  <!-- Motion blur strokes -->
+  <g opacity="0.15" stroke="#fff" stroke-width="2">
+    <line x1="150" y1="450" x2="250" y2="450">
+      <animate attributeName="x1" from="350" to="-50" dur="0.3s" repeatCount="indefinite"/>
+      <animate attributeName="x2" from="450" to="50" dur="0.3s" repeatCount="indefinite"/>
+    </line>
+    <line x1="400" y1="470" x2="500" y2="470">
+      <animate attributeName="x1" from="600" to="200" dur="0.25s" repeatCount="indefinite"/>
+      <animate attributeName="x2" from="700" to="300" dur="0.25s" repeatCount="indefinite"/>
+    </line>
+  </g>
+
+  <!-- Subtle ground shadow -->
+  <ellipse cx="400" cy="510" rx="200" ry="15" fill="#000" opacity="0.3"/>
+</svg>
