@@ -14,3 +14,4 @@ models/
 .idea/
 .vscode/
 __pycache__/
+results/gsm8k_test.jsonl

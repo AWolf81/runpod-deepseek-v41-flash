@@ -1,0 +1,60 @@
+{
+ "label": "UD-Q2_K_XL-ncmoe28",
+ "pelican": {
+  "finish": "stop",
+  "prompt_tokens": 172,
+  "output_tokens": 6580,
+  "ttft_s": 6.06,
+  "end_to_end_s": 271.54,
+  "client_decode_tok_s": 24.78,
+  "end_to_end_tok_s": 24.23,
+  "server_decode_tok_s": 24.78,
+  "server_prompt_tok_s": 33.22,
+  "svg_complete": true,
+  "axel": {
+   "output_tokens": 6862,
+   "ttft_s": 4.5,
+   "decode_tok_s": 78.76,
+   "end_to_end_tok_s": 74.91
+  },
+  "date": "2026-12-13T13:02:05Z",
+  "wall_s": 271.5
+ },
+ "short": {
+  "requests": 18,
+  "max_tokens": 256,
+  "output_tokens": 4608,
+  "pooled_decode_tok_s": 25.02,
+  "axel": {
+   "pooled_decode_tok_s": 42.81
+  },
+  "date": "2026-12-13T13:05:27Z",
+  "wall_s": 202.0
+ },
+ "needle": {
+  "prompt_tokens": 60677,
+  "ttft_s": 278.52,
+  "server_prompt_tok_s": 218.41,
+  "output_tokens": 103,
+  "server_decode_tok_s": 24.5,
+  "end_to_end_s": 282.69,
+  "correct": "3/3",
+  "expected": {
+   "calibration_checksum": "CAL-269E0D37",
+   "thermal_interlock_token": "TIL-682554-Q",
+   "verification_signoff_key": "VSK-30892f902b"
+  },
+  "got": {
+   "calibration_checksum": "CAL-269E0D37",
+   "thermal_interlock_token": "TIL-682554-Q",
+   "verification_signoff_key": "VSK-30892f902b"
+  },
+  "axel": {
+   "prompt_tokens": 127993,
+   "ttft_s": 196.9,
+   "correct": "3/3"
+  },
+  "date": "2026-12-13T13:10:10Z",
+  "wall_s": 283.1
+ }
+}

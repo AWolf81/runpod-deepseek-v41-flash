@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Reproduce the Axel Labs DeepSeek-V4.1-Flash tests against llama-server.
+
+Source: https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090
+  pelican  Their exact prompt (prompts/pelican.txt, SHA-256 matches their proof packet),
+           thinking off, no output cap. Saves the SVG and decode / end-to-end tok/s.
+           Axel: 6,862 tokens, TTFT 4.50 s, 78.76 decode tok/s, 74.91 end-to-end.
+  short    18 short prose + coding prompts, 256 output tokens each, pooled decode tok/s.
+           Axel did not publish their prompts; prompts/short.json is our own set.
+           Axel: 42.81 pooled decode tok/s.
+  needle   Synthetic engineering log with three values hidden near the start, middle and
+           end; the model must return them as JSON (thinking on). Axel used 127,993 tokens
+           (needs LLAMA_CTX_SIZE=131072); the default here fits the 65536 default context.
+           Axel: TTFT 196.90 s, 3/3 correct.
+
+Results go to results/<label>/ (summary.json, pelican.svg, ...). Standard library only.
+  BASE_URL=https://<pod-id>-8000.proxy.runpod.net LLAMA_API_KEY=... \
+    scripts/axel_suite.py --label UD-Q2_K_XL-ncmoe28 [pelican short needle]
+"""
+import argparse
+import json
+import os
+import random
+import re
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+UA = "llama-eval/1.0"  # RunPod's Cloudflare proxy rejects the default Python-urllib agent
+
+
+def post(base, key, path, body):
+    return urllib.request.Request(
+        f"{base}{path}", data=json.dumps(body).encode(),
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                 "User-Agent": UA})
+
+
+def chat(base, key, prompt, max_tokens=None, thinking=True, effort=None, extra=None):
+    """Streamed chat; return content, reasoning, server timings and client-side timings."""
+    kwargs = {"thinking_mode": "thinking" if thinking else "chat"}
+    if effort is not None:
+        kwargs["reasoning_effort"] = effort
+    body = {"messages": [{"role": "user", "content": prompt}], "stream": True,
+            "cache_prompt": False, "return_progress": True, "chat_template_kwargs": kwargs}
+    if max_tokens:
+        body["max_tokens"] = max_tokens
+    body.update(extra or {})
+    content, reasoning, timings, finish = [], [], {}, None
+    t0 = time.time()
+    t_first = None
+    with urllib.request.urlopen(post(base, key, "/v1/chat/completions", body), timeout=7200) as r:
+        for raw in r:
+            line = raw.decode().strip()
+            if not line.startswith("data: ") or line == "data: [DONE]":
+                continue
+            ev = json.loads(line[6:])
+            timings = ev.get("timings", timings)
+            for ch in ev.get("choices", []):
+                d = ch.get("delta", {})
+                piece = (d.get("content") or "") + (d.get("reasoning_content") or "")
+                if piece and t_first is None:
+                    t_first = time.time()
+                content.append(d.get("content") or "")
+                reasoning.append(d.get("reasoning_content") or "")
+                finish = ch.get("finish_reason") or finish
+    t_end = time.time()
+    n = timings.get("predicted_n", 0)
+    return {
+        "content": "".join(content), "reasoning": "".join(reasoning), "finish": finish,
+        "timings": timings, "prompt_tokens": timings.get("prompt_n"), "output_tokens": n,
+        "ttft_s": round((t_first or t_end) - t0, 2), "end_to_end_s": round(t_end - t0, 2),
+        # same method as Axel: tokens after the first delivery / remaining decode seconds
+        "client_decode_tok_s": round((n - 1) / (t_end - t_first), 2) if t_first and n > 1 and t_end > t_first else 0,
+        "end_to_end_tok_s": round(n / (t_end - t0), 2) if n else 0,
+        "server_decode_tok_s": round(timings.get("predicted_per_second", 0), 2),
+        "server_prompt_tok_s": round(timings.get("prompt_per_second", 0), 2),
+    }
+
+
+def pelican(base, key, out):
+    prompt = (ROOT / "prompts" / "pelican.txt").read_text()
+    r = chat(base, key, prompt, thinking=False)
+    text = r["content"]
+    m = re.search(r"<svg.*</svg>", text, re.S)
+    (out / "pelican.svg").write_text(m.group(0) if m else text)
+    (out / "pelican_raw.txt").write_text(text)
+    res = {k: v for k, v in r.items() if k not in ("content", "reasoning", "timings")}
+    res["svg_complete"] = bool(m)
+    res["axel"] = {"output_tokens": 6862, "ttft_s": 4.50, "decode_tok_s": 78.76, "end_to_end_tok_s": 74.91}
+    return res
+
+
+def short(base, key, out):
+    prompts = json.loads((ROOT / "prompts" / "short.json").read_text())
+    rows, tok, dec_s = [], 0, 0.0
+    for i, p in enumerate(prompts, 1):
+        # Axel's 18 requests all stopped at the 256-token limit, so ignore EOS to match
+        r = chat(base, key, p, max_tokens=256, thinking=False, extra={"ignore_eos": True})
+        t = r["timings"]
+        tok += t.get("predicted_n", 0)
+        dec_s += t.get("predicted_ms", 0) / 1000
+        print(f"  short {i:>2}/{len(prompts)}: {t.get('predicted_n', 0)} tok, "
+              f"{r['server_decode_tok_s']} tok/s, prompt {r['server_prompt_tok_s']} tok/s", flush=True)
+        rows.append({"prompt": p, "output_tokens": r["output_tokens"], "finish": r["finish"],
+                     "decode_tok_s": r["server_decode_tok_s"], "ttft_s": r["ttft_s"]})
+    (out / "short.json").write_text(json.dumps(rows, indent=1))
+    return {"requests": len(prompts), "max_tokens": 256, "output_tokens": tok,
+            "pooled_decode_tok_s": round(tok / dec_s, 2) if dec_s else 0,
+            "axel": {"pooled_decode_tok_s": 42.81}}
+
+
+def needle(base, key, out, target_tokens, seed=7):
+    rng = random.Random(seed)
+    secrets = {"calibration_checksum": f"CAL-{rng.randrange(16**8):08X}",
+               "thermal_interlock_token": f"TIL-{rng.randrange(10**6):06d}-{rng.choice('QRSTUVWXYZ')}",
+               "verification_signoff_key": f"VSK-{rng.randrange(16**10):010x}"}
+    systems = ["pump-3", "valve-12", "chiller-A", "fan-bank-2", "psu-7", "sensor-44", "rack-9"]
+    events = ["temperature nominal", "pressure within limits", "vibration sample recorded",
+              "heartbeat ok", "firmware poll complete", "flow rate stable", "voltage drift 0.2%"]
+
+    def line(i):
+        return (f"2026-11-{1 + i // 40000:02d}T{(i // 3600) % 24:02d}:{(i // 60) % 60:02d}:{i % 60:02d}Z "
+                f"[{rng.choice(systems)}] seq={i} {rng.choice(events)} "
+                f"value={rng.uniform(0, 100):.3f}")
+
+    # ~22 tokens per line; calibrate with /tokenize on a sample
+    sample = "\n".join(line(i) for i in range(200))
+    with urllib.request.urlopen(post(base, key, "/tokenize", {"content": sample}), timeout=120) as r:
+        per_line = len(json.loads(r.read())["tokens"]) / 200
+    n = int((target_tokens - 300) / per_line)
+    lines = [line(i) for i in range(n)]
+    lines.insert(int(n * 0.03), f"NOTE primary calibration checksum recorded: {secrets['calibration_checksum']}")
+    lines.insert(int(n * 0.50), f"NOTE thermal interlock token issued: {secrets['thermal_interlock_token']}")
+    lines.insert(int(n * 0.97), f"NOTE verification sign-off key: {secrets['verification_signoff_key']}")
+    prompt = ("Below is an engineering log.\n\n" + "\n".join(lines) +
+              "\n\nFrom the log above, return only a JSON object with the keys "
+              "\"calibration_checksum\", \"thermal_interlock_token\" and \"verification_signoff_key\", "
+              "each set to the exact value recorded in the log.")
+    r = chat(base, key, prompt, thinking=True, effort=50, max_tokens=4096)
+    (out / "needle_answer.txt").write_text(r["content"])
+    got = {}
+    m = re.search(r"\{.*\}", r["content"], re.S)
+    if m:
+        try:
+            got = json.loads(m.group(0))
+        except ValueError:
+            pass
+    correct = sum(got.get(k) == v for k, v in secrets.items())
+    return {"prompt_tokens": r["prompt_tokens"], "ttft_s": r["ttft_s"],
+            "server_prompt_tok_s": r["server_prompt_tok_s"], "output_tokens": r["output_tokens"],
+            "server_decode_tok_s": r["server_decode_tok_s"], "end_to_end_s": r["end_to_end_s"],
+            "correct": f"{correct}/3", "expected": secrets, "got": got,
+            "axel": {"prompt_tokens": 127993, "ttft_s": 196.90, "correct": "3/3"}}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("--label", required=True)
+    ap.add_argument("--needle-tokens", type=int, default=60000,
+                    help="needle prompt size (default 60000; 127993 like Axel needs ctx 131072)")
+    ap.add_argument("tests", nargs="*", default=["pelican", "short", "needle"])
+    a = ap.parse_args()
+    key = os.environ.get("LLAMA_API_KEY") or sys.exit("set LLAMA_API_KEY")
+    base = re.sub(r"/(v1)?/?$", "", os.environ.get("BASE_URL", "http://localhost:8000"))
+    out = ROOT / "results" / a.label
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / "summary.json"
+    summary = json.loads(path.read_text()) if path.exists() else {"label": a.label}
+    for t in a.tests:
+        print(f"== {t}", flush=True)
+        t0 = time.time()
+        if t == "pelican":
+            res = pelican(base, key, out)
+        elif t == "short":
+            res = short(base, key, out)
+        elif t == "needle":
+            res = needle(base, key, out, a.needle_tokens)
+        else:
+            sys.exit(f"unknown test {t}")
+        res["date"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        res["wall_s"] = round(time.time() - t0, 1)
+        summary[t] = res
+        path.write_text(json.dumps(summary, indent=1))
+        print(json.dumps(res, indent=1), flush=True)
+    print(f"saved {out}")
+
+
+if __name__ == "__main__":
+    main()
