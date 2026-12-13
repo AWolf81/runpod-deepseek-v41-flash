@@ -1,4 +1,4 @@
-# DeepSeek-V4.1-Flash (llama.cpp) — v0.1.0, experimental
+# DeepSeek-V4.1-Flash (llama.cpp) — v0.1.1, experimental
 
 ## Settings: pick the number of GPUs first
 
@@ -8,6 +8,7 @@
 | `DS_DRAFT` | `Q8_0` | remove it |
 | `LLAMA_N_CPU_MOE` | `6` | `24` |
 | `LLAMA_EXTRA_ARGS` | `--tensor-split 55,45` | remove it |
+| `LLAMA_CTX_SIZE` | `262144` (256K, tested) | `131072` (128K, tested) |
 | `GPU_PRICE_PER_HR` (download cost in the log) | `5.44` | `2.75` |
 | Decode speed | 66-86 tok/s | 25-30 tok/s |
 | Cost (Secure Cloud) | about $5.44/hr | about $2.75/hr |

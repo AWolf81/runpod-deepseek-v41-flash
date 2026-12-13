@@ -116,7 +116,7 @@ scripts/axel_suite.py --label <label> --effort 75 --repeat 3 pelican
 
 Effort 100 adds shading and backgrounds but takes about 3.5 times longer than 75 on average (up
 to 5 times). Long reasoning also lowers the draft acceptance, so decode drops to about 55 tok/s.
-One effort 100 run used 64,610 of the 65,536 context tokens; set `LLAMA_CTX_SIZE=131072` for
+One effort 100 run used 64,610 of the 65,536 context tokens; set `LLAMA_CTX_SIZE=131072` or more for
 effort 100. The thinking text of every run is in [results/](results/) (`pelican-N_reasoning.txt`).
 
 **Animation check.** We stepped through each animation frame by frame and compared it with Axel
@@ -264,7 +264,7 @@ runpodctl template create \
   --image ghcr.io/ggml-org/llama.cpp:server-cuda-b13186 \
   --container-disk-in-gb 20 --volume-in-gb 400 --volume-mount-path /workspace \
   --ports "8000/http,22/tcp" --port-labels "8000=api,22=ssh" \
-  --env '{"LLAMA_API_KEY":"{{ RUNPOD_SECRET_LLAMA_API_KEY }}","DS_DRAFT":"Q8_0","LLAMA_N_CPU_MOE":"6","LLAMA_EXTRA_ARGS":"--tensor-split 55,45","GPU_PRICE_PER_HR":"5.44"}' \
+  --env '{"LLAMA_API_KEY":"{{ RUNPOD_SECRET_LLAMA_API_KEY }}","DS_DRAFT":"Q8_0","LLAMA_N_CPU_MOE":"6","LLAMA_EXTRA_ARGS":"--tensor-split 55,45","LLAMA_CTX_SIZE":"262144","GPU_PRICE_PER_HR":"5.44"}' \
   --docker-entrypoint "bash,-c" \
   --docker-start-cmd "curl -fsSL https://raw.githubusercontent.com/AWolf81/runpod-deepseek-v41-flash/main/start.sh -o /start.sh && exec bash /start.sh" \
   --readme "$(cat runpod-template.md)"
@@ -272,7 +272,7 @@ runpodctl template create \
 
 These variables are the recommended [2 GPUs + DSpark](#speculative-decoding-dspark) setup; deploy
 the template with 2 GPUs. For 1 GPU, remove `DS_DRAFT` and `LLAMA_EXTRA_ARGS` and set
-`LLAMA_N_CPU_MOE=24` when you create the pod. Without any of them, `start.sh` falls back to its
+`LLAMA_N_CPU_MOE=24` and `LLAMA_CTX_SIZE=131072` when you create the pod. Without any of them, `start.sh` falls back to its
 1-GPU defaults (`LLAMA_N_CPU_MOE=28`, no drafter).
 
 Run it from the repo root: [runpod-template.md](runpod-template.md) is the README shown in RunPod
@@ -382,7 +382,7 @@ longer than that.
 | `HF_TOKEN` | not set | Optional. Only raises Hugging Face rate limits |
 | `DS_QUANT` | `UD-Q2_K_XL` | Folder name in the GGUF repo, see [Quants](#quants) |
 | `LLAMA_N_CPU_MOE` | `28` | See [Tuning](#tuning) |
-| `LLAMA_CTX_SIZE` | `65536` | Shared by all parallel slots |
+| `LLAMA_CTX_SIZE` | `65536` (template: `262144`) | Shared by all parallel slots. 256K tested on 2 GPUs, 128K on 1 GPU |
 | `LLAMA_EXTRA_ARGS` | none | More llama-server flags, split on spaces |
 | `LLAMA_THREADS` | the pod's vCPU count | |
 | `LLAMA_LOAD_MODE` | `mmap` | |
@@ -461,6 +461,25 @@ The download is 467 GB with the drafter. Every layer holds 7.22 GB of experts. T
 
 VRAM grows by a few GiB after the first requests (CUDA memory pool, drafter state); leave 3-4 GiB
 free per GPU after loading.
+
+### Long context: 256K on 2 GPUs
+
+The unchanged v0.1.0 template on a fresh 2-GPU pod (361 GB RAM, 64 vCPUs), then with
+`LLAMA_CTX_SIZE=262144`. Needle test as above (three values hidden in a synthetic log), thinking
+on at effort 50:
+
+| Prompt | Prompt speed | Time to first token | Decode | Found | VRAM GPU 0 / GPU 1 |
+|---|---|---|---|---|---|
+| idle | | | | | 93,097 / 93,087 MiB |
+| 7,770 tokens | 567 tok/s | 14 s | 71.3 tok/s | 3/3 | 93,177 / 93,163 MiB |
+| 101,903 tokens | 606 tok/s | 169 s | 73.3 tok/s | 3/3 | 93,181 / 93,163 MiB |
+| **256,761 tokens** | 565 tok/s | **456 s** | 63.6 tok/s | **3/3** | 93,183 / 93,163 MiB |
+
+Each card has 97,887 MiB. The KV cache for 256K is allocated at startup and costs little (about
+4.7 GB stay free per card); a 257K prompt adds less than 100 MiB. Long prompts are slow to read:
+about 570 tok/s, so 257K tokens take 7.6 minutes before the first answer token. With 64K context
+the same pod ran the pelican at 88.3 tok/s (8,460 tokens, 87% drafts accepted). The template sets
+`LLAMA_CTX_SIZE=262144` since v0.1.1.
 
 ## Benchmark
 

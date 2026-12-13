@@ -1,0 +1,28 @@
+{
+ "label": "template-v0.1.0-smoke",
+ "pelican": {
+  "finish": "stop",
+  "prompt_tokens": 172,
+  "output_tokens": 8460,
+  "ttft_s": 1.15,
+  "end_to_end_s": 96.98,
+  "client_decode_tok_s": 88.27,
+  "end_to_end_tok_s": 87.24,
+  "server_decode_tok_s": 88.28,
+  "server_prompt_tok_s": 218.59,
+  "draft_n": 7011,
+  "draft_accepted": 6122,
+  "reasoning_chars": 0,
+  "svg_complete": true,
+  "draft_acceptance": 0.873,
+  "thinking_effort": null,
+  "axel": {
+   "output_tokens": 6862,
+   "ttft_s": 4.5,
+   "decode_tok_s": 78.76,
+   "end_to_end_tok_s": 74.91
+  },
+  "date": "2026-12-13T23:26:32Z",
+  "wall_s": 97.0
+ }
+}

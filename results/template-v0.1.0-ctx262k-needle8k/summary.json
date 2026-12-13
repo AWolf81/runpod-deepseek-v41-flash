@@ -1,0 +1,30 @@
+{
+ "label": "template-v0.1.0-ctx262k-needle8k",
+ "needle": {
+  "prompt_tokens": 7770,
+  "ttft_s": 13.94,
+  "server_prompt_tok_s": 566.96,
+  "output_tokens": 88,
+  "server_decode_tok_s": 71.31,
+  "end_to_end_s": 15.15,
+  "draft_acceptance": 0.782,
+  "correct": "3/3",
+  "expected": {
+   "calibration_checksum": "CAL-269E0D37",
+   "thermal_interlock_token": "TIL-682554-Q",
+   "verification_signoff_key": "VSK-30892f902b"
+  },
+  "got": {
+   "calibration_checksum": "CAL-269E0D37",
+   "thermal_interlock_token": "TIL-682554-Q",
+   "verification_signoff_key": "VSK-30892f902b"
+  },
+  "axel": {
+   "prompt_tokens": 127993,
+   "ttft_s": 196.9,
+   "correct": "3/3"
+  },
+  "date": "2026-12-13T23:29:25Z",
+  "wall_s": 15.6
+ }
+}

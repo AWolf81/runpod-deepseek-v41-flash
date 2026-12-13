@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-14
+
 ### Added
 
 - REST API deploy example with `minRAMPerGPU` (RunPod assigns RAM per GPU; the deploy page and
@@ -21,6 +23,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The template no longer sets `HF_TOKEN` (it referenced a secret), so deploying does not fail
   without that secret. Add it per pod if you have one.
 - Minimum vRAM in the template's GPU compatibility: 96 GB.
+- Template context: `LLAMA_CTX_SIZE=262144` on 2 GPUs (tested up to a 256,761-token prompt,
+  3/3 found, about 4.7 GB VRAM free per card), `131072` for 1 GPU. The `start.sh` default stays
+  65536.
+- Template start command pinned to a release tag instead of `main`.
+
+### Tested
+
+- The unchanged v0.1.0 template on a fresh 2-GPU pod: 88.3 tok/s pelican, API key enforced, web
+  UI served, and needles at 8K, 100K and 256K context, see "Long context" in the README.
 
 ## [0.1.0] - 2026-12-13
 
@@ -48,5 +59,6 @@ First release. Experimental: every setup was measured on one pod.
 - Cost per result, and an indicative owning vs renting comparison.
 - MIT license.
 
-[Unreleased]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/AWolf81/runpod-deepseek-v41-flash/releases/tag/v0.1.0
