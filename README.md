@@ -321,8 +321,8 @@ runpodctl pod create \
 
 `--gpu-id "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"` is the other 96 GB variant.
 For one GPU use `--gpu-count 1` and the 1-GPU variables above. `--env` replaces all of the
-template's variables instead of adding to them, so repeat `LLAMA_API_KEY` (and `HF_TOKEN` if you use it) when you
-use it. Download speed depends on the machine: 965 MB/s on the first test pod, 190-240 MB/s on
+template's variables instead of adding to them, so repeat `LLAMA_API_KEY` (and `HF_TOKEN` if you
+use one) when you pass `--env`. Download speed depends on the machine: 965 MB/s on the first test pod, 190-240 MB/s on
 the next two, with and without `HF_TOKEN`.
 
 The console's newer deploy page may not apply the template's volume and asks you to create
