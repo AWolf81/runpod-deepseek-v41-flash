@@ -1,0 +1,341 @@
+Let me work through the design of this animated SVG pelican on a bicycle.
+
+1.  **Analyze the Request:**
+    *   **Topic:** Pelican riding a bicycle with a large RTX 4090 strapped to its back.
+    *   **Style/Format:** Animated SVG.
+    *   **Component Details:**
+        *   White pelican in profile.
+        *   Classic diamond-frame bike.
+        *   Tucked low over handlebars.
+        *   Long orange bill pointing straight ahead.
+        *   Throat pouch visible.
+        *   Feathers swept back in the wind.
+        *   RTX 4090 strapped to back: facing us (showing 3 spinning fans and "RTX 4090" label).
+        *   Green light catching the feathers (RTX aesthetic).
+        *   Both wheels in frame.
+        *   Simple background.
+        *   Webbed feet driving opposite pedals (fast seamless sprint).
+        *   Spokes spinning, road markings flying past.
+    *   **Constraint Checklist & Confidence Score:**
+        *   SVG only? Yes.
+        *   No scripts? Yes.
+        *   No Markdown? Yes.
+        *   No commentary? Yes.
+        *   Start with `<svg`? Yes.
+        *   End with `</svg>`? Yes.
+        *   Animated? Yes (using `<animate>`, `<animateTransform>`, CSS inside `<style>`).
+        *   Pelican riding bike? Yes.
+        *   RTX 4090? Yes, specific details requested.
+        *   Green light? Yes.
+        *   100x better than lame demos? (Subjective, but I will use advanced SVG techniques, layered shading, coordinated animations, and precise geometry).
+        *   Confidence Score: 5/5.
+
+2.  **Deconstruct the Scene & Plan the Layers:**
+    *   **Background:** Simple. Maybe a subtle speed gradient or motion lines to emphasize speed, but keep it clean. Let's use a soft grey/blue sky and a road with dashed lines moving.
+    *   **Wheels:** Two large circles. Spokes animated to rotate. Road passing underneath creates the illusion of speed.
+    *   **Bike:** Classic diamond frame (triangles). Chainring, pedals, chain.
+    *   **Pelican:**
+        *   Body: White, aerodynamic, tucked.
+        *   Head/Neck: Curved, tucked down.
+        *   Beak: Long, orange, straight ahead.
+        *   Pouch: Orange/yellowish, sagging slightly.
+        *   Legs/Feet: Orange webbed feet, animated to pedal in sync with the pedals.
+        *   Feathers: Swept back with wind lines.
+    *   **RTX 4090:**
+        *   Large rectangular block on the back.
+        *   Three circular fans (spinning).
+        *   "RTX 4090" text.
+        *   Green accent lighting.
+    *   **Animation Elements:**
+        *   Wheel rotation (`<animateTransform>` rotate).
+        *   Pedal rotation (`<animateTransform>` rotate).
+        *   Foot movement (path morphing or coordinated rotation/translation).
+        *   Road markings moving horizontally (`<animateTransform>` translate).
+        *   Wind lines moving backwards.
+        *   RTX fan rotation (`<animateTransform>` rotate).
+        *   Green light glow pulsing (`<animate>` opacity/color or a feGaussianBlur filter).
+
+3.  **Drafting the SVG Code (Mental or Scratchpad):**
+
+    *   *Canvas Size:* 800x600. ViewBox="0 0 800 600".
+    *   *Defs:*
+        *   Filters (glow for green light, drop shadow).
+        *   Gradients (sky, road, bike frame, metallic parts).
+        *   Fan blade path (for easy reuse).
+    *   *Background:*
+        *   Sky rect.
+        *   Road rect.
+        *   Dashed line for road center.
+    *   *Wheels (Center X=250, 550; Y=450):*
+        *   Radius=80. Frame = 80x80, center at 0,0 and translated.
+        *   Spokes: Group of lines. Rotate around center.
+    *   *Bike Frame:*
+        *   Seat tube, top tube, down tube, chainstays, seatstays.
+        *   Handlebars (drop bars).
+        *   Chainring at bottom bracket (X=400, Y=450).
+        *   Pedals and crank arms.
+    *   *Pelican:*
+        *   Body: White path, maybe slightly grey/blue for shadows.
+        *   Neck/Head: Smooth curves.
+        *   Beak: Orange path.
+        *   Pouch: Lighter orange/yellow.
+        *   Eye: Closed/focused.
+        *   Legs: Orange lines.
+        *   Feet: Webbed shapes attached to pedals.
+    *   *RTX 4090:*
+        *   Positioned on the back, angled slightly.
+        *   Main block (dark grey/black).
+        *   Fans (circles with blades). Rotation animation.
+        *   Text "RTX 4090" (white, bold).
+        *   Green accent lines/glow.
+
+4.  **Refining the Animation Logic & Coordination:**
+    *   **Wheels:** Rotate continuously. `dur="0.5s"`, `repeatCount="indefinite"`.
+    *   **Pedals:** The crank needs to rotate. The feet need to travel in a circle. The easiest way to animate the legs is to calculate the exact position of the pedals at different keyframes and animate the leg paths, or use a simplified rig. I'll use a rotating crank and attach the feet to the pedals, perhaps using `<animateTransform>` on the feet legs to simulate pedaling.
+    *   **Road:** A group of horizontal lines moving from right to left. `dur="0.3s"`.
+    *   **Wind lines:** Moving right to left, varying speeds and opacities.
+    *   **RTX 4090 Fans:** Rotate fast. `dur="0.15s"`.
+
+5.  **Step-by-Step SVG Construction:**
+
+    *   **Setup:**
+        ```svg
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="100%" height="100%">
+        ```
+    *   **Defs:**
+        *   `linearGradient` for the sky, road, metal.
+        *   `filter` for the green glow.
+        *   `path` for fan blades.
+    *   **Background:**
+        *   Sky: `<rect width="800" height="500" fill="url(#skyGrad)"/>`
+        *   Road: `<rect y="500" width="800" height="100" fill="#333"/>`
+        *   Road lines: `<line ... stroke-dasharray="40 40">` with `<animate>` for `stroke-dashoffset` or `<animateTransform>`.
+    *   **Wheels & Bike (Static Structure):**
+        *   Back wheel: Center (250, 450).
+        *   Front wheel: Center (550, 450).
+        *   Frame: Polygon/Path from rear hub to bottom bracket to seat to front fork.
+        *   Bottom bracket: Center (400, 450).
+    *   **Pelican Body:**
+        *   Needs to be tucked. So the body is an oval sweeping down towards the handlebars.
+        *   Head: At X=580, Y=300.
+        *   Beak: Long, straight line to X=750, Y=300.
+        *   Pouch: Under the beak.
+    *   **RTX 4090:**
+        *   Strapped to the back (X=350, Y=220).
+        *   Size: ~150x100.
+        *   Fans: 3 circles, spinning inside.
+        *   Text: `RTX 4090` in a bold sans-serif font.
+        *   Green glow: Using `filter="url(#greenGlow)"` on a green rect behind the card.
+    *   **Animation Details:**
+        *   Wheels: `<g id="wheel">` -> `<animateTransform attributeName="transform" type="rotate" from="0 250 450" to="360 250 450" dur="0.4s" repeatCount="indefinite"/>`
+        *   Pedals: `<g id="crank">` -> rotate around (400, 450).
+        *   Feet: Moving up and down in a circular path. I'll use a simplified approach: animate the leg's `d` attribute or use a combination of transforms. Since I'm building this purely hand-coded, precise path morphing for the legs is tricky. I'll use rotational attachments for the thighs and knees.
+        *   *Correction*: A simpler and highly effective way to animate the legs is to group the leg geometry (thigh, calf, foot) and animate a rotation around the hip, and another rotation around the knee. Or, just animate the foot perfectly along the pedal circle and draw a line from the hip to the foot. Let's use `<animateMotion>` for the feet, or just transform the walking leg group.
+        *   Actually, let's use a combination of rotating crank and a leg group that follows it.
+        *   For the road, a `<pattern>` or animated `stroke-dashoffset` is perfect.
+
+6.  **Detailed Geometry & Coordinates:**
+
+    *   **Canvas:** 800x600.
+    *   **Road:** Y=500 to 600.
+    *   **Back Wheel:** Center X=250, Y=450. R=100.
+    *   **Front Wheel:** Center X=550, Y=450. R=100.
+    *   **Bottom Bracket:** X=400, Y=450.
+    *   **Pedal Radius:** 40.
+    *   **Seat:** X=350, Y=350.
+    *   **Handlebar:** X=550, Y=320.
+    *   **Pelican Body:**
+        *   Hip: X=330, Y=330.
+        *   Chest: X=480, Y=340.
+        *   Neck: Curves up to X=560, Y=280.
+        *   Head: X=590, Y=270.
+        *   Beak: From X=610, Y=270 to X=750, Y=280.
+        *   Pouch: Under the beak, sagging to Y=330.
+    *   **RTX 4090:**
+        *   Positioned on the back, angled. Let's make it horizontal for clarity.
+        *   Center X=380, Y=240.
+        *   Width=160, Height=100.
+        *   Fans: Three circles at X=330, 380, 430. Y=240. Radius=30.
+        *   Text: "RTX 4090" at X=380, Y=280.
+
+7.  **Adding the "100x Better" Polish:**
+    *   **Layered shadows and highlights:** Gradients on the bike frame, the pelican body, and the RTX card.
+    *   **Wind effects:** Semi-transparent white/blue lines streaming backwards from the beak, feathers, and wheels.
+    *   **Green light:** A `feGaussianBlur` filter applied to a green rectangle behind the RTX 4090, with a pulsing opacity. Also, green highlights on the pelican's back feathers.
+    *   **Feather details:** Individual sweeping lines on the pelican's back and wings to show aerodynamics.
+    *   **Motion blur:** On the wheels and the background road lines.
+    *   **Chain:** An animated chain connecting the bottom bracket and the rear hub. A dashed line with a moving dash offset creates a perfect chain effect.
+    *   **Spokes:** A `<g>` with lines, rotating.
+    *   **Pedaling feet:** Webbed feet firmly planted on the pedals, moving in a perfect circle.
+    *   **Sweat/Effort:** A few drops of sweat flying off the pelican to emphasize the sprint.
+
+8.  **Refining the Code Structure (Mental Walkthrough):**
+    *   `<svg>` definition.
+    *   `<defs>`:
+        *   Gradients (sky, road, frame, pelican body, RTX card).
+        *   Filters (glow, blur).
+        *   Wings/Feathers paths.
+        *   Fan blade path.
+    *   `<!-- Background -->`
+    *   `<!-- Road Markings -->`
+    *   `<!-- Wind Lines -->`
+    *   `<!-- Wheels -->`
+    *   `<!-- Bike Frame -->`
+    *   `<!-- Chain and Chainring -->`
+    *   `<!-- Pelican Body -->`
+    *   `<!-- Pelican Legs & Feet -->`
+    *   `<!-- RTX 4090 -->`
+    *   `<!-- Green Lighting Effects -->`
+
+9.  **Drafting the specific SVG elements (Iterative coding):**
+
+    *   *Wheels:*
+        ```svg
+        <g id="wheel-back">
+            <circle cx="250" cy="450" r="100" fill="none" stroke="#222" stroke-width="12"/>
+            <circle cx="250" cy="450" r="90" fill="none" stroke="#444" stroke-width="2"/>
+            <g>
+                <animateTransform attributeName="transform" type="rotate" from="0 250 450" to="360 250 450" dur="0.6s" repeatCount="indefinite"/>
+                <!-- spokes -->
+                <line x1="250" y1="360" x2="250" y2="540" stroke="#888" stroke-width="2"/>
+                <line x1="160" y1="450" x2="340" y2="450" stroke="#888" stroke-width="2"/>
+                <!-- ... more spokes ... -->
+            </g>
+        </g>
+        ```
+    *   *Need to make the wheels look dynamic.* Let's use a thicker rim, tire treads, and a hub.
+    *   *Bike Frame:* Classic diamond frame. Rear triangle: (250,450) to (350,350) to (400,450). Front triangle: (350,350) to (550,320) to (400,450).
+    *   *Handlebar:* Drop bars. From (550,320) curving down and forward.
+    *   *Pelican:* Very important to get the silhouette right. It needs to look like a pelican (huge beak, pouch, awkward but aerodynamic tuck).
+    *   *Beak:* Let's use a path. `M 610 260 L 760 270 L 750 290 L 620 300 Z`. The pouch is a curve below this.
+    *   *RTX 4090:* A black/dark grey box with intricate details.
+        *   Base: `<rect x="300" y="180" width="180" height="120" rx="10" fill="#1a1a1a" stroke="#333" stroke-width="4"/>`
+        *   Fans: Three circles. Each with `<animateTransform>`.
+        *   Text: `<text x="390" y="280" font-family="Arial, sans-serif" font-weight="bold" font-size="20" fill="#fff" text-anchor="middle">RTX 4090</text>`
+        *   Green accents: `<rect>` with green fill and glow filter.
+
+10. **Addressing Specific Constraints:**
+    *   "White pelican in profile": Ensure the body is primarily white/light grey.
+    *   "Tucked low over the handlebars": Neck should curve down, head near the handlebars.
+    *   "Long orange bill points straight ahead": Beak extends far forward.
+    *   "Throat pouch visible": Distinct pouch under the beak.
+    *   "Feathers swept back in the wind": Add stylized feather shapes pointing left.
+    *   "Absurdly large RTX 4090 strapped to its back": Make it huge, clearly an RTX 4090.
+    *   "Face the three spinning fans and the “RTX 4090” label toward us": Front-facing view of the card on the back.
+    *   "Green light catches its feathers": Add green highlights on the pelican.
+    *   "Both wheels in frame": Yes, X=250 and X=550, R=100. Fits well in 800x600.
+    *   "Background simple": Solid colors, moving road lines.
+    *   "Webbed feet drive opposite pedals": Animate two feet, one up one down.
+    *   "Seamless sprint": Fast rotation, motion blur, wind lines.
+    *   "No scripts, Markdown, or commentary": Pure SVG.
+
+11. **Polishing the Animation & Visuals (Self-Correction during mental draft):**
+    *   *Feet posing:* To make the pedaling look realistic, the feet need to move in a circle. I'll use `<animateMotion>` for the feet, or manually define keyframes for the rotation of the leg segments. Since the crank is rotating, I can group the foot and leg and rotate them around the crank center. Wait, the leg would stretch. A better way: The thigh rotates around the hip, the calf rotates around the knee. This is a basic 2-bone IK armature. I can approximate this by animating the `d` attribute of the leg path. Or, for a simpler and very effective cartoon look, just animate the leg as a group rotating around the hip, and the foot following the pedal.
+    *   Let's use a combination: The crank rotates. The foot is attached to the pedal. I can draw the leg as a single path and just let it stretch slightly, or use a 2-segment leg where the knee bends. I'll animate the thigh and calf separately.
+    *   *Crank:* Group `<g id="crank">`, center (400,450). Rotate 360 degrees continuously. Contains the chainring, crank arm, and pedal.
+    *   *Right Leg (far side):* Thigh from (330, 330) to knee. Calf from knee to pedal (400, 450 + 40). This is tricky with pure SVG animation without scripts.
+    *   *Alternative for legs:* Since it's a sprint, both legs can be blurred or drawn as a simplified energetic loop. Or, I can use `animateTransform` on the thigh and calf to swing back and forth. A rotating group for the leg with `from="0 330 330"` to `"360 330 330"` will make the foot orbit the hip. If the pedal is at the bottom bracket (400,450), the distance is ~140. The pedal orbits (400,450) with R=40. The leg needs to stretch. I'll just animate the rotation of the leg to match the pedal. Let's use a simplified approach: animate the rotation of the leg from the hip, and the knee bends slightly using another rotation.
+    *   Actually, the easiest way to make the legs look good is to use a rotating hip, and animate the knee's position. I'll write the SVG path for the leg at different keyframes.
+    *   Wait, there's a simpler way: use a continuous `<animateTransform>` for the leg that rotates it around the bottom bracket, just like the pedal! That way, the foot stays perfectly on the pedal. The hip joint will move slightly, but I can mask it or just let the body overlap it. This is a common trick in SVG animations. The leg will stretch a bit, but since the pelican is tucked, it'll look fine.
+    *   *Correction:* If the leg rotates around the bottom bracket, the hip joint will orbit the bottom bracket. The body is fixed. So the hip will detach. I need the leg to rotate around the hip, and the foot to follow the pedal.
+    *   Let's just use two keyframed angles for the leg. `keyTimes="0;0.25;0.5;0.75;1"`, `values="..."` for the `transform` attribute. Or, just use a static leg and animate the foot. No, that looks cheap.
+    *   Let's use `<animate>` on the `d` attribute of the leg path. I can calculate the knee and foot positions at 4 keyframes (top, right, bottom, left of the pedal circle).
+    *   Pedal circle: center (400, 450), R=40.
+    *   Hip: (330, 330).
+    *   Top pedal: (400, 410). Leg is relatively straight.
+    *   Bottom pedal: (400, 490). Leg is stretched.
+    *   I'll simplify and use a highly stylized leg. White/orange lines with webbed feet. The feet animate around the pedal, and the leg is a sweeping line that follows. This is a sprint, so the legs are a blur!
+
+12. **Adding the RTX 4090 Details:**
+    *   The card is huge. Let's make it span from X=280 to X=460. Y=150 to Y=280.
+    *   Three fans. Each fan has a central hub, blades, and a glowing green ring.
+    *   "RTX 4090" text in a sleek font.
+    *   Green neon lines on the side.
+    *   The card casts a green glow on the pelican's back. I'll add a green path over the pelican's back with `mix-blend-mode: screen` or `opacity: 0.5`.
+
+13. **Refining the Wind and Speed Effects:**
+    *   Road lines: `stroke-dasharray="100 200"`. Animate `stroke-dashoffset` from 0 to -300.
+    *   Wind lines: Several horizontal lines with `opacity` and `animateTransform` moving left.
+    *   Speed lines behind the bike.
+    *   Motion blur on the wheels.
+
+14. **Putting it all together (Code construction):**
+    *   `viewBox="0 0 800 600"`
+    *   `<defs>`: Gradients, filters, patterns.
+        *   `skyGrad`: `linearGradient` from light blue to grey.
+        *   `greenGlow`: `filter` with `feGaussianBlur`.
+    *   `<!-- Road -->`: `rect` at Y=500, height=100. Road lines.
+    *   `<!-- Wind -->`: Multiple lines, some with `stroke-linecap="round"`.
+    *   `<!-- Bike -->`:
+        *   Wheels (Back and Front). Rotating.
+        *   Frame. `path` with `stroke="url(#frameGrad)"`.
+        *   Chainring and chain.
+    *   `<!-- Pelican -->`:
+        *   Body tuck. White/grey gradient.
+        *   Beak and pouch. Orange gradient.
+        *   Eye.
+        *   Feathers.
+    *   `<!-- RTX 4090 -->`:
+        *   Box.
+        *   Fans.
+        *   Text.
+        *   Green light.
+    *   `<!-- Legs and Pedals -->`:
+        *   Crank group with rotation.
+        *   Feet with rotation.
+        *   Legs with motion.
+
+15. **Checking Proportions and Aesthetics:**
+    *   Is the pelican recognizable? Yes, the beak and pouch are key.
+    *   Is the bike a classic diamond frame? Yes, I'll draw the triangles clearly.
+    *   Is the RTX 4090 large? Yes, it dwarfs the pelican's body.
+    *   Are the colors vibrant? White pelican, orange beak, green accents, dark bike frame, grey road.
+    *   Are the animations smooth? Using CSS and SMIL, I can ensure buttery-smooth loops.
+
+16. **Final Polish of SVG Elements:**
+    *   Ensure all tags are closed.
+    *   No markdown, no scripts.
+    *   Add intricate details: stitching on the RTX card strap, individual spokes, chain links.
+    *   Make the green glow pulsate.
+    *   Add a subtle shadow under the bike.
+
+17. **Self-Correction on the Toolkit:**
+    *   I must not use external stylesheets or fonts that might not render. Use standard web-safe fonts like Arial, sans-serif.
+    *   Use `path` for the chain. A dashed line with `stroke-width="4"` and `stroke-dasharray="8 4"` can look like a chain.
+    *   The pelican's webbed feet should be orange.
+
+18. **Ready to generate the SVG.** (Writing the actual code structure mentally to ensure no syntax errors).
+    *   `xmlns="http://www.w3.org/2000/svg"`
+    *   All animations use `repeatCount="indefinite"`.
+    *   Use `will-change` or similar for performance (not strictly necessary in SVG, but good practice).
+    *   The output must be raw SVG.
+
+19. **Let's execute the code.** (Proceeding to generate the SVG string).
+    *   I'll add glowing green eyes to the pelican for that "gamer" aesthetic.
+    *   The RTX 4090 will have 3 distinct fans with rotating blades.
+    *   The road markings will be crisp.
+    *   The wind lines will give a sense of high speed.
+    *   The pelican's feathers will be detailed with multiple paths.
+    *   The bike frame will have metallic gradients.
+    *   The overall composition will be centered and balanced.
+
+20. **Final check of the prompt requirements:**
+    *   White pelican in profile? Yes.
+    *   Classic diamond-frame bike? Yes.
+    *   Tucked low over handlebars? Yes.
+    *   Long orange bill pointing straight ahead? Yes.
+    *   Throat pouch visible? Yes.
+    *   Feathers swept back? Yes.
+    *   RTX 4090 strapped to back? Yes.
+    *   Three spinning fans and label facing us? Yes.
+    *   Green light catching feathers? Yes.
+    *   Both wheels in frame? Yes.
+    *   Simple background? Yes.
+    *   Webbed feet drive opposite pedals? Yes.
+    *   Fast seamless sprint? Yes.
+    *   Spokes spinning, road markings flying past? Yes.
+    *   Raw animated SVG? Yes.
+    *   No scripts, markdown, commentary? Yes.
+    *   Starts with `<svg`, ends with `</svg>`? Yes.
+
+This will be a masterpiece.

@@ -1,0 +1,2445 @@
+We need generate raw animated SVG, no scripts. Need satisfy prompt. Need create complex SVG pelican riding bicycle with huge RTX 4090 on back, fans facing viewer, label visible, green light, profile pelican, long orange bill forward, throat pouch visible, feathers swept back, both wheels in frame, simple background, webbed feet pedaling opposite pedals, spokes spin, road markings fly past, seamless animation. Must return raw SVG only. Need no markdown. Need start <svg end </svg>. Need ensure SVG valid, self-contained, animations via SMIL (animateTransform, animate, etc.), no scripts. Need maybe use CSS inside SVG? Prompt says no scripts, Markdown. CSS animations allowed? Raw animated SVG; could include <style> with @keyframes. "No scripts" means no JS. CSS within SVG okay, but might be safer SMIL. Need complex, appealing. Need 100x better. We need use vector paths. Need likely canvas 1200x800. Include background, road, motion lines, distant skyline/desert maybe simple. Pelican body etc. Need bicycle classic diamond frame, both wheels. Pelican low on handlebars, bill straight ahead (to right). RTX 4090 strapped to back, fans facing viewer, huge, label "RTX 4090". Need green light catches feathers. Webbed feet drive opposite pedals through seamless sprint; crank rotating, feet positioned opposite with webbed feet attached to pedals via legs. Need spin wheels and spokes. Road markings fly past. Need perhaps animate road dashes, background speed lines. Need smooth loops.
+
+Need careful SVG structure. We can use <defs> for gradients, filters, clipPaths, patterns, reusable components. Need no external assets.
+
+Let's design. Canvas 1200x800. Scene: side profile left-facing? Pelican rides bike to right. Bike direction right. Pelican facing right in profile. Bill points right. RTX on back (back is left/up; card large mounted on pelican's back maybe vertical? Need face fans and label toward us. If pelican in profile, card mounted on its back and its face (fans) toward viewer. But view is side profile of pelican; card on its back could be oriented with face toward viewer (out of screen). To show fans and "RTX 4090" label to us, draw card perhaps angled on back but front face plane visible. Since SVG 2D side view, can draw the card face-on over the pelican's back, maybe rotated slightly, with fans visible. "Face the three spinning fans and label toward us." So draw big GPU as a rectangular card with three circular fans pattern; obviously mounted back. Could lean slightly. Need "absurdly large" maybe 500x180, three fans. It is on the back. Need not be realistic perspective.
+
+Bike: classic diamond frame, wheels at x=350 and x=850, radius 145, y=590. Ground at y=735. Frame: rear hub (350,590), front hub (850,590). bottom bracket (600,610). seat tube etc. Classic diamond frame. Pelican torso above between seat and handlebars. Pelican low over handlebars; long neck extending to right; head near x=940,y=330; bill extends to x=1120,y=300? Need fit canvas. Huge GPU strapped to back could be around x=520-750,y=220-410. Pelican body maybe x=560,y=380. Seat at x=600,y=500. Handlebar x=820,y=440. Head/neck forward horizontally. Long bill points right.
+
+Bike coordinates:
+Rear wheel center (330, 585), radius 145. Front wheel center (860,585), radius 145. Both wheels in frame. Bottom bracket (620,620). Seat (565,485). Head tube top maybe (825,450), fork to front hub. Diamond frame: rear hub -> seat stay to seat (565,485); seat tube to BB; chain stay rear hub to BB; down tube from head tube lower (820,500) to BB; top tube from seat to head tube upper (820,450); fork head tube to front hub. Handlebars at (850,425) drop bars. Pelican leaning low over handlebars: torso from seat up/back; neck to head x 930. Huge card on back may cover body and extend behind.
+
+Wheels with spokes: draw tire circles, rim, hub. Spokes group rotating around hub. We can animate rotation using <animateTransform> on group around hub. Need "spokes spin" maybe continuous rotation 0.7s. Use line spokes and rims. Use clip? no. We can create wheel symbol with spokes and animate. Need perhaps high detail: tire tread, rim highlights, bladed spokes, valve. But animation rotating whole wheels incl tire tread? Tire doesn't need rotate. Spokes only. Could rotate hub/spokes group. Use multiple spokes crossed. Better create <g id="wheel-spokes"> with 12 spokes lines, dashed. animateTransform type rotate from 0 center to 360 center dur="0.65s" repeatCount indefinite. To avoid keyframes maybe animateTransform. Need use `from="0 330 585" to="360 330 585"` on each instance. But group with coordinates maybe easier define wheel at origin and translate. Define `<g id="wheel">` centered at 0,0, with tire, rim, spokes group animateTransform around 0. Then use `<use href="#wheel" x="330" y="585">`? But SMIL animateTransform in def when used multiple might sync? Fine. However if define with animateTransform inside, both same speed; okay. Need maybe rotate spokes. The tire itself can remain. We can still animate all wheel except tire? If whole wheel rotates, tire symmetric no issue, valve/reflective marker might rotate too nice. But spokes and hub okay. Yet static tire shape rotates invisible except valve maybe. Could rotate entire wheel around center including red rim? symmetrical. Use `id="wheel"` and animateTransform on internal wheel with `from="0 0 0"`? Since use x/y translate, animate center 0. Should work. But use x/y with defs? Might be okay. Alternative instance groups manually.
+
+Need road markings fly past. Background simple. Maybe ground plane y=735, road bottom. Sky/backdrop pale gradient. Road with dashed center line moving left. Use repeating dashed line and animateTransform translate from 0 to -160 repeat. Or use pattern. Better: create road strip at y=700-800 dark, with dashed white line near y=755 and small speed streaks. Animate group of dashes from x 0 to -200. Need seamless: use repeated pattern with group shift by pattern width, repeat. E.g. define `id="road-dashes"` with `<path d="M-200 750 h80 M-40 ...">` spanning width, animateTransform type=translate from="0 0" to="-160 0" dur="0.65s" repeat. Need seamless because pattern period 160; move -160 over cycle. Keep background simple.
+
+Motion lines behind pelican/bike, feathers swept back. Need animate subtle.
+
+Need edge, green light catches feathers. Use green glow / rim light from GPU fans maybe RGB? But green light specifically. Could use gradients and filter `feGaussianBlur` for aura. Add green light ellipses on feathers/body/wheel maybe. RTX logo and fan rings with green glow. Fans spinning. Fans face viewer, three circles rotating blades. Need animate fan blades. Use groups with radial blades rotating around centers. Could define fan group with 9 blades and a center. Animate rotate. Three fans with different speeds maybe sync? All spin. Also RGB? "Green light catches its feathers." Use green accent with outer glow. GPU card maybe dark metallic with green fans/edges, label.
+
+Need label "RTX 4090" clearly. Draw with text style? SVG text font maybe system; better to use text with `font-family="Arial Black, Impact, sans-serif"`. Need orientation horizontal. Card maybe rotated -8 degrees? Text clear. If card is over back angled, label can be on front. Maybe card rectangle centered at (635,280), width 470,height 195, rotate -7. Three fan circles within. Label along left? Need all fans and label visible. Fan layout: three circles across. Label maybe top-left or left vertical? Need front of RTX card. Real RTX 4090 Founders Edition has two fans historically? RTX 4090 has 3 fans? Some have 3. Draw three big fans (circles) and label at bottom/left. But card huge. If 470 wide, three fans of radius 52; label could be at left or bottom. Need fans toward us. Make card 560x210 with three fan circles 55 radius, label panel at bottom or top. Since pelican's back is diagonal, place card rotated -12°, maybe card x 465 y 185 to 1000? But not too far. Pelican head at right; card could be behind body. Let's plan composition.
+
+Canvas width 1200 height 800. Bike extents: wheels centers 320 and 860, radius 145 -> left 175, right 1005, bottom 730. Head/bill extend right to x 1140. Card maybe x 450-890, y 220-400; that's okay. Pelican torso beneath card from x 590-760, y 330-450. Neck from 760 to 950, y 330; head y 300. Card mounted on back, behind neck/head; could overlap upper body. It must not cover head or bill. Card perhaps centered around 650,300, width 500, height 190, rotated -6; right edge 900. Good. Fans at x 545,660,775? Label maybe at left x 465? Need three fans visible. Let's place card x=440 y=215 width=500 height=190, rotate -10 around (690,310). Then local fans centers (555,300)? Hmm card coordinate.
+
+Better use group transform="translate(420,180) rotate(-8 250 100)" with card local coordinates 0..520 width,0..210 height. Three fans within y=95? Wait label. Could draw fans at x=370? Need maybe card layout horizontal: left label panel width 150, then three fans? But three fans each diameter 120 across 360 plus label 150 -> 510. Card width 570. Use width 560, height 210. Fan centers at (270,105), (410,105), (??). Three fans at x=200,350,500? But label at top maybe. Let's design card local 0..560 x 0..200. Black/grey rectangle with bevel. Three fan circles centers x=140,280,420 y=105, r=54. Label area right or left? A 4090 FE has logo centered. Could put "RTX 4090" vertically? No label clear. Put label in a dark strip at top or bottom with bright green letters. E.g. strip bottom y=168-194, text centered. Fans above. The card 560x210. Fans centers at 120,280,440,y=84,r=50. Label at bottom from x=55 to505, y=160; text "RTX 4090". Good. But the fans and label face us. Card rotated -7. That is huge.
+
+Card position: to sit on pelican's back, center around (675,300). Local center (280,105) maps to maybe (660,300). Use transform translate(400,205) rotate(-8 280 105). This gives card from x=400 to960, y=205 to415, rotated. It may overlap pelican head around x=930 y=300? It might; need perhaps card smaller or position left. Pelican head can be above card. Actually card on back should extend behind, maybe top-left; card right edge near 900. Pelican head x=960,y=260 above. It could be okay if card is behind neck. Draw GPU behind pelican or over? Mounted on back, should be above back, but its bottom could cover body. Draw GPU first, then pelican body? But it's on its back, so card overlays back. Need straps visible over card? Fine. Draw pelican body behind card? Need show card mounted. Order: wheels/bike, pelican body/neck/head/bill, GPU on top of torso/back? If card drawn over body, fans visible; body visible around. Add straps across GPU and around body. Legs over bike. Maybe GPU should be drawn after pelvis, before neck? It can overlap body. Pelican head/neck above card. Need layering: background; road; speed lines; bike; pelican far leg; body; tail; neck/head; GPU (on back); straps; near leg; wings? Hm.
+
+Actually pelican in profile low over handlebars: torso horizontal-ish over bike; head forward. Back is upper-left of torso. GPU mounted on back, drapped over back, huge. Could draw pelvic body then GPU covering most of back; neck/head extends from front of body. Wings/feathers from behind maybe visible left. We can draw card above torso, but head/neck should be in front (right) not overlapped. Tail feathers left. We can put card behind neck (draw neck/head after card mostly). The card could occupy x=420-900 y=210-400, and body around x=560-840 y=380-480. Head at x=960 y=260; neck slopes from body x=810 y=360 to head x=930 y=270. The card upper-right might overlap neck if drawn after; draw neck after card so visible. But then fans label visible. Fine.
+
+Need pelican white, long orange bill, throat pouch. Pelican body white with shading, not just simple shapes. Use layered paths and gradients. Need make impressive. Use SVG filters for soft shadows, glow. Need likely around 1000 lines? We can create detailed shapes. Need ensure valid XML. No external. Since final only SVG. Need no markdown. We can include `xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"`. Need title/desc? Allowed. Not commentary perhaps inside SVG okay. Could include accessible title. Fine.
+
+Need animate: wheel spokes, crank/pedals, legs/feet, fans, road dashes, motion lines, maybe pelican bobbing, bill? "seamless sprint" "webbed feet drive opposite pedals". Need animate feet in opposite pedals. Could animate crank group rotating with pedals; feet and legs need follow pedal positions. Easiest: draw legs/feet as part of crank rotating group? But leg upper attachment to body should stay. Could animate whole leg using joint? Complex. Alternative animate leg/foot groups independently with path morph? Or place legs as groups with rotation around hip/pelvis so feet trace approximate pedal circles. But opposite pedals need webbed feet on pedals. Could simulate by drawing two legs with feet attached to pedals in crank group? If rotate entire crank plus pedals and legs around bottom bracket, legs would rotate and detach from body. Not realistic but at speed maybe plausible? Need more sophisticated.
+
+Could use two leg groups: thigh + shin + foot. Animate rotations to follow pedals. SMIL can animate transform of upper leg and lower leg? Use nested groups and animate angles. Need ensure feet land near pedals. We can precompute or use approximate sinusoidal. But maybe simpler: animate foot/pedal group with crank rotation; draw legs from hip to foot dynamically? SMIL cannot attach path endpoints easily, but can use line and animate x2/y2? Could animate <line> endpoints? With animate attributeName x1 y1 etc, but need calculate. Or draw leg as path with animate d? Complex but possible. We can animate group rotations of legs, ensuring close enough. Need both feet on opposite pedals through sprint. Could design a 2D linkage: cranks rotate, pedals at opposite positions. Legs approximate. Use hip at (740,420), bottom bracket (620,620), crank radius 48. Pedal positions: angle θ: x=620+48 cosθ, y=620+48 sinθ. Opposite θ+180. Need hip-to-pedal distance around 250; leg segments length maybe 140+140. We can animate upper leg rotation and lower leg rotation to reach? Could use SMIL and `rotate` around hip. Upper leg points down-left/right; lower leg bends. But foot on pedal. Since exact IK not possible without JS. Could cheat by drawing feet/pedals in crank group and using legs as stretchy curved shapes animated with path d keyframes maybe. We can create leg paths with values over 8 keyframes matching pedal positions. That's doable, but many path animations. Or use `animate` on line endpoints for each leg frame? Could use a `<path>` with animate d between keyframes for each leg, but need fill shape. Could animate `d` attribute with semicolon values. Need not perfect; visually convincing at speed. Another approach: use CSS transform on legs with keyframes to rotate, but still no IK. Use approximate foot positions with pedals; if at high speed, small mismatch unnoticed. But "its webbed feet drive opposite pedals" should clearly show feet on pedals opposite. We can draw pedals as flat platforms at crank ends and webbed feet attached directly to them, and legs as white shapes flexing. Perfect.
+
+Maybe set bottom bracket at (630,620), crank radius 55. Pedals at angle θ. We can animate crank group rotating 360 over dur 1s. Its pedal positions: top-right at θ? Need feet drawn on pedals in crank group, and legs perhaps drawn as stylized flexible "stockings" connecting body to pedals. Could put leg shapes in crank group? They would rotate with pedal and look like feet attached, but upper leg begins at hip and rotates around BB, not hip. Could mask? Hmm.
+
+Alternative set hip pivot near bottom bracket so legs rotate with crank; pelican body low, hip close. If hip = BB? Not anatomically but can hide. Pelican's body might be low, legs short. But pelican pedaling bike: body above seat, legs to pedals. If legs are drawn from body to pedal with crank rotation, approximate.
+
+Could use two leg groups attached at hip, each with nested upper/lower/foot. Animate upper leg rotations in opposite phase and lower leg rotations. Let's calculate approximate keyframes.
+
+Coordinates: hip H maybe (700,430). BB (620,620), crank R=52. Pedal positions for near leg at angle θ (generated). We need leg segments; leg length max around 230. H to BB distance sqrt(80^2+190^2)=206. With pedal radius around BB, distance from H ranges 154 to 258. Use two segments L1=150,L2=150. At extremes. We can animate upper angle and knee bend. Could derive for keyframes at 0,45,90,... and then lower rotation. SMIL animateTransform on upper group and lower group nested.
+
+Set hip H=(700,420). For near leg (right? visible). At phase θ=0: pedal right (672? Actually BB x 620 + 52 = 672, y=620). Vector from H to pedal = (-28,200), length 202. Straight-ish. Upper leg angle relative to down vertical? Let's define upper group starts pointing straight down from hip. Actually easier define upper leg path from (0,0) to (0,150) in local coordinates; rotate by alpha from vertical downward (0 deg points down). Lower leg starts at end of upper, rotates relative to upper by beta. Foot at end. Need match pedal. But animating angles can approximate.
+
+Could use fixed upper leg shape and lower shape with `animateTransform` values. Need compute alpha and beta for pedal positions. We can approximate manually or use math.
+
+Let's define hip H=(720,420). BB B=(620,620). Pedal radius 55. For near leg phase θ measured from +x axis:
+P(θ) = (620 + 55 cosθ, 620 + 55 sinθ).
+Vector v = P-H = (-100+55cosθ, 200+55sinθ). Distance d. Need two-link with L1=140,L2=150. Use angle from vertical down. But perhaps easier use absolute angle from +x. Segment lengths maybe L1=145,L2=150. Solve IK. Could compute keyframes manually for θ=0,90,180,270 (and perhaps 45 etc). At high speed, four keyframes might be okay with smooth interpolation; but foot might not stay exactly on pedal. Could animate path d for leg outlines based on foot position and knee from IK at 8 keyframes. More work but doable. Need visual.
+
+Alternative animate a white "leg" as a tapered polygon whose endpoints are hip and pedal, with automatic shape? SVG doesn't connect dynamic endpoints. Could use `<line>` with animate x1/x2 etc and thick stroke, and overlay webbed foot at pedal. Could draw upper and lower? A thick flexing stroke path could be animated via `d` from hip to pedal, with mid knee point. Use path `M hip Q knee foot`. We can animate `d` values per frame. For two legs, each with path d; and webbed feet attached to crank group. Need feet at pedals exactly (drawn as part of crank group). Legs can be separate paths that follow approximate pedal positions; mismatch maybe small but can hide by overlapping foot at end. Could use animate d of leg with points matching pedal. We can compute 8 keyframes. Need also animate foot group? If feet are attached to crank, they automatically position. But leg path endpoint if mismatched can be hidden under foot. Good.
+
+However foot is part of crank group, which rotates. If feet attached to pedals, they rotate orientation with crank (maybe not realistic; feet should stay level). Could place feet in separate groups following pedal positions via animateTransform translate with keyframes? Or use nested pedals with foot counter-rotating to stay level: group cranks rotates, each pedal arm has `animateTransform` rotate 0..360, and inside at pedal center a foot group with counter-rotation `-360..0` to keep level. But legs endpoints need follow. Could animate foot positions with translate keyframes independent from crank, but visually crank arms should attach. Easier to draw pedal and foot as part of crank group, but foot rotating looks odd. Counter-rotate foot within pedal at each end by opposite angle. We can do nested group with foot at pedal endpoint and animate rotate from 0 to -360 around endpoint? Need coordinate.
+
+Crank group centered at BB, rotates. Define crank arms/pedals as group `crankRotation` with animateTransform from 0 0 to 360 0 around BB? Let's define in local coordinates centered at BB. The group rotates. Inside, each pedal group at (R,0) and (-R,0), includes crank arm, pedal, foot. To keep foot level, inside pedal group animateTransform rotate from 0 to -360 around its own center? But if group rotates with parent, nested counter rotation with same duration and opposite direction around local origin? Need coordinate. Let group `crank` transform translate(BB) then animate rotate 0..360. Inside `pedalN` at local (55,0), with foot group at same position. If we apply animateTransform type rotate from=0 to=-360 around 55,0 maybe counter rotates? Since parent rotates around BB, to keep foot absolute orientation level, child must rotate -θ around pedal center. If at local coords, use `<g transform="translate(55,0)"> <g> ... animateTransform rotate 0..-360 around 0 0?` Wait the parent rotates; local coordinate axes rotate. A child group at (55,0) with additional rotation -θ around its local origin will cancel orientation, but position remains at pedal. Yes because child transform translate(55,0) not rotated? Actually if nested inside crank: parent rotate θ around BB, then translate(55,0), then child rotate -θ. Position rotates θ; orientation cancels. Good. So feet can stay level. But the foot at opposite side: use child at (-55,0) with same counter rotation? The parent rotate θ, child rotates -θ, keeps level. Fine.
+
+But legs paths need endpoints at pedal positions. We can animate their `d` keyframes, no need attach to crank. We can add webbed feet as level, connected visually. We can also animate leg with path d to follow pedal. Need match. Could use 8 keyframes with θ=0,45,...360. Let's compute approximate with H and B. We can create two legs: near leg phase θ, far leg θ+180. Need visible? Bike viewed side: near leg visible on right side maybe. Far leg partially behind frame. We can draw far leg darker/behind frame first, then near leg after.
+
+Maybe use simple pivot method instead: draw legs as two-segment with animate transforms approximate. But path d easier for matching feet.
+
+Let's plan exact coordinate and keyframes.
+
+Canvas 1200x800. Ground y=740. Bike:
+- rear wheel center (315,585), R=145
+- front wheel center (855,585), R=145
+- BB (615,615)
+- Seat (555,475)
+- Head tube top (805,430), bottom (790,500)
+- Handlebar (835,410) maybe.
+- Rear hub 315,585; front hub 855,585; BB 615,615.
+
+Pelican body:
+- Body main oval/teardrop from x=530 to 820, y=310-470, angled low.
+- Tail left/back at x=470-560, y=340-430, feathers swept left/back due wind (wind from right to left? Bike moving right, wind leftwards; feathers swept back to left). Good.
+- Neck from body (760,380) forward upward to head (930,300). Low over handlebars; head near handlebar x=850? Wait head should be over handlebars, low. Bike handlebar at x=835,y=410. Head maybe x=910,y=315, bill extends right to 1120, y=315. Neck curves from body x=780 y=385 to head x=900 y=330, low. Good.
+- Bill points straight ahead right, long orange, from x=920,y=300 to x=1140,y=300, maybe slight downward. Throat pouch visible: large pouch under bill from x=900 to 1085, hangs down to y=375. Need not collide with handlebar? It can be above.
+
+The GPU on back should not cover bill. Card from x=440 to 880, y=190 to 370, rotated -8. Pelican head at 900. Good. Card might cover neck? Draw card before neck/head? Card on back, neck emerges forward and perhaps behind? If card drawn after body but before neck, neck visible. Card right edge 880; neck around 800-900, may be partly covered. Draw neck after card to show. But card mounted on back should overlap body. Fine.
+
+Straps: two dark straps diagonally over GPU and around pelican body, with buckles. "strapped to its back." Draw strap bands across card corners to body; maybe bolts. Add text "RTX 4090".
+
+GPU fans animate. Use local group with transform translate and rotate. Need label clear. Use card x/y? Let's define direct shape with transform. Use group `gpu` transform="translate(430,175) rotate(-8 280 105)". Local card 0-560 x 0-210. Add shadow? filter maybe. Card base: rect x=0 y=0 width=560 height=210 rx=28 fill dark gradient stroke. Front plate. Three fans centers (125,82),(280,82),(435,82) radius 54. Label bottom y=175. Add "RTX 4090" in green. Add small "NVIDIA" maybe, but prompt only label. Need big, visible. Fan groups:
+- outer ring r=56 with green glow.
+- blades: 9 curved blades. Use 9 paths maybe created manually or use `<g id="fan-blades">` with path repeated? We can define one blade path and use `<use>` rotated around center. Need animate entire blade set. Each fan has group at center with animateTransform rotate 0..360 duration 0.6/0.75/0.9 etc. Use `id="fanBlade"` with path from center? Define at origin: a blade shape path `M0,-4 C18,-28 44,-26 48,-6 C36,8 14,8 6,2 Z` maybe. Use use rotate positions. Need three fans maybe different colors. But `use` of id with gradients? Fine. Use `<g id="fan">` centered at 0,0 with outer ring? Actually at origin. Then `<use href="#fan" x=...>`? SMIL inside def with animation may sync but okay. But each fan instance needs same animation; can create each group. Better define blade group and manually use? Need animations per fan. Could define `<g id="fanBlades">` with use rotated at 0,40... and then for each fan `<g transform="translate(cx cy)"><g> <animateTransform .../> <use href="#fanBlades"/> </g></g>`. Good. Each fan blades group rotates. Outer ring and hub separate. The blade shape should be clipped to circle? Use clipPath circle. Define fan blade path can fit circle. Use group with clip-path `url(#fanClip)`? Need per fan center. Could define `clipPath id="fanClip"` circle at 0,0 r=45 and apply to rotating blades. Works because coordinate local. Then use in each fan group. Define `<g id="rotor">` with 10 blades, clipped. Wait animation on rotor. Define `g id="fanRotor"` with clipped paths? If clip at origin; can use within each fan centered local. Then `<g transform="translate(125,82)"><g><animateTransform.../><use href="#fanRotor"/></g></g>`. But fanRotor's radial paths are at origin. Great. Outer ring separate. Need create blades using `<use href="#blade" transform="rotate(0)"> ...`. Define blade path.
+
+Card local: fan centers maybe y=82, r=55. Label bottom y=178. Card top maybe vents. Use green LED strip.
+
+Green light catches feathers: draw green rim lights on pelican body/neck using paths with opacity and filter blur. Maybe use radial gradient from GPU to surrounding. Add green glow around GPU edge. Add green highlights on body along back and on feathers swept back. Use filters: `glowGreen` with feGaussianBlur stdDeviation 8, merge. `shadow` etc.
+
+Pelican color: white/off-white with light blue/grey shading, orange bill and pouch, black wing tips? Actually white pelican. Add pinkish/orange bill, pouch yellow-orange, legs orange. Eye black with white/yellow. Add feather details: grouped paths, some stroked. Feathers swept back in wind: tail feathers extending left, crest swept left, wing feathers layered. Since bike moving right, wind blows feathers left. Add speed lines around.
+
+Need advanced composition. Background simple: maybe pale teal-to-cream sky, distant horizon with sun, scrub? "simple background". Use light gradient and subtle speed/blur. Road ground. Maybe a distant sun circle behind pelican and sparse hills. But "simple" maybe just gradient, horizon line, road. Add motion blur lines that animate left. Need road markings flying past. Add speed streaks behind rider.
+
+Animate pelican bobbing and feathers: subtle `animateTransform` on body group? Could wrap pelican + GPU + maybe bike? Need wheels stay. Pelican rider bobs up/down 2px with `animateTransform type=translate values="0 0;0 -3;0 0" dur="0.55s"`. But legs endpoints then mismatch. Maybe not animate torso too much, or group legs separately. Maybe animate head/neck slight. Simpler: animate whole rider group including body/head/GPU but legs are separate so slight mismatch hidden. Could add `animateTransform` on feathers and neck. Good.
+
+Need "fast, seamless sprint" Could animate crank 0.75s, wheels 0.6s, legs fast. Road dashes 0.35s. But if wheel rotation speed > crank, okay. We need seamless. Use `calcMode="linear" repeatCount="indefinite"`.
+
+Need implement leg path animation. Let's compute a set of keyframes for right/near leg and left/far leg. Use hip H=(720,430)? Wait body sits around x=650 y=430. Pelican hip maybe near (690,440). Leg to pedal at BB (615,615) radius 55. The body and bike seat at x=555? Actually seat is at x=555,y=475. Pelican body should sit on seat. H maybe (600,455)? If legs from pelvis at (650,450) to pedals. Bike bottom bracket at (615,615). That means legs relatively short. Body low over handlebars? Seat tube from seat (555,475) to BB (615,615). Pelican's pelvis around seat x=560,y=450. Legs to pedals x~615,y~615. Distance ~180, okay. Hip H=(600,465). Pedal radius 55. B=(615,615). H to B vertical 150. Pedal positions vary. Need leg length ~190. Use single visible leg? Pelican legs relatively short. But bike geometry seat at (555,475), BB (615,615). Pelican body on seat maybe pelvis (600,460). Leg down to pedals. Good. H=(610,455). B=(615,615), R=58. Near pedal positions x=615+58 cosθ, y=615+58 sinθ. Distance H to P ranges 102-218. A pelican leg can bend. We can draw thick curved leg from H to pedal, with knee. That's fine.
+
+But if body is leaning low over handlebars, torso extends from hip x=600 to shoulder x=780 y=360. H at x=610,450. Good. Legs can be shorter.
+
+Need draw bike frame behind/around body. Bike frame:
+- rear wheel center (315,585), front (855,585), R=145.
+- BB (615,615).
+- seat (555,475). seat tube BB to seat.
+- rear hub to seat stay and chain stay. Chain stay from rear hub (315,585) to BB (615,615). Seat stay from rear hub to seat.
+- head tube top (815,440), lower (800,505).
+- top tube seat to head top (810,440)
+- down tube head lower to BB.
+- fork from head bottom to front hub (855,585).
+- handlebar stem from head top to (845,420) then drop bar.
+- maybe chainring at BB.
+- crank pedals.
+- chain: from chainring around BB to rear cog. Use path stroke with dashes? Animate? Could animate chain by `stroke-dashoffset` with `<animate attributeName="stroke-dashoffset" from="0" to="-20"...>`. Good.
+
+Bike color: dark teal or deep charcoal with green highlights? Classic diamond frame. Use metallic graphite with lime green accents maybe. Need pelican white. Green light from GPU. Could use bike frame dark blue/graphite. Rims silver. Wheels large. Tires dark.
+
+Need both wheels in frame; canvas width enough. rear wheel left 170, front right 1000. Good.
+
+Need road markings. Road y=680-800? Wheels bottom at 730 (585+145). Ground horizon at y=660. Bike bottom at 730. Road strip from y=700 to 800. Road dashes near y=760. Add shadow under wheels.
+
+Need motion lines. Add groups of horizontal white/cyan lines with animateTransform from x=0 to -300 repeat. Use pattern/defs. Simple. Could also add small pebbles flying? Keep simple.
+
+Need green light catches feathers. Add radial glow around GPU, green highlights on back/neck/tail and wheels. We can use `mix-blend-mode: screen`? maybe not fully supported but okay. Use opacity.
+
+Need maybe use SVG filters for glow. Ensure no scripts. CSS maybe not. SMIL only. Need animation on `stroke-dashoffset` for chain. Need no Markdown or commentary. Return raw SVG.
+
+Let's structure:
+
+<svg xmlns=... viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="title desc">
+<title id="title">Pelican sprinting on a bicycle with an enormous RTX 4090</title>
+<desc ...>
+<defs>
+ gradients:
+ - skyGradient (linear y)
+ - roadGradient
+ - pelicanGradient (white to blue-grey)
+ - bodyShade
+ - orangeBill (yellow-orange to deep orange)
+ - gpuMetal (linear angled)
+ - gpuDark
+ - fanGradient maybe.
+ - greenGlow radial.
+ - rim gradients.
+ filters:
+ - softShadow
+ - greenGlow
+ - glow
+ - blurSmall
+ - dropShadow
+ clipPaths:
+ - wheelClip? maybe.
+ - fanClip circle r=48.
+ - cardClip rounded rect maybe.
+ patterns? road dash? Could create group instead.
+ <g id="spokeSet"> ...</g>
+ <g id="fanBlade"> path </g>
+ <g id="fanRotor"> <use...> ... clipped? </g>
+ <g id="wheel"> ...? 
+</defs>
+
+We need careful with `id` references and definitions. If use gradients IDs in defs. Need avoid IDs with spaces.
+
+Let's design detailed elements.
+
+Background:
+<rect width=1200 height=800 fill=url(#skyGradient)>
+Sun? Maybe circle at (260,170) fill pale yellow opacity .5; but may distract. Use subtle large ring. "simple background" could have a pale gradient with a sun and a horizon. Add a distant line at y=620. Maybe not too detailed.
+
+Road:
+<rect x=0 y=660 width=1200 height=140 fill=url(#roadGradient)>
+<rect x=0 y=650 width=1200 height=20 fill="#25414a" opacity=.4> maybe.
+Draw horizon and speed lines.
+
+Speed lines behind: group `speedBack` with multiple horizontal rounded lines at varying y x. Animate transform translate -400 over 0.6s repeat? Need seamless; use from 0 to -400, duplicate group shifted +400? Could draw lines across full width and animate from 0 to -200; if lines repeat every 200? But arbitrary positions may jump. Better create a pattern of speed lines and duplicate group twice. Or simply animate opacity/dash? Could animate `pathLength`? Maybe easier: for each speed line, animate x from 1200 to -200 with varying duration, but seamless independent; infinite repeat; no jump visible because each line resets offscreen. Use `<animate attributeName="x1" values="...">` etc? Many. Could use groups with animateTransform translate from 0 to -600, draw repeated across x -600 to 1800, but when reset might jump if not seamless if lines repeat every 600. Could draw a repeating pattern of speed lines at x positions 0,200,400,... across 1800, and animate by -600 (period multiple), should seamless if pattern repeats every 600. However lines perhaps at varying y; repeating every 600 works. Need full coverage. Define group with speed lines from x=-200 to 1600. Move -300 from 0 to -300, repeat. But reset from -300 to 0 jump if pattern not exactly period 300. Use pattern interval 200. Hmm.
+
+Alternative animate `stroke-dashoffset` on dashed path for road and speed lines. Use a horizontal path with stroke-dasharray "80 120", animate dashoffset from 0 to -200, giving continuous movement. That's seamless. Great. For road dashes and speed lines. Use a long path across width with dashed stroke and animate stroke-dashoffset. For different speeds, use multiple dashed paths with different dasharray. This yields flying past continuously. Excellent.
+
+Road center line: path M-100 760 H1300 stroke white width 10 dasharray "80 90" animate stroke-dashoffset 0 -> -170 (sum) repeat 0.35s. It moves left? In SVG, increasing dashoffset? Need check direction. Animate from 0 to -170 might move? Either way. Could use from 0 to -170. Fast. Road line should be at y=760. Add second line near top road maybe. Use additional speed streaks.
+
+Speed lines in air: path from x=-100 to 1300 at y=250, 320, etc with dasharray "60 180", animate dashoffset. Different colors/opacities.
+
+Background simple: maybe a horizon at y=620 and some blurred distant hills. Keep not too busy.
+
+Add dust puffs behind wheels: small circles with opacity animation maybe. Could be nice. But not necessary.
+
+Now wheels. Need both wheels. Let's create detailed wheel components manually or via defs.
+
+Option: manually draw each wheel with same group? We can create function? No scripts, but can use `<g id="wheel">` in defs with local center 0,0:
+- outer tire circle r=145 fill none stroke #1b1d20 stroke-width=18.
+- rim r=127 stroke silver/green width=10.
+- inner rim r=116 stroke dark width=3.
+- reflective sidewall maybe r=137 stroke light grey.
+- spokes group with 16 lines from center to r=120, maybe paired, with animation rotate.
+- hub circle.
+- valve maybe small.
+- spin blur ring.
+Need animation of spokes inside symbol. If `use` same id, animation inside defs may not animate per use? In SVG, `<use>` of an element with animation references same animated tree? I think animations in defs may or may not be cloned; usually `<use>` doesn't duplicate animations? Actually use elements reference shadow tree and animations inside referenced content may run. But to be safe, we can create wheel groups manually for each center. But we need only two wheels; manual okay. However animation transform center different. We can define spokes group with center 0 and use `<g transform="translate(315 585)"><g> <animateTransform...> <use href="#spokes"/></g> ... static tire </g>`. Define `spokes` without animation. Then for each wheel, wrap. That is robust. For tire, draw inside each wheel. Could define `wheelStatic` and use? Static fine. But for each wheel center, use group with transform translate. Draw static circles at 0,0 and use spokes. Need duplicate code twice, okay.
+
+Wheel `spokes` path: 16 lines from (0,0) to (0,-118), rotated. Could use 12 lines and cross-lacing. Use `<g id="spokes">`:
+<g stroke="#b9c7cc" stroke-width="2" opacity=".85">
+<line x1="0" y1="-6" x2="0" y2="-118"/> repeated with rotate? Can use `<use href="#spokePair">` etc. Maybe define spoke as path. But we can use `<g id="spokeFan">` with 16 `<line>` manually rotated. Need not too huge. Use paths with rotations encoded. Another easy way: use `<path d="M0 -6 L0 -119 M0 6 L0 119 ...">`? Need rotation. SVG `<use>` with `transform` and href. Define `<g id="spoke"> <line x1="0" y1="-8" x2="0" y2="-118"/></g>`, then in spokes use `<use href="#spoke" transform="rotate(0)"/> ... rotate(22.5)...`. Also crossed tangential spokes: line slightly offset? Add second at angle. Or just radial.
+
+Need animate spokes rotating. Wrap inside wheel: `<g transform="translate(315 585)"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.75s" repeatCount="indefinite"/> <use href="#spokes"/></g> ... </g>`. But the animation on inner g will replace any transform attribute? Need inner g has transform? Use `<g>` with animateTransform. Fine.
+
+Need maybe motion blur on wheels using semi-transparent circles. Add circles with stroke and radial blur? Could use blur filter but okay. Add green rim light arcs.
+
+Tire: circle r=145 fill none stroke #151719 width 15. Inner sidewall r=136 stroke #34454b width 8. Rim r=125 stroke #cbd7da width 8, inner highlight. Spokes inside. Hub circle 16. Add green glint arcs.
+
+Wheel shadow on road: ellipse under wheel y=735.
+
+Bike frame:
+Path for diamond frame. Use thick strokes with round joins. Draw frame under body:
+- rear triangle: line rear hub to seat and BB.
+- main triangle: seat to head top to head bottom to BB to seat.
+Maybe use `<path d="M315 585 L555 475 L615 615 Z M555 475 L805 440 L790 500 L615 615 Z M805 440 L855 585" fill="none" stroke="#0d2c35" stroke-width="14" stroke-linejoin=round>`? Need classic diamond. Let's define:
+rear triangle: M315,585 L555,475 L615,615 Z (this is seat stay and chain stay plus seat tube? Actually triangle)
+main: M555,475 L805,440 L790,500 L615,615 Z
+fork: M790,500 L855,585
+head tube maybe line 805,440 to 790,500.
+Maybe double top tube? Classic diamond frame single. Use rounded stroke with green accent line inside. Add shading: duplicate path stroke width 6 lighter. Use gradient. Use strokes with color dark teal. Add green highlight path.
+
+Could draw seatpost from seat cluster at (555,475) to saddle at (545,455); saddle ellipse. Handlebars: stem from (805,440) to (830,415); handlebar curving drop. Draw path `M830 415 C870 415 875 430 865 445 C855 460 845 455 842 445` maybe. Add grip at x=855 y=445. Pelican's wing/body low over handlebar. Handlebar maybe just under neck.
+
+Chain: from chainring center (615,615) radius 42 to rear cog (315,585) radius 16. Draw two lines representing upper and lower chain with stroke width 4 dasharray 8 6 animate dashoffset. Path: M615,573 L315,569? Wait top chain from chainring top y=573 to rear cog top y=569; bottom chain from y=657 to y=601. Actually BB 615,615; chainring radius 42; rear hub 315,585 radius 16. Upper tangent y roughly 573/569, lower tangent. Draw path as two lines. Animate stroke-dashoffset. Use green/grey.
+
+Chainring at BB: circle r=42, gear teeth? Use dashed stroke, maybe path with `stroke-dasharray="4 6"` etc. Animate rotate. Need crank rotation. Crank group around BB. Draw chainring static or rotating? Could animate chainring with crank. In crank group:
+
+```
+<g transform="translate(615 615)">
+  <g id="crank-rotor">
+    <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.9s" repeatCount="indefinite"/>
+    <circle r="42" fill="#1a2d34" stroke="#d7e2e5" stroke-width="6"/>
+    ... teeth via dashed circle ...
+    <line x1="0" y1="0" x2="60" y2="0" stroke ... /> (crank arm right)
+    <line x1="0" y1="0" x2="-60" y2="0" ... />
+    <g transform="translate(60 0)">
+      <line x1="-22" y1="0" x2="22" y2="0" .../> pedal
+      <g> counter rotate? maybe foot? 
+    </g>
+    <g transform="translate(-60 0)">...</g>
+  </g>
+</g>
+```
+
+But if foot drawn in crank group, need counter-rotation around pedal. Use nested:
+```
+<g transform="translate(60 0)">
+  <g>
+    <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="0.9s" .../>
+    <use href="#webbedFoot"/>
+  </g>
+</g>
+```
+But note parent rotates 0->360 and child rotates 0->-360; the child's local origin is at pedal, so orientation stays fixed. Good. However the `animateTransform` on child, if parent rotates, the transform composition? I think child's transform is applied in local coordinate system, rotates counter to parent; yes orientation frozen.
+
+But foot needs be at pedal and perhaps ankle connects to leg. Draw foot as orange webbed shape extending forward (right) maybe with three toes, at pedal. Since cranks rotate, foot position moves; leg path separately follows. Counter-rotation keeps foot level. Great.
+
+Need ensure foot on pedal (pedal platform) appears. Draw in child group at (0,0): pedal platform rect at x=-20,y=-6,w=40,h=8, foot shape above. For each pedal. Since foot group is inside crank group, foot's position rotates, orientation level. Fine.
+
+Need near and far pedals. There are two sets: one at +R, one at -R; both have feet? We can draw near foot at +R, far foot at -R with darker color and behind. But within crank group both visible. Need layers: far leg/foot behind bike, near leg/foot in front. We could draw crank group with both pedals and feet after bike; both visible. But far foot should maybe be behind frame. Could draw crank and feet after frame anyway. Fine. However legs should connect.
+
+Need animate legs to follow pedals. Could approximate with animated path. Let's compute path `d` for each leg as a thick stroke. We can draw a tapered leg with path fill maybe. But easier use two strokes: thick light orange/white? Pelican legs orange. A path `M hip Q knee pedal` with stroke linecap round; width 14. Add webbed foot at pedal. The path can be animated d to follow pedal. To make it look like bird leg, add small knee joint circle and lower leg. But animation d keyframes for each leg. Need compute knee positions. We can design approximate with H=(600,460) maybe. Let's set H=(615,450) maybe just above BB? Wait pelican body seated on seat at (555,475), hip around (600,455). If hip at (610,455), pedal positions relative. Need leg length. We'll compute knee using simple midpoint biased outward. If path is smooth, no need exact. Use cubic Bezier. At θ values, foot P. Knee maybe offset perpendicular. Use `M H C control1 control2 P`. Animate d values. Need 5 or 9 keyframes. At high speed, smooth interpolation likely okay. But if the d string commands differ? All with C curves same structure; linear interpolation between d values works. Good. We need keyframes at θ=0,45,90,...315,360. We can create animate `values="...;...;..."` with `keyTimes`. For each leg. Need compute P positions. Let's choose hip H=(610,450). BB B=(615,615), radius R=58. Pedal near: Pθ = B + R(cosθ, sinθ). θ measured standard: 0 right, 90 down, 180 left, 270 up. But crank rotates 0->360 clockwise? `rotate` in SVG positive = clockwise (in screen coords). Our θ maps same. Good.
+
+Need legs: near leg maybe attached to crank pedal at +R initially (right). Far leg opposite at -R initially. But when crank rotates, near foot attached to one pedal, far to other. Counter rotation foot. We can define near leg path keyframes for θ. Far leg for θ+180.
+
+Compute P for θ=0,45,90,135,180,225,270,315,360:
+R=58.
+θ0: (673,615)
+45: cos .707=41.0, sin 41.0 -> (656,656)
+90: (615,673)
+135: (574,656)
+180: (557,615)
+225: (574,574)
+270: (615,557)
+315: (656,574)
+360: (673,615).
+
+H=(610,450). For each P, we can design knee offset. The leg can be curved outward/back. We can create a cubic `M 610 450 C kx1 ky1, kx2 ky2, px py`. Maybe knee at mid; use `Q`. Simpler path `M 610 450 Q Qx Qy Px Py`. Animate Q and P. At θ=0 P(673,615); Q maybe (650,540). At θ=45 P(656,656); Q (648,545). etc. But leg may elongate. Use stroke width 16. Add feather covering upper thigh. Since high speed, accurate enough.
+
+Need maybe two legs visible, one far behind. Far leg should have slightly different color/darker. It will be attached to opposite pedal (θ+180). At same time, near foot at θ, far at θ+180. Our crank feet are at +R and -R under parent rotation. At t=0, near foot at +R right, far at -R left. Good. Need legs accordingly.
+
+Let's compute for near leg keyframes. Use H=(610,452). For each θ, P from above. We can choose Q (knee) between H and P plus lateral offset to the right or left? Pelican legs are short and bird knee bends backward (ankle? Actually bird leg). Let's make knee slightly to the right (forward) for all. For sprinter, knee lifts forward. At θ=0 foot right, knee (665,555). At θ=90 foot down, knee (650,560). At θ=180 foot left, knee (610,565). At θ=270 foot up, knee (630,535). But this might not look natural. Maybe use smooth path with thigh and shin angle. Could just draw as path `M H C (H.x+20, H.y+50), (P.x-30, P.y-60), P`. This gives organic curve. Need ensure leg extends. Let's compute 8 keyframes.
+
+But using `d` animate with Q and P might be okay. Let's define path string for near leg at each θ:
+θ=0 P(673,615). Q maybe (650,545). `M610 452 Q650 545 673 615`.
+θ=45 P(656,656). Q (645,562). `M610 452 Q645 562 656 656`.
+θ=90 P(615,673). Q (620,558). `M610 452 Q620 558 615 673`.
+θ=135 P(574,656). Q (588,560). `M610 452 Q588 560 574 656`.
+θ=180 P(557,615). Q (575,545). `M610 452 Q575 545 557 615`.
+θ=225 P(574,574). Q (575,525). `M610 452 Q575 525 574 574`.
+θ=270 P(615,557). Q (620,515). `M610 452 Q620 515 615 557`.
+θ=315 P(656,574). Q (645,525). `M610 452 Q645 525 656 574`.
+θ=360 same as 0.
+But if knee at y 545 and foot at 673, segment lower long; okay. The hip at y452, knee at 545, foot down 673. Fine.
+Maybe legs should be more bent when pedal up. At θ=270 (foot up near 557), Q near 515 is above? Actually foot up; knee maybe 520. Good. Need not exact.
+
+Far leg is θ+180. We can use same path but P shifted 180, with different knee. At t=0 far foot at (557,615) (left). Path `M610 452 Q575 545 557 615`. This is same as near θ=180. So far keyframes are near shifted by 4 steps. We can animate far with its own values:
+at t=0 P(557,615) Q(575,545)
+t=45 P(574,574) Q(575,525)
+t=90 P(615,557) Q(620,515)
+t=135 P(656,574) Q(645,525)
+t=180 P(673,615) Q(650,545)
+t=225 P(656,656) Q(645,562)
+t=270 P(615,673) Q(620,558)
+t=315 P(574,656) Q(588,560)
+t=360 P(557,615).
+But if far leg is behind, draw first. Note the visible crank foot at +R will match near leg at t=0; foot at -R far leg at t=0. Great. At any time, near leg path endpoint equals +R pedal position, far leg endpoint equals -R pedal position. Perfect. Foot orientation level; leg endpoint lands at foot.
+
+Need webbed feet in crank group counter-rotate. Foot shape should be centered at pedal. At t=0 near foot at +R; far foot at -R. Both feet are drawn in crank group. But which foot is near vs far? We can style both the same? Maybe if both attached, the far one darker. But since crank group has both, one at +R and one at -R; at any phase, one is front? Actually because viewed side, both pedals are on same side of bike, but one foot attached to far side crank. The far foot can be drawn behind frame, near foot after frame. Could have separate crank groups for near and far feet? Crank arms are same. Maybe simpler: draw far foot within crank group with opacity/darker, and near foot same. But foot at +R and -R correspond to near and far side? At a given moment, the foot on the right side of screen isn't necessarily near side; both rotate. We can assign one side as near (the crank arm pointing toward viewer) but in 2D both are visible. To be realistic, draw both, with the far foot behind the bike frame. But if both in same group after frame, they'll both overlay. Could draw far foot in a separate group before frame, near foot after frame, but both need animate with same crank rotation. We can duplicate pedal/foot groups with same animation. Hmm.
+
+Maybe acceptable to show both feet and pedals, one slightly darker. It will convey opposite pedals. Keep both after frame. The far leg path drawn before frame, near leg after body. Foot color differences. But both feet in crank group after frame? Could draw feet separately with animations? Let's think.
+
+Layer order:
+- background
+- far leg (behind bike) path animated
+- wheels/back frame
+- bike frame
+- chainring/crank arms/pedals maybe
+- far foot? could be before frame but pedal arms need in front. Hmm.
+- body, GPU, neck/head
+- near leg (in front of frame) path
+- near foot
+- crank arms/pedals. Could draw both feet after; fine.
+
+Actually foot should be on pedal, so draw foot after pedal. If far leg behind frame and foot on pedal after frame, the leg may disappear behind frame; okay. For near leg, drawn after body/frame. Both feet on pedals. Could draw both feet with different colors.
+
+But counter-rotating feet in rotating crank group will be after everything, so near and far both overlay. Make far foot smaller/darker and perhaps slightly offset y=-4? To indicate far side. Draw both at +R and -R; no clear near/far. At t=0 near leg (our path) ends at +R, far leg at -R. Both feet visible. Fine.
+
+Need ensure feet orientation stays level. Use nested groups. Let's define foot symbols:
+`<g id="webbedFoot">` with three toes extending forward (to the right) from ankle. Since bike moves right, toes forward, heel at pedal? A webbed foot on pedal could be planted, toes forward. Shape orange with dark outline. Maybe center at ankle. In local coordinates around pedal at (0,0): ankle circle at (0,-8), foot shape from -18,-4 to 32,0 with webbing. Toes. Use path.
+
+But when counter-rotated, foot remains level, which is good. The legs path endpoint at pedal; foot ankle at (0,-8) not exactly, close.
+
+Need pedals. Draw pedal platform under foot at y=-4 maybe, dark. Crank arm ends at center. Foot above pedal. Define inside foot group:
+`<rect x="-24" y="-2" width="52" height="8" rx="3" fill="#23343a" stroke="#8ba0a5"/>` pedal
+`<path d="M-14 -8 Q-8 -20 4 -18 L22 -12 Q34 -8 39 2 L14 8 Q2 10 -14 4 Z" fill=...#f7a11a...>` webbed foot
+`<path ... webbing lines />`
+Need not conflict.
+
+But note if foot group at +R and -R, one foot might be upside down? Counter-rotation makes both upright. Good.
+
+Need leg path color orange, thick with highlight. The leg can be drawn with a wide stroke, round cap. Add path for upper leg feather maybe white overlay. Pelican legs are orange but often tucked. Prompt "webbed feet drive opposite pedals" visible. So orange legs/feet.
+
+Need animate crank. Duration maybe 0.9s. Wheel spin duration 0.65s. Leg paths 0.9s synchronized with crank. Use same keyTimes. Need `calcMode="linear"` and dur 0.9s repeat indefinite. But if SMIL path d values with 9 points, keyTimes 0..1. For seamless, last same first. Good. The leg `d` animation. Need make sure path d strings can animate with spaces. Yes. Use `attributeName="d" values="M...;...;..."`. Need not use `from/to`.
+
+Need maybe head bob/feathers move. Add animateTransform on head group? Could animate slight rotate around neck? Use `animateTransform attributeName="transform" type="rotate" values="-1 900 320;1 900 320;-1 900 320" dur="0.9s" repeatCount="indefinite" additive="sum"?` But if group already transform none, okay. Need careful if group has transform attribute. Use separate wrapper. Add subtle bobbing to head/bill. Since long bill, if rotates slightly, looks alive. Body group maybe animate translate. Maybe not too much.
+
+Wind effect: Tail feathers sweep back left. Add several paths with green/white highlights and motion streaks animate dashoffset. Could animate feather tips with rotate? Maybe not necessary.
+
+Need "green light catches its feathers". Add green glow overlay on left/back feathers and parts of body. For example, after drawing pelican, add paths with fill="none" stroke="#48ffba" stroke-width="3" filter=url(#greenGlow) opacity=.8 along back and wing. Add radial gradient overlay on lower left? Since GPU green light from card on back, maybe lights up white feathers around it with green rim. Use a large ellipse behind card fill radial green. Add green highlights on body near card, tail. Add small green touches on neck/wing. Good.
+
+Need perhaps add `mix-blend-mode`? Not necessary.
+
+Need ensure GPU label not blocked. If neck overlaps card, we can position head/neck mostly to right. GPU card top y around 190-400. Neck from body at x=760 y=390 to head 920 y=300; card right edge maybe 960 y? Hmm. Let's calculate card transform. Use `<g transform="translate(430 170) rotate(-8 280 105)">`. Local card x 0-560, y 0-210. At rotation -8 about center, corners: local (560,0) -> relative (280,-105) rotate -8: x'=280*0.990 + (-105)*(-? rotation formula -8: cos=0.990, sin=-0.139; x'=x cos - y sin =280*.99 -(-105)*(-.139)=277.2-14.6=262.6; y'=x sin + y cos=280*(-.139)+(-105*.99)=-38.9-103.95=-142.8. Add center local (280,105)? Wait rotate around (280,105). Easiest transform x' = 280 + (x-280)cos - (y-105)sin. For x=560,y=0: x'=280+280*.99 -(-105)*(-.139)=280+277.2-14.6=542.6; y'=105+280*(-.139)+(-105)*.99=105-38.9-103.95=-37.85. Translate (430,170) -> (972.6,132.2). So top-right at y=132, x=973. That may be high and right, okay. Card left-top x=430+? local 0,0: x'=280+(-280)*.99 -(-105)*(-.139)=280-277.2-14.6=-11.8; y'=105+(-280)*(-.139)+(-105)*.99=105+38.9-103.95=39.95; translate -> (418,210). Card bottom-right local (560,210): x'=280+277.2 - (105)*(-.139)? y-105=105: x'=280+277.2 - (105*-0.139)=557.2+14.6=571.8; y'=105-38.9+103.95=170.05; translate -> (1001.8,340). Card bottom-left local (0,210): x'=280-277.2 - (105*-0.139)=2.8+14.6=17.4; y'=105+38.9+103.95=247.85; translate -> (447.4,417.9). So card occupies roughly x 418-1002, y 132-418. That might overlap head at x=930,y=300. But card drawn before head/neck, so head/neck overlay okay. It may cover body lower left? Fine. However card top-right at y=132 is high but okay. It might be huge. Label at bottom local y=180 near right lower edge. At bottom label centered x=280, y=174; transform maps to x ~? y maybe 337. So label visible near y 340, not covered by head.
+
+Card might extend too far right, to x=1000, close to front wheel x=1000. But absurdly large, okay. It could obscure head if drawn over; draw neck/head after card. Good.
+
+Pelican body sits below card; if card covers much of body, still visible back/wing. Need body around x=540-850,y=360-500. Card bottom-left at 447,418, bottom-right 1002,340. It may cover body at x=600 y=400. We can draw GPU after body but maybe card should appear above body. The body will be hidden under card, which is okay; but we need white pelican visible. Draw body before card, GPU on top, neck/head after. Tail feathers visible left of card. Wings perhaps visible lower left. Good. We can draw white wing/body below card. Add straps over card. The pelican body still visible around edges and under. Need show white pelican in profile; enough visible: head, neck, bill, pouch, tail, lower body, wing. Great.
+
+Could make card slightly smaller to not obscure too much. Maybe width 520, height 190. Let's use x=440, y=190, width 520, height 190, transform rotate(-8 260 95) translate? If card width 520, height 190. Local fans at 115,260,405? Actually 3 fans diameter 96 each: centers 118,260,402, r=48. Label bottom. Transform translate(430,175) rotate(-8 260 95). Extents: local 0-520,0-190. Compute center 260,95. Top-right local (520,0): x'=260+260*.99 -(-95)*(-.139)=260+257.4-13.2=504.2; y'=95+260*(-.139)+(-95*.99)=95-36.1-94.05=-35.15; +430,175 => (934,139.8). Bottom-left local(0,190): x'=260-257.4 - (95*-0.139)? y-95=95. x'=260-257.4 - (95*-0.139)=2.6+13.2=15.8; y'=95+36.1+94.05=225.15; + => (445.8,400.1). Bottom-right local(520,190): x'=260+257.4 - (95*-0.139)=530.6; y'=95-36.1+94.05=152.95; + => (960.6,327.95). So card extents 426-960 x, 140-400 y. Perfect, not too far. Label at bottom y~160-185. Great.
+
+Let's define card local width 520 height 190. Fans centers x=100,260,420 y=74? Wait label at bottom. Card height 190. Fan radius maybe 44. Place centers y=68, r=45. Bottom label strip y=130-175. Actually three fans across width, with card height 190. Need fans fit: diameter 88, y center 65 -> bottom 109. Label strip from y=122 to 180. Good. Outer ring r=48. Centers x=100,260,420, y=66. Card bottom label text y=158? If fan bottom 114, label at 158. Good. Could add vents. Use card front from y=0..190.
+
+Fans: r=48, outer ring. Each has hub r=12. Add blades rotating. The card hardware includes power connector? Could add at right edge maybe. Label "RTX 4090" on bottom dark strip with green glow. Need text maybe centered at x=260 y=160 font-size=36. Use font-weight 900 letter-spacing 2. Good.
+
+GPU green light: Add radial gradient glow behind card and environmental green light. Draw before card maybe an ellipse around (690,300) fill green opacity. Then card. Add after card a green border highlight, glow.
+
+Need straps: two straps over card: black/nylon with metal buckles. Since card is transformed, if we draw straps outside transform they won't align? Draw straps as separate paths in global coordinates over card. E.g. strap from (520,180) to (700,420) etc. Add green buckles. It should look like card strapped to back. Could draw straps in card local coordinates? If over card, they rotate with card? Better straps over card and body, global. E.g. a diagonal band from top-left of card (450,180) down to (600,450); another from (780,150) down to (720,430). But if card drawn with rotation, straps global okay. Add buckle squares at (540,300), (740,280). Need not be perfect. Ensure not obscure fans too much; straps can cross edges. Maybe one strap over left edge and one over right edge, with visible buckles. "strapped to its back" clear.
+
+Need maybe add mounting harness green.
+
+Pelican drawing details:
+
+Body:
+We can represent with smooth path filled white gradient. Shape: Pelican torso low and horizontal, maybe:
+`M 520 390 C 540 330, 640 315, 760 360 C 820 385, 840 430, 790 470 C 740 510, 650 500, 600 485 C 550 470, 510 440, 520 390 Z`
+But need body under card. Since card covers upper body, lower belly visible. The pelican's back is upper left. Tail extends left from body at x=480,y=390. Neck extends from right/front x=790,y=370 to head. Wing on side of body, white with grey feather layers. Need maybe body more horizontal with breast. Let's define body path:
+`M 520 380 C 550 340 620 330 700 345 C 770 358 830 390 835 430 C 840 468 790 490 740 495 C 680 502 610 485 570 468 C 530 452 500 420 520 380 Z`
+This gives body oval. But card covers much of upper. Lower edge visible. Add belly shadow path.
+
+Tail feathers sweep left from rear at x=520,y=380 to x=400,y=340, etc. Add several long white gray feathers. Since wind from right, feathers point back left and slightly up/down. Paths:
+M520 380 C470 370 430 350 395 340 C440 360 470 395 515 410 Z etc. Multiple. Add green glints.
+
+Neck:
+Needs long curved neck from body front x=780,y=420 upward/forward to head x=925,y=315, low. Could use thick path fill white. The neck is S-curve? Pelican neck can be thick. For a pelican tucked low, neck extended forward. Shape:
+`M 745 390 C 805 350 860 330 910 320 L 925 340 C 880 380 840 430 800 455 C 770 470 735 460 730 430 Z` maybe. But head at x=930 y=315. We need bill from head to right. Let's shape neck as path:
+Start near body upper/front (780,360), curve to head base (900,310), then bottom of head (920,335), then neck underside back to body (800,440). 
+`M 770 360 C 815 330 860 310 900 305 C 920 305 935 320 930 338 C 900 355 860 370 830 395 C 805 416 778 432 750 430 C 730 425 725 400 740 380 Z`
+Need maybe white pelican. Add shading. Head around x=920 y=310. Bill attaches at front x=930,y=310. Bill points straight ahead to x=1140,y=305. Need long orange bill with slight curve. Throat pouch visible under bill: from lower mandible x=930,y=330 to x=1090,y=330, pouch bulges down to y=390 at x=980. Need not collide with front wheel? front wheel top y=440. Pouch bottom 390 above. Good.
+
+Head:
+Circle/oval at (910,300), maybe white with crest feathers swept left/back. Eye at (925,295). The head merges with neck. Use path or ellipse. Add orange patch? White pelican has yellowish crest maybe. Add eye black with white highlight. Add dark line around eye. The long orange bill: top bill starts at (930,300) extends to (1140,295) with tip. Use path:
+`M 925 296 C 980 292 1060 292 1145 299 C 1130 305 1050 313 980 313 L 930 318 Z` fill orange gradient.
+Lower mandible/pouch:
+`M 930 315 C 980 320 1040 323 1100 312 C 1080 338 1030 380 970 390 C 940 394 915 370 910 340 Z` fill orange/yellow gradient. This is the throat pouch. Add translucent lines and shading. Maybe pouch is huge and sags. Need throat pouch visible. Use a gradient orange to yellow, with lines for stretch. Add motion? The pouch could wobble slightly with animate path? Could animate a subtle d. But complex; maybe animate group with `animateTransform` rotation ±1 around head. Good. Or use `animate attributeName="d"` for bill? not necessary.
+
+Bill top maybe extends to x=1165, tip slightly hooked. Need within canvas width 1200. Use x=1150. Good.
+
+Eye: black circle r=6 at (930,290), white highlight, green glint. Add brow line.
+
+Feathers on head: crest swept back left/up. Draw 4 feather paths from head back to x=850,y=260, with grey/green tips. They blow left (opposite direction). Add animation maybe `animateTransform rotate` slight around head.
+
+Wings: Pelican side wing folded on body, but card covers. Need lower wing visible. Draw wing shape from shoulder (790,390) sweeping back to x=600,y=430 and up to x=700,y=360? But card overlays. Draw wing on body before card, with feather layers. Add green rim. The lower edge near x=650-760,y=440-480. Shape:
+`M 780 380 C 740 400 690 405 640 420 C 610 428 580 440 600 455 C 640 470 700 472 760 455 C 800 444 820 420 820 400 Z` fill off-white/grey. Add feather lines. Since card covers center, only lower wing visible. Fine.
+
+Pelican belly maybe white. Add shading with subtle blue-gray gradient. Add contour lines.
+
+Need both body and bill in profile. Add webbed feet orange.
+
+Maybe add backpack straps holding GPU. The GPU sits on back; maybe the pelican's wings could grip handlebars? Prompt says tucked low over handlebars, not necessarily wings. We can add wing/arm extending to handlebar? Pelican's wings could hold handlebars, but prompt only says on bicycle. Maybe draw a wing reaching down to handlebars for realism. But pelican riding bike with wings? Could show right wing extended down to handlebar, near handlebar at x=850,y=410. The neck over bars. Add a white wing/arm from shoulder (780,400) to handlebar (870,420), with feathery hand. But prompt says webbed feet drive pedals; wings can grip handlebars. Could add. However the GPU on back and low over handlebars, wings maybe wrapped. Add a small wing grip at handlebar: white wing shape from body x=800,y=420 to handlebar x=860,y=430 with green light. Good. It might overlap neck. Draw after body.
+
+Bicycle handlebars: classic drop bar at x=850,y=420. Pelican body low over.
+
+Need perhaps add motion blur around wheels and speed streaks. Use green line arcs.
+
+Need high-quality shading. We can use filters `feDropShadow` maybe supported. Use simple. SVG filters can be heavy but okay. Need avoid too many heavy filters maybe. But final static render okay.
+
+Need animate environmental lights? Could animate green glow opacity pulse. Add animate attribute opacity values. Also fans spin. Wheel spin. Road lines. Feet. Maybe feathers sway. Smooth.
+
+Need no scripts. SMIL. CSS no. Raw.
+
+Let's create detailed SVG.
+
+Potential issue: Using `<use href="#...">` in SVG 2; some renderers require `xlink:href`. We can include both xmlns:xlink and `xlink:href`. But modern browsers support href. To be safe, include `xmlns:xlink="http://www.w3.org/1999/xlink"` and use `href` plus `xlink:href`? Usually can use `href` alone. For broad support, use `xlink:href` and declare namespace. In SVG 2, href okay. We can include both? A `<use href="#id" xlink:href="#id">` might duplicate? If both present, one wins. Fine. Use `href` only perhaps. Need raw. I'll include xlink namespace and use `href` mostly. No JavaScript.
+
+Need start exactly `<svg` and end `</svg>`. No XML declaration? Prompt says Start with <svg. So no <?xml?>. Good.
+
+Need maybe no comments? Comments inside SVG okay but "No commentary" likely external. Could include comments? Better avoid comments. Raw SVG with elements only plus title/desc. Fine.
+
+Let's build.
+
+Detailed backgrounds:
+
+defs:
+
+```
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#cfeaf2"/>
+ <stop offset=".55" stop-color="#eaf6ee"/>
+ <stop offset="1" stop-color="#f7e9cc"/>
+</linearGradient>
+<linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#32454c"/>
+ <stop offset="1" stop-color="#17282e"/>
+</linearGradient>
+<linearGradient id="pelican" x1="0" y1="0" x2="0.8" y2="1">
+ <stop offset="0" stop-color="#fffef6"/>
+ <stop offset=".55" stop-color="#eef5f0"/>
+ <stop offset="1" stop-color="#cbdada"/>
+</linearGradient>
+<linearGradient id="pelicanShadow"...>
+<linearGradient id="bill" x1=0 y1=0 x2=1 y2=0> orange...
+<linearGradient id="pouch" ... yellow>
+<linearGradient id="gpuMetal" x1=0 y1=0 x2=1 y2=1> #394747 #121a1d ...
+<linearGradient id="gpuDark">...
+<linearGradient id="greenEdge"...
+<radialGradient id="greenAura"> stops green 0.55 opacity ...
+<radialGradient id="fanGlow">...
+<filter id="softShadow" x=-30% y=-30% width=160% height=160%><feDropShadow dx=0 dy=8 stdDeviation=8 flood-color="#0b1b1f" flood-opacity=".55"/></filter>
+<filter id="greenGlow" ...><feGaussianBlur stdDeviation="4" result="blur"/><feMerge>...
+<filter id="blur6"><feGaussianBlur stdDeviation=6/></filter>
+<filter id="blur12"><feGaussianBlur stdDeviation=12/></filter>
+```
+
+Need gradient IDs not duplicate. Good.
+
+For background animation: use multiple dashed paths:
+```
+<g opacity=".5" stroke-linecap="round">
+ <path d="M-200 250 H1400" stroke="#ffffff" stroke-width="3" stroke-dasharray="30 160" fill="none">
+   <animate attributeName="stroke-dashoffset" from="0" to="-190" dur=".55s" repeatCount="indefinite"/>
+ </path>
+ ...
+</g>
+```
+Need direction. Fine.
+
+Road markings:
+```
+<path d="M-200 748 H1400" stroke="#f4f8e5" stroke-width="10" stroke-dasharray="80 70" ... animate from 0 to -150 dur=.28s/>
+<path d="M-200 785 H1400" stroke="#d3e5db" stroke-width="4" ... dash .../>
+```
+Maybe road line under bike. Since wheels at y=730, line y=760 below. Good.
+
+Road shadow under bike maybe ellipse.
+
+Background horizon:
+`<path d="M0 650 Q180 620 400 650 T1200 640 V800 H0 Z" fill=... opacity=...>` maybe simple. Add a line y=650.
+
+Maybe sun behind at x=300 y=150. Use circle with radial gradient:
+`<circle cx="260" cy="160" r="110" fill="#fff7d6" opacity=".5"/>` with blur. Not too detailed.
+
+Could add distant green hills at y=640. But simple. Maybe a line of abstract hills:
+`<path d="M0 640 Q150 610 300 638 T600 630 T900 645 T1200 625 V670 H0Z" fill="#b8d2c5" opacity=".6"/>`. Keep pale.
+
+Need road/ground. Wheels bottom y=730; horizon y=650. Road from y=670 maybe. The bike appears on road; if horizon at 650, wheels on road top y ~730. Good.
+
+Add speed trails behind wheels: dashed arcs around wheels? Use path arcs with animate stroke-dashoffset. Maybe enough with spokes.
+
+Wheels:
+Let's manually write two wheel groups. Use `g transform="translate(315 585)"`.
+
+Wheel group:
+- Shadow ellipse on ground? Put separate before wheel at (315,735), rx=150 ry=16 fill #0a171a opacity=.25 filter blur. But if wheel rotates, not. Put outside.
+- static tire: circle r=148 fill none stroke #0d1417 width=18
+- tire highlight: circle r=148 fill none stroke #2d3c40 width=4 opacity .6
+- rim: circle r=126 fill none stroke #aebfc3 width=8
+- rim inner: circle r=118 fill none stroke #3f5a60 width=3
+- spokes rotating group:
+```
+<g>
+ <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.62s" repeatCount="indefinite"/>
+ <use href="#spokes"/>
+</g>
+```
+- hub: circle r=14 fill #1b2d33 stroke #d4e3e4 width=4; circle r=5 fill #7fffcf.
+- green glint arc: path small stroke green opacity.
+- maybe tire tread animated? We can add dashed circle with animate stroke-dashoffset? Not necessary.
+
+Need spokes definition:
+```
+<g id="spokes" stroke="#c7d5d8" stroke-width="2" stroke-linecap="round" opacity=".85">
+ <use href="#spoke" transform="rotate(0)"/>
+ ...
+</g>
+<g id="spoke"><line x1="0" y1="-12" x2="0" y2="-118"/></g>
+```
+But use with stroke inherited? In `spoke` set line stroke="currentColor"? Better define line with stroke? If group `spokes` stroke, child line no stroke inherits. Define `<g id="spoke"><line ... /></g>`. Use inherits stroke. Good. Include 16 spokes at 22.5 increments. Add cross-lacing maybe second line offset? Could use 12 radial + 12 short tangential. But 16 lines from hub. Add a circle r=116 dashed? We have rim.
+
+Need maybe spokes spin fast seamless. Dur .55. Good.
+
+Wheel front at x=855. Similar. Need ensure both wheels in frame. Left wheel center 315, radius 148 -> left 167. Right center 855, right 1003. Canvas 1200. Good.
+
+Should wheels have top hidden by body/frame? front wheel top y=437, may be under bike. Good.
+
+Bike frame coordinates: rear hub 315,585; front hub 855,585; BB 615,615; seat 555,475; head top 805,440; head bottom 790,500. Need front fork from head bottom to hub. Rear hub to seat/BB. Use strokes. Draw frame before body. Add details.
+
+Frame group with filter shadow:
+```
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M315 585 L555 475 L615 615 Z" stroke="#09232a" stroke-width="18"/>
+ <path d="M555 475 L805 440 L790 500 L615 615 Z" stroke="#09232a" stroke-width="18"/>
+ <path d="M790 500 L855 585" stroke="#09232a" stroke-width="16"/>
+ ...
+ <path same with stroke="#2d5961" stroke-width="9"/>
+ <path accents green stroke width 2 opacity .8
+</g>
+```
+Classic diamond. Need maybe chainstays: rear hub to BB is already in triangle M315 585 L615 615. Seat stay to seat. Good. Top tube, down tube.
+
+Seatpost: `M555 475 L545 448` stroke; saddle at (548,442) ellipse or path. Saddle shape. Add green accent.
+
+Handlebar stem: `M805 440 L835 420`; drop bar path. Draw after frame. Maybe handlebars dark with chrome highlights.
+
+Chainring and crank arms. Could draw chainring before body. Chainring at (615,615). Draw static? Crank group animates. Need chainring with teeth. Put in `crank` group? The chainring rotates with cranks, yes. But chain also moves. Add chainring in crank group so it rotates. However chainring visible behind feet. Fine.
+
+Chain:
+`<path d="M615 573 L315 569" ...>` top chain; `M615 657 L315 601` bottom chain. But actual chainring radius 42 and rear cog radius 16. Upper tangent not exactly. We'll draw simple.
+Animate stroke-dashoffset from 0 to -28 every .18s. Need seamless. Use stroke-dasharray "8 8" and offset -16. Fine.
+Maybe chain should be behind chainring. Draw chain before crank group.
+
+Crank group:
+- chainring circle r=40 fill none stroke #adb9bc width=5, teeth dashed. Add animate rotate.
+- crank arms. Need near/far arm colors. Use line from center to (58,0) and (-58,0). Both visible. Maybe one dark.
+- pedals and feet. Need draw feet with counter rotation. Use `g` nested.
+
+But if we put legs separately and feet inside crank, the feet counter-rotate but foot center at pedal. Good. Need define `webbedFoot` in defs. But the foot should include pedal? Let's define `footAndPedal` symbol with pedal and foot. Then use inside counter rotation.
+
+`<g id="footPedal">`
+- pedal shadow/rect
+- webbed foot shape
+- webbing lines
+- green highlight
+Maybe we need far foot darker. Could use `<use href="#footPedal" ...>` but color same. Could add CSS? no. Could define two symbols with different colors. Or use opacity .65 for far. However both feet inside same crank group. We can draw one with opacity .55 and one full. Which one is far? At any moment, the far pedal? We can assign far foot at -R? But as crank rotates, the -R pedal remains the far side? In reality crank arms are 180° apart, each attached to one side; one is near (right side) and one far (left side) consistently. The right crank arm points to +R at t=0, left to -R. As they rotate, the near-side foot remains at +R relative to crank, far-side at -R. So yes, the pedal at +R is near-side (if near crank) and at -R far-side. But our near leg path at θ=+R and far leg at θ+180 = -R. Good. So near foot at +R, far foot at -R. Great. The counter-rotating foot group for near at +R should be full; far at -R lower opacity/darker. But the near foot's position is always +R rotated by θ, which matches near leg endpoint. Far foot position is -R rotated by θ, matches far leg. Perfect. We can draw far foot with opacity .55 and maybe behind crank? But both in same crank group. We can draw far foot first, then near foot. At any angle, far foot is at -R. Since the group rotates, their relative positions swap in screen but assignment stays. Great. At t=0, yes. After 180°, near foot at -R screen but still near side; far foot at +R. It may look okay. The feet cross in screen; near foot always drawn above far. Fine.
+
+Need animate crank group rotation. Duration 0.9. The nested foot counter-rotation from 0 to -360 same duration. To keep orientation exactly, if parent rotation uses `from="0" to="360"` and child `from="0" to="-360"`, yes. But the child is inside parent that translates to pedal? We put `<g transform="translate(58 0)"> <g><animateTransform .../> <use href="#footPedal"/></g></g>`. Parent crank group rotates. The child group counter rotates around 0,0 local. Since the parent translation is part of transform before child? Composition: parent transform `rotate(θ)` applied to all. Within parent, `<g transform="translate(58,0)"><g rotate(-θ)>...`. The position after parent: rotate(θ) translate(58,0) = point at 58 at angle θ. Then child rotate(-θ) rotates content around this point. So foot position correct, orientation level. Great.
+
+Need near leg and far leg path animations synchronize. We can maybe use same duration .9 and keyTimes. Far leg opacity .55. Draw far leg before bike frame? If far leg should be behind frame, place far leg group before bike frame or after background but before bike. But its endpoint/foot on pedal, which is drawn after frame. The far leg can be behind frame, disappearing. Good. The near leg after frame/body. But both legs attach at hip and might overlay body. Far leg under body, near leg over frame. We'll draw:
+- background
+- far leg path (behind)
+- bike frame/wheels? Wait wheels/frame then far leg? Far leg should be behind frame, so draw before frame. But hip on body not yet drawn? Body will cover hip. Fine.
+- wheels? If far leg behind frame, maybe also behind wheels, okay.
+- bike frame, chain, etc.
+- body, tail, GPU, neck/head...
+- near leg path (in front of frame)
+- crank group with feet (in front)
+But near leg should attach to body (pelican) and be in front of frame, so after body. The hip at (610,452) may be under body, fine. We can draw near leg after body? It would cross over body lower; hip hidden by body if drawn before? If after, leg starts on top of body. Better draw near leg before body? But then leg behind body and in front of frame? Layer order complicated. Could draw near leg after frame but before body so its upper part is covered by body, then feet after. Hmm.
+
+Layer:
+1 background
+2 far leg path (behind bike)
+3 wheels/back frame/chain/crank arms? (crank arms later)
+4 bike frame
+5 near leg path (behind body but in front of frame)
+6 pelican body/tail/wing
+7 GPU, neck/head, etc.
+8 crank group (pedals/feet) and maybe near foot. The feet are in front. Leg endpoint at foot, okay.
+But near leg path drawn before body; body covers hip and upper leg. Good. Far leg drawn behind wheels? If far leg before wheels, it may be hidden by wheel. It attaches from body to pedal; the pedal is in front. It might disappear behind frame but endpoint visible. Fine.
+Maybe draw far leg after background but before wheels; wheels cover part. Good.
+The near leg path before body and after frame: since body covers upper part, lower shin visible over frame. Nice. The foot in front. Good.
+But GPU/card covers body; near leg might be below card. Fine.
+
+Need possibly draw body before GPU, then GPU, then neck/head, then near leg? Wait near leg attached at body lower, should be in front of frame but behind body. So draw after frame, before body. Then foot/crank after body. Good.
+
+Where to draw pedals/crank arms? Maybe before near leg? The chainring/crank arms should be behind near leg? Actually crank arms and pedals are part of bike, near leg/foot on top. If near leg path is drawn after frame but before body, and crank group after body, the foot overlays leg. The crank arms also overlay body? Crank arms at BB y=615 below body, okay. Put chainring/crank arms after frame but before near leg? Then foot after leg. But feet are in same crank group, if we draw crank group after near leg, the crank arms also overlay near leg. That's okay, foot atop. Could split crank arms and feet? Too complex. Just draw crank group after body/legs. The crank arms at bottom, foot visible. It might overlay the near leg near pedal. Good.
+
+However the feet in crank group are after body/neck; they are at bottom, no conflict. Fine.
+
+Need far foot? It is inside crank group after everything, so far foot also in front of frame though should be behind. But with opacity lower, okay. It might look like both feet in front. Could draw far foot separately before frame with same animation and near foot after. But then we need two crank groups: far crank arm/foot before frame, near crank/foot after. The crank arms both should be visible. Could duplicate. But simpler is okay.
+
+Maybe to enhance, draw far pedal/foot inside a group placed before bike frame (so behind). But then it still animates. The near crank group after has near foot and both crank arms? Could draw only near crank arm and foot after; far crank/foot behind. Chainring after? Let's consider. We can do:
+- far crank group (translate BB) rotate θ, draw far crank arm to -R and far foot; behind frame.
+- wheels/frame etc.
+- near crank group (translate BB) rotate θ, draw chainring, near crank arm to +R, near foot. This is more correct. But the crank arms need both sides? The near crank arm at +R is visible; far one behind. Good. Chainring should be near frame. The near crank group can include chainring. Fine. Then the feet animate with opposite pedals. Great! This also keeps far foot behind frame. Let's do that. Then we don't need duplicate both feet in one group. Need synchronize two crank groups. They both animate rotate 0->360 same dur. The near crank group includes chainring and near crank arm +R. The far crank group includes far crank arm -R and far foot. But the far foot at -R should counter-rotate. Its path endpoint matches far leg. Good. The near foot at +R counter-rotates. Perfect.
+
+Layer:
+- background
+- far leg (behind frame)
+- far crank group (behind frame)
+- wheels? Wheels maybe behind frame but in front of far crank? Actually crank near center, wheel not overlapping much. Could draw wheels first then far leg/crank? The far leg should maybe behind wheels/frame. Put far leg before wheels. Far crank group at BB, not overlapped by wheels. Then wheels, frame, near leg, body, GPU, neck, near crank group? But near crank group at BB should be in front of frame and near leg? It can be after frame before body? It is at bottom, no conflict. Put near crank group after frame and near leg? Maybe after near leg. The near leg endpoint at pedal; foot overlay. Chainring maybe behind near leg? okay. We can put near crank group after body to be safe. But if chainring after body, body doesn't reach down. Fine.
+
+Need chainring maybe rotate with near crank group. Great.
+
+Wheel rotation and crank timing: wheel dur .58, crank .86. Both indefinite. Feet/legs .86. Road .28. Fans .42/.55/.66. Nice.
+
+Need webbed foot symbols. Define one `webbedFoot` with colors. For far use opacity .5, maybe filter? For near use full. Need counter rotation.
+
+`<g id="webbedFoot">`
+```
+<rect x="-25" y="-2" width="54" height="8" rx="4" fill="#1c343a" stroke="#8fffc9" stroke-width="1.5"/>
+<path d="M-18 -10 C-14 -24 2 -26 12 -18 L34 -10 C39 -7 39 0 35 4 L12 12 C0 16 -10 12 -18 6 Z" fill="url(#footGradient)" stroke="#a84f09" stroke-width="3"/>
+<path d="M2 -16 L10 10 M14 -17 L22 8 M-8 -14 L-2 9" stroke="#b85d0d" stroke-width="2" opacity=".7" fill="none"/>
+<circle cx="0" cy="-7" r="5" fill="#ffb63b"/>
+<path d="M30 -2 L38 2" etc>
+```
+Maybe foot toes. Need orient toes forward right. The pedal under. Webbed foot should have three toe lobes. Use paths.
+
+Actually the foot center at local (0,0), ankle near (0,-8), toes extending right. The leg endpoint is at pedal center (0,0). The foot should connect. Good. Counter-rotation keeps level.
+
+Near leg path stroke maybe orange. Add highlight.
+
+Leg path animate:
+Far leg path group before frame:
+```
+<g id="farLeg">
+ <path fill="none" stroke="#c76910" stroke-width="16" stroke-linecap="round">
+  <animate attributeName="d" dur="0.9s" repeatCount="indefinite" calcMode="linear"
+   values="M610 452 Q575 545 557 615;M610 452 Q575 525 574 574;..."/>
+ </path>
+ <path ... highlight stroke="#ffd089" width=5 opacity=.55 ... same animation/>
+</g>
+```
+Need duplicate animate for highlight maybe same. Could group and animate? Use `<g>` with animate? d cannot animate group. Instead define path once with stroke maybe plus use? Could have main stroke and inner highlight with same animate values duplicated. That is okay. We can also add a knee joint circle that follows? Not easily. Maybe not.
+
+But if stroke has linecap round, no joint. To make bird leg more anatomical, draw two strokes? Could use path with Q. Add small circle at hip, maybe static. Add scale. Good.
+
+Need near leg similarly after frame before body? Actually near leg should be after frame but before body; yes.
+
+Need invert far leg animation values? We have values for far (θ+180). The near values list as above:
+near values:
+t0 `M610 452 Q650 545 673 615`
+t.125 `M610 452 Q645 562 656 656`
+t.25 `M610 452 Q620 558 615 673`
+t.375 `M610 452 Q588 560 574 656`
+t.5 `M610 452 Q575 545 557 615`
+t.625 `M610 452 Q575 525 574 574`
+t.75 `M610 452 Q620 515 615 557`
+t.875 `M610 452 Q645 525 656 574`
+t1 same t0. Wait earlier near at t=0.625 foot should maybe go up? Let's check θ=225 (down-left?) At θ=225, cos=-.707, sin=-.707 -> x=615-41=574, y=615-41=574 (up-left). Knee we set (575,525), okay. At θ=270 up (615,557). Knee (620,515). Good.
+
+Far values (θ+180):
+t0 P(557,615) Q(575,545)
+t.125 P(574,574) Q(575,525)
+t.25 P(615,557) Q(620,515)
+t.375 P(656,574) Q(645,525)
+t.5 P(673,615) Q(650,545)
+t.625 P(656,656) Q(645,562)
+t.75 P(615,673) Q(620,558)
+t.875 P(574,656) Q(588,560)
+t1 t0.
+Good.
+
+But note t0 near foot at +R (673,615) and far at -R (557,615). The near leg starts at hip 610,452 to +R. At t=0 near foot right. Far leg left. Good.
+
+The actual crank near arm at +R rotates with θ. At t=0 it is right (673,615), matching near. At t=.25, near arm rotated 90 clockwise to down (615,673), matching near t.25. Far arm at -R rotated 90? Initially -R left; after 90° becomes up (615,557), matching far t.25. Wait far values at t=.25 P=615,557. Yes. Great.
+
+Need `animateTransform` on far crank group rotate from 0 to 360. At t=.25, group rotates 90 deg, far arm at local -R rotates to (615,557) up. Good. The far leg values match. Perfect.
+
+Need near group rotate 0->360 too. Good.
+
+Need counter-rotating foot groups:
+Near crank group at +R:
+```
+<g transform="translate(58 0)">
+ <g>
+  <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="0.9s" repeatCount="indefinite"/>
+  <use href="#webbedFoot"/>
+ </g>
+</g>
+```
+Wait the parent group rotates 0->360; child -360. Perfect. Far group at local -R with same counter. Good.
+
+Need add knee? The leg path uses Q; no distinct joint. Could add a little orange highlight or feathering. Maybe enough.
+
+Need leg paths drawn as orange with dark outline? Use two paths: under dark width 20, over orange width 14, highlight width 4. But animate d for each; can duplicate. Could simplify with single stroke plus filter. Need high quality. We can use group with multiple paths and same animate values, but need duplicate animation. Could define `<path>` in defs with animation? Hard because d values. We can duplicate three times. File okay. Might be verbose. Could instead use a `g` with `<path>` and use CSS? no. We'll duplicate for main and highlight, but not outline? Maybe single with stroke and a thin highlight. Add `filter=url(#softShadow)`. Good.
+
+Need head/neck animation maybe. Add to group `headbob` translate? To avoid huge. Use animateTransform on head group around 900,320:
+`values="-0.5 0;0.5 -1;-0.5 0"` not. Simpler:
+`<animateTransform attributeName="transform" type="translate" values="0 0;0 -2;0 0" dur="0.9s" repeatCount="indefinite"/>` on head+neck? But if neck separate from body, moving head group would detach? Neck path includes head? We can animate only head/bill slightly, but neck connection might break. Better animate slight rotation of head at neck base. Draw head/bill in group with transform-origin at (900,330), animate rotate -1..1. The neck ends near head; slight movement okay. Add `animateTransform` type rotate values="-1 900 320;1.5 900 320;-1 900 320" dur=0.9s. Need group has no other transform. Fine.
+
+Need bill and pouch in group with head. Good.
+
+Need crest feathers animate individually? Could rotate slightly. Maybe add `animateTransform` to crest group around head. Nice.
+
+Need GPU card fans. Need define `fanBlade` and `fanRotor`. Let's design.
+
+Card local 520x190. Define `<g id="gpuCard" ...>`? We can draw directly in transform. Need fan rotor size r=45. Define blade shape with path at origin. 
+`<path id="fanBlade" d="M0 -8 C4 -22 22 -38 36 -32 C42 -30 44 -22 40 -12 C34 2 18 10 6 6 C2 4 0 0 0 -8 Z" fill="url(#bladeGradient)" stroke="#95ffd0" stroke-width="1.5"/>`. It extends up/right. Repeating 8 times around center. The blade should fit within radius 44. Need path origin at hub. Use 9 blades with rotate 0..320 step 40. Add semi-transparent. Fan rotor group clipped to circle r=44:
+```
+<clipPath id="fanClip"><circle cx="0" cy="0" r="43"/></clipPath>
+<g id="fanRotor" clip-path="url(#fanClip)">
+ <use href="#fanBlade" transform="rotate(0)"/>
+ ...
+</g>
+```
+But if `fanRotor` is used inside a group that rotates, the clip path also rotates? clip path applies in local coordinates, fine. However `clip-path` on the rotor will rotate with the rotor? The clip is a circle centered at origin, rotation-invariant. Good.
+Need fan glows. For each fan, draw circle r=48 fill radial gradient `fanGlowBg`, ring green, inner ring. Then rotating rotor. Then hub. Then maybe center logo. Draw after rotor.
+
+Fan centers local (100,66), (260,66), (420,66), r=44. Outer rings r=48. The card width 520, fans all fit. Add label strip bottom y=122 height=50. But card height 190, so label bottom y=125-182. Add "RTX 4090" text at x=260 y=160 font-size=30? With letter-spacing 4. Need maybe fit width. Text with font-size 32, letter-spacing 4, length ~8 chars; width ~200. Good. Draw green underline. Maybe "RTX 4090" in green with glow and white inner? Could use two text elements: one stroke glow, one fill. Use `filter=url(#greenGlow)` for one. Text is static. Add top small text "GEFORCE" maybe. But prompt only label. We can add small `RTX` at top left? Not needed. Use "RTX 4090" strongly. Maybe "RTX 4090" font-family="Arial Black, Impact, sans-serif" font-size="34" font-weight="900" text-anchor="middle" fill="#7dffc4" stroke="#0d3b2a" stroke-width="1.5" filter=... Add inner white? Could be good.
+
+Need card details: metal backplate, vents, screws. Add rects/lines. Maybe card is tilted, with perspective. But since face-on rotated, good. Need "face the three spinning fans and label toward us" yes.
+
+Card base:
+```
+<g transform="translate(430 175) rotate(-8 260 95)" filter="url(#softShadow)">
+ <rect x="0" y="0" width="520" height="190" rx="28" fill="url(#gpuMetal)" stroke="#0b1518" stroke-width="6"/>
+ <rect x="8" y="8" width="504" height="174" rx="22" fill="url(#gpuDark)" stroke="#5b7376" stroke-width="2"/>
+ <path d="M20 20 H500" stroke="#b9c7c8" opacity=".25"/>
+ ...
+ <g> three fans </g>
+ <rect x="38" y="124" width="444" height="50" rx="12" fill="#0a1114" stroke="#2b4b44"/>
+ <text ...>RTX 4090</text>
+ ...
+ <circle screw...>
+</g>
+```
+Need fan group local. Add animated green light on edges.
+
+Fan group:
+```
+<g transform="translate(100 66)">
+ <circle r="48" fill="url(#fanGlowBg)" stroke="#47ffbd" stroke-width="3"/>
+ <circle r="43" fill="#071014" stroke="#1f3a35" stroke-width="2"/>
+ <g clip-path="url(#fanClip)">
+   <g>
+     <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.55s" repeatCount="indefinite"/>
+     <use href="#fanRotor"/>
+   </g>
+ </g>
+ <circle r="12" fill="#1c2d2f" stroke="#8effce" stroke-width="2"/>
+ <circle r="4" fill="#5affc0"/>
+</g>
+```
+But `fanRotor` itself includes uses; if we define `fanRotor` clipped, then when rotated group includes clip. Better define `fanRotor` without clip, and apply clip to wrapper. We can use:
+```
+<g clip-path="url(#fanClip)">
+ <g>
+  <animateTransform .../>
+  <use href="#fanRotor"/>
+ </g>
+</g>
+```
+`fanRotor` has blades centered. Good. Clip circle at origin r=43. For each fan same clip. Clip path is relative to current user coordinate? `clipPathUnits="userSpaceOnUse"` default? It uses current user coordinate system of referencing element. Since group at fan center, local coordinate origin is fan center? Hmm clipPath defined in defs with circle cx=0 cy=0. The referencing element is inside a translated group; user space is local to the group? In SVG, clip path coordinates are in current user space of element, so after transform, yes local coordinates. Should work. If not, use `clipPathUnits="objectBoundingBox"` not. Use userSpaceOnUse. Fine. Each fan has same local coordinates.
+
+Need green glow around card. Add before card a large ellipse or path fill radial gradient.
+`<ellipse cx="690" cy="300" rx="300" ry="180" fill="url(#greenAura)" opacity=".75" filter="url(#blur12)">` and animate opacity. This is behind card but over body? If placed before card but after body, it will glow on body. Good. Add maybe green light on feathers after body before GPU. We can draw an overlay after body with green gradients. Let's include separate green light paths on pelican.
+
+Need body order:
+- far leg
+- far crank
+- wheels
+- shadow
+- road
+- bike frame/chain
+- near leg path
+- pelican body/tail/wing
+- green aura glow
+- GPU card
+- straps
+- neck/head/bill (after GPU so visible)
+- maybe wing/arm to handlebar after GPU? Wing should be under card? Draw before GPU? Hmm.
+- near crank group (chainring + near foot) maybe before body? Actually should be after body? It's at bottom. Put near crank after near leg before body? The crank at BB, chainring might overlap body lower edge? body bottom y~500, BB y615, no. Put near crank after frame before body. The near leg path should be on top of crank? The foot attaches; if near crank drawn before leg, leg covers foot; no. Put near leg after near crank, then foot? But foot is inside near crank. Hmm. Could put near crank after leg. Since crank bottom below body, no issue. Near leg path from hip to pedal; if crank drawn after, chainring and foot overlay lower leg. Good. So order: frame -> near leg -> body -> GPU -> neck/head -> near crank group. But near crank group at bottom y615, after neck no issue. However body does not overlap BB. Fine. Chainring overlays near leg, foot overlays endpoint. Great.
+- but near crank group drawn after body/GPU means feet are in front. Good.
+- Maybe near crank group should be drawn before body? Does chainring or foot overlap body? Body bottom maybe y500; no. So after all is fine.
+
+Need far crank group drawn before wheels/frame. Good.
+
+Need chainring animation: near crank group includes chainring at center. But if drawn after body, chainring visible at BB. Good.
+
+Need chain path drawn before near crank. Good.
+
+Need wheel spokes animated. Fine.
+
+Potential issue with z-order of front wheel and frame. Front wheel behind frame? Draw wheels first, then frame. Front fork overlays wheel, good. Body over. Handlebars.
+
+Need maybe add shadow under bike on road. Draw before wheels. Use ellipse under each wheel and central. Add motion blur.
+
+Need green reflection on road under bike. Draw green ellipse at y=740 with blur.
+
+Now design actual shapes.
+
+Let's map pelican body more carefully.
+
+Coordinates:
+- Tail at x=470-590,y=360-460.
+- Body at x=540-820,y=350-505.
+- Neck from x=790,y=380 to head at x=920,y=300.
+- Head at x=925,y=300 (radius ~45). Bill from x=950,y=300 to 1160,y=295. Pouch under y=320-400.
+- Handlebar at x=845,y=410, under neck/head? Head at y300, pouch bottom 400, handlebar 420. Good.
+- Pelican low over handlebars: neck/head forward, body behind; the wing/arm could reach down to handlebar at (850,420), roughly under pouch. Maybe draw a white wing from shoulder (780,390) to (850,420) gripping bar. Could be good.
+- GPU card bottom right around 960,328, might overlap head at 925,300? Draw neck/head after card, so okay. The card could visually be behind head. Great.
+
+But GPU card covers much of neck base if over; neck drawn after covers. Good.
+
+Need body under GPU visible:
+- lower body path from (545,400) to (820,470). Card bottom left around (446,400), bottom right around (961,328). The card may cover almost all upper body at x600-850,y350-400. Lower body below y400 visible. Good. Tail left visible. Neck emerges at right. The wing/arm visible lower.
+
+Could draw body after card instead? That would cover GPU, but GPU strapped on back should be on top. Keep card on top.
+
+Need maybe mount card on back at back angle. The card could seem to float above body because body behind. Straps and green glow help.
+
+Let's write pelican body path:
+```
+<g id="pelican">
+ <path d="M505 385 C525 345 595 322 675 334 C760 346 826 382 842 426 C858 470 812 509 745 520 C668 533 577 504 541 467 C512 437 493 416 505 385 Z" fill="url(#pelican)" stroke="#8fa9a8" stroke-width="3"/>
+```
+But card covers top. Tail extends left:
+`<path d="M525 385 C485 365 448 350 410 344 C445 376 466 399 500 416 Z" fill="#e6efec" .../>` Several feathers.
+
+Body lower shadow:
+`<path d="M565 438 C625 470 730 477 804 450 C785 490 720 512 650 510 C600 508 568 486 555 462 Z" fill="#c8d8d8" opacity=.55/>`
+
+Wing:
+`<path d="M760 372 C714 390 662 398 616 417 C590 427 580 443 605 456 C650 477 724 472 776 446 C808 430 822 405 817 386 Z" fill="url(#wingGradient)" stroke="#a4b7b5" stroke-width="2.5"/>`
+Feather lines:
+`M620 435 C670 438 730 425 778 404`
+`M606 448 C664 458 738 445 792 421`
+`M646 417 C690 411 738 392 780 373`
+Maybe green highlights.
+Tail feathers:
+`<path d="M540 390 C488 374 445 354 402 350 C438 382 470 404 516 419 Z" fill="#e9f1ee" stroke="#a7baba"/>`
+More layered:
+`M530 405 C480 401 440 392 405 378 C441 407 474 426 518 438 Z`
+`M535 375 C492 350 452 333 414 326 C451 354 481 376 522 393 Z`
+Add green rim `M420 344 C470 350 508 370 540 386` stroke #53ffbe.
+
+Neck path:
+Need connect body front x=800,y=380 to head. Let's draw a thick curved neck. Maybe use path with fill white:
+`M790 360 C825 345 861 321 892 306 C913 296 932 301 937 316 C941 329 925 341 906 348 C873 360 842 382 817 412 C801 431 778 444 758 436 C740 428 746 407 764 388 Z` Hmm this includes head lower. Maybe separate.
+
+Better shape: Neck from body (780,380) to head (920,300). The neck is a curved tube of width ~50. Use two boundary curves:
+Top: M770 355 C805 330 855 302 900 294
+Bottom: C890 330 850 355 820 393 C802 414 780 426 758 420
+Close.
+Path:
+`M762 365 C800 338 850 305 900 294 C923 289 941 302 940 319 C938 336 916 342 895 348 C860 358 828 384 806 414 C788 439 758 447 741 430 C728 417 736 396 752 379 Z`
+Fill white. This neck may be wide. Head can be added.
+
+Head:
+`<ellipse cx="922" cy="302" rx="48" ry="38" fill="url(#pelican)" stroke="#8fa9a8" stroke-width="2.5" transform="rotate(-5 922 302)"/>`
+Maybe extend into neck. Add crown feathers.
+
+Eye: black at (940,292), r=7; green glint.
+Bill attaches at (958,292). Need bill long.
+
+Bill top:
+`M948 292 C1000 286 1080 286 1162 294 C1163 298 1159 303 1152 306 C1080 312 1008 316 956 318 L948 292 Z` filled orange gradient. The tip maybe at x=1165,y=300.
+
+Pouch:
+`M952 312 C997 320 1055 320 1116 306 C1091 340 1045 382 988 397 C957 405 930 383 924 351 C920 334 932 319 952 312 Z` fill pouch gradient with stroke #c85c08. Need it visible, under bill. Maybe draw pouch before top bill? Usually pouch under lower mandible. Draw pouch after head, before top bill? Top bill overlays. Draw pouch first, then top bill above. Add pouch shading lines.
+Add lower mandible edge line from (952,314) to (1110,307). Add pouch stretch lines in orange darker. Add translucent yellow.
+
+Could make bill point straight ahead with a slight upward tilt. Coordinates: top bill from 946,290 to 1160,288; tip. Pouch from 952,312 to 1100,315 sag to y=392. Good.
+
+Need the bill not too low over front wheel? Front wheel top at y=437, pouch bottom 397, okay. front handlebar at y=420, pouch above.
+
+Head crest feathers:
+- paths from (900,270) back left to (850,245), (850,265), (860,280). White/grey with green tips. Animate sway.
+`<g>` with several paths. Use `animateTransform` rotate values maybe.
+
+Body wing arm to handlebar:
+- Draw after GPU? If wing is on side, could overlay card lower edge. Could draw before GPU? The wing/arm reaching handlebar is lower right, not covered. Add a white wing from shoulder (800,400) to handlebar (860,425):
+`M790 392 C810 405 828 414 856 421 C870 425 878 433 870 441 C860 450 838 444 820 433 C800 422 782 410 780 398 Z` fill white, grey outline. Add feather lines. Hand/grip at handlebar. Could look like wing. Draw after body before GPU? It might be partly under card; okay. Maybe draw after GPU so visible over? The arm is lower, no overlap. Draw after neck? Hmm. We'll draw after GPU but before neck? It starts under card; draw after GPU could overlay card edge undesirably. Draw before GPU. Fine.
+
+Need handlebar under wing? Draw bike handlebar before body? The wing grips it. Draw handlebar with bike frame before body. Then body/wing overlays. Good.
+
+Near crank group after body, okay.
+
+Now GPU. Need detailed. Card transform. Local card fan centers (100,66), (260,66), (420,66), r=44. Card height 190. Label strip y=120 h=52. Fan bottom at 110, okay. top at 22. Fine. Add vents between fans and label? maybe.
+
+Card base:
+`<rect x="0" y="0" width="520" height="190" rx="26" fill="url(#gpuMetal)" stroke="#060c0e" stroke-width="6" filter="url(#softShadow)"/>`
+`<rect x="8" y="8" width="504" height="174" rx="20" fill="url(#gpuDark)" stroke="#60777a" stroke-width="2"/>`
+Add rim highlight top:
+`<path d="M20 18 H500" stroke="#c6d9d8" stroke-width="2" opacity=".4"/>`
+Add diagonal metal cuts maybe.
+Fans. Add "RTX 4090" label. Add "GEFORCE" small text maybe above label. Since label strip y=122 to 176. Text "RTX 4090" at y=158. Add small green LED bars.
+
+Need fan blade definition. Let's make blade shape more like fan blade: from hub to outer curve. Define:
+`M0 -6 C8 -16 18 -36 34 -38 C44 -39 50 -30 47 -18 C43 -2 26 8 10 8 C2 8 -2 4 0 -6 Z`
+With gradient. Use 11 blades maybe. Use 9. Rotation step 40. Add a subtle stroke.
+
+Need rotor maybe 10 blades. Use 9 at 40 degrees. Good.
+
+Need animate each fan. Different durations for visual interest: 0.42s, 0.5s, 0.58s. All spin fast. In addition, add a slight green glow pulse and maybe `animate` on opacity. The fans have green rings.
+
+Need three fans: one at x100, one x260, one x420. Each with rings. Could create a `<g id="fanUnit">`? But animation durations differ. We can manually copy groups. Use same rotor id. Fine. Need clip path. The reference `fanClip` circle r=41. Good.
+
+Define `fanRotor` with 9 uses. But uses inside `g` may inherit fill etc. Path `fanBlade` fill url(#bladeGradient). Define id. Fine.
+
+Maybe add a second darker layer of blades for depth. Could have a static circle mesh behind rotor. In fan unit, draw inner circle dark with concentric rings. Then rotor. Good.
+
+Need label text. Since font might not exist in renderer, use generic. `font-family="Arial Black, Helvetica, sans-serif"`. Use `<text>` with `textLength`? no. Could use `font-size="34" letter-spacing="4"`. Maybe "RTX 4090" length 8 incl space, fits 320. Good. Add green glow. Add a subtle stroke. Need label clearly.
+
+Could use path for label? No, use text. Fine.
+
+Need `dominant-baseline`? Use y at baseline. Place text x=260 y=160. Label strip y=122 h=50. Baseline at 159. Good.
+
+Need small `GEFORCE RTX` maybe at top? Not necessary. Add small green "4090" maybe not. Label "RTX 4090" itself.
+
+Need strap paths. Draw after card maybe. Straps should look like black nylon with green buckles. Global coordinates. Card rotated. We can use thick dark paths with outlines:
+Strap 1: from (500,198) to (610,455) maybe across left side of card, over body. Path curve `M520 190 C545 260 570 350 590 455`. Strap width 22. Another from (790,166) to (735,432) `M810 160 C790 250 765 340 735 435`. But these may cross fans. Maybe draw over card edges, not central. Let's position straps crossing card near left and right edges, avoiding fans? The fans occupy x local 50-470. Hard. Could place one strap from top-left corner to bottom-center and another from top-right to bottom-left. It will cross fans but that's okay, indicates strapped. Maybe use narrow 14px straps at left/right edges. Draw with opacity. Buckles at (600,315) and (820,260). Need not obscure label. Hmm.
+
+Maybe draw two straps behind GPU (not over) to imply attachment, plus small buckles at card edges. Could draw straps before GPU, visible around edges only. But "strapped" visible via harness over card maybe. Add thin straps over card but semi-transparent, not block fans much. Let's add only near edges:
+Strap left: path `M456 190 C500 250 520 340 540 460` width 16 black; buckle at (490,280) maybe over left edge.
+Strap right: path `M900 160 C865 250 825 340 760 440` width 16. It might cross fan at x420 local near card right. Hmm.
+Actually card is mounted to back, straps could cross at left and right edges, with fans between. Use two straps at x ~470 and x ~900, along card sides, not over fans. Draw after card:
+- strap1 from (470,205) to (520,455) (left edge)
+- strap2 from (945,155) to (820,440) (right edge)
+They will cross card edges. Add buckles near (500,310) and (890,270). Green highlights. Good.
+
+Need maybe a large green glow behind GPU. Add after body before GPU:
+`<ellipse cx="690" cy="285" rx="290" ry="180" fill="url(#greenAura)" filter="url(#blur14)" opacity=".7"> <animate attributeName="opacity" values=".55;.85;.55" dur="2.8s" repeatCount="indefinite"/> </ellipse>`
+This lights body and feathers. It may wash out card if behind. Good.
+
+Need green rim light catching feathers: after body before GPU, draw paths with green stroke on body/tail/wing:
+- Tail feather rim: `M415 342 C460 355 500 375 535 395` stroke green width 3 filter glow.
+- Body back rim: `M550 360 C610 335 690 332 760 350` stroke green.
+- Wing rim: `M635 455 C700 470 760 450 805 421` stroke green.
+- Neck maybe later. Add `opacity .8`.
+- GPU glow on nearby white feathers.
+Could also use gradient overlay on body with green at top: `path` fill "url(#greenRimGradient)" opacity. Maybe easier.
+
+Need speed and wind. Add wind streak lines passing left around pelican, maybe dashed. Use `path d="M1200 250 C1050 260 ..."` stroke white opacity .25 with animate x? We can animate dashoffset. Or static lines with gentle opacity. Maybe add a few curved wind lines behind bill and feathers, with dash offset animation. E.g.
+`<path d="M1160 250 C1050 260 950 270 820 260" stroke="#dffef1" stroke-width="3" stroke-dasharray="18 30" opacity=".7"><animate .../></path>`.
+But need not overcomplicate.
+
+Need road markings fly past with dashoffset. Background speed lines.
+
+Need wheel motion blur. Add arcs with `stroke="#d7fff0"` opacity .3 filter blur around wheels maybe. But rotating spokes enough.
+
+Need maybe bike has both wheels in frame and ground. Good.
+
+Need a clear simple background. Let's do a gradient sky, sun, horizon, road; sparse speed lines.
+
+Now potential issue with SVG animations and text: fine.
+
+Need maybe `prefers-reduced-motion`? Not required. Keep.
+
+Need ensure all IDs unique and all tags closed. Need no Markdown. Final raw.
+
+Let's write SVG step by step in final. But before final, let's refine details and ensure coordinates.
+
+Canvas: 1200x800.
+
+Background:
+```
+<rect width="1200" height="800" fill="url(#sky)"/>
+<circle cx="248" cy="160" r="95" fill="url(#sun)" opacity=".65"/>
+<path d="M0 630 Q120 610 250 632 T510 625 T760 638 T1000 620 T1200 636 V690 H0 Z" fill="#bfd8cc" opacity=".55"/>
+<rect x="0" y="650" width="1200" height="150" fill="url(#road)"/>
+<rect x="0" y="650" width="1200" height="8" fill="#f3f0d9" opacity=".35"/>
+```
+Maybe horizon road top at y=650. Wheels bottom y=733. Road fills bottom. Good.
+
+Road dashes:
+```
+<g fill="none" stroke-linecap="round">
+<path d="M-160 758 H1320" stroke="#f6f4d8" stroke-width="9" stroke-dasharray="85 95" opacity=".85">
+ <animate attributeName="stroke-dashoffset" from="0" to="-180" dur="0.34s" repeatCount="indefinite"/>
+</path>
+<path d="M-160 796 H1320" stroke="#d6f1e4" stroke-width="4" stroke-dasharray="30 50" opacity=".5">
+ <animate ... to="-80" dur=".26s"/>
+</path>
+</g>
+```
+Need road line moving. `stroke-dashoffset` from 0 to -180. Good.
+
+Background speed lines (air):
+```
+<g fill="none" stroke-linecap="round">
+<path d="M-100 210 H1300" stroke="#ffffff" stroke-width="2" stroke-dasharray="18 160" opacity=".55">
+ <animate attributeName="stroke-dashoffset" from="0" to="-178" dur=".75s" repeatCount="indefinite"/>
+</path>
+...
+</g>
+```
+Maybe use different y and dash. The entire line will produce moving dashes. Nice. Use teal and warm white.
+
+Speed streaks behind bike more concentrated:
+`<path d="M1200 340 C1050 345 930 335 760 345" ...>` with dash offset. But path is curved; moving dash creates flying. Good.
+Maybe add under pelican.
+
+Add sun. Great.
+
+Shadows:
+```
+<ellipse cx="315" cy="737" rx="155" ry="18" fill="#061217" opacity=".35" filter="url(#blur6)"/>
+<ellipse cx="855" cy="737" rx="155" ry="18" fill="#061217" opacity=".35" filter="url(#blur6)"/>
+<ellipse cx="590" cy="748" rx="260" ry="24" fill="#051419" opacity=".22" filter="url(#blur12)"/>
+<ellipse cx="615" cy="748" rx="190" ry="14" fill="#37ffb4" opacity=".12" filter="url(#blur12)"/>
+```
+Need shadow under both wheels. Good.
+
+Wheels. Need draw far leg first? Shadow, background, road, far leg, far crank, wheels, frame. Let's set:
+- background
+- road dashes
+- speed lines
+- shadows
+- far leg (path) - behind all
+- far crank (arm/foot)
+- wheels (draw both)
+- bike frame/chain
+- near leg
+- pelican body
+- green aura
+- GPU
+- straps
+- neck/head/bill? Wait neck/head should be after GPU. Body before GPU. The near leg before body. Great.
+- Handlebar maybe with frame before body.
+- Wing/arm? Draw after body before GPU for side wing; neck/head after GPU.
+- Near crank group (chainring + near pedal/foot) after body? Actually near leg before body, near crank after body? Hmm. Let's order near crank after body/GPU? It can be after neck. It won't conflict. But near foot should overlay near leg, yes. Put near crank near end. However chainring is behind near leg? If near crank after leg, chainring overlays leg at BB. Fine. It might overlay body? BB y615; body bottom y520. No. So okay.
+- Add motion streaks after maybe.
+
+But far leg behind wheels? If far leg is drawn before wheels, wheels cover part. The far leg path from hip y452 to pedal y615, x around 557-673; rear wheel spans x170-460, front x707-1003. The leg x~610, between wheels; wheels don't overlap much. Frame will cover. Good.
+
+Need far crank drawn before wheels; BB 615,615 between wheels. Fine.
+
+Bike frame drawn after wheels. Chain/chainring? Chainring in near crank later maybe. Chain drawn with frame. Good.
+
+Near leg after frame but before body. The upper part might be covered by body. Good. But GPU card/body cover. Fine.
+
+Pelican body drawn after near leg. Then green aura, GPU, straps. Then neck/head after GPU. Then wing/arm? The wing/arm to handlebar maybe part of body before GPU, but if after GPU it could overlay card lower edge. Maybe draw a white wing/arm after GPU but before neck? It attaches at shoulder near card lower edge. To show grip, draw after GPU? The card is on back; the wing should be on side, possibly in front of card? Since it's the near wing, could be in front of GPU? But GPU is on back, wing at side/front. The near wing might overlap lower edge. Draw after GPU with proper shape at lower right, not too much. Good. Then neck/head. But if wing crosses card, could look like in front. Fine.
+- Add near wing to handlebar after GPU, before neck? It might overlap neck base. okay.
+- Head/neck after all.
+
+Near crank group drawn after body/neck? It is lower. Could draw before head. doesn't matter. Put after GPU/straps/neck? It might overlap bill? no. Put near end to show feet on pedals. But it could overlay road. fine.
+
+Need maybe pedal/foot cover near leg endpoint. Good.
+
+Now detailed far crank group. Coordinates centered at BB (615,615). Far crank arm to local (-58,0) at t=0. Draw line from 0,0 to -58,0 (stroke broad). At t=0, far arm left. Add pedal/foot. Counter-rotation. 
+```
+<g transform="translate(615 615)">
+ <g>
+  <animateTransform ... rotate 0 to 360 dur .9s />
+  <line x1="0" y1="0" x2="-58" y2="0" stroke="#0b2228" stroke-width="12" stroke-linecap="round"/>
+  <g transform="translate(-58 0)">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur=".9s" .../>
+      <use href="#webbedFoot" opacity=".55"/>
+    </g>
+  </g>
+ </g>
+</g>
+```
+But this group rotates; the line x2 -58 rotates. Good. The foot counter-rotates. It will be behind wheels and frame. But stroke line dark maybe. Fine. Need pedal not visible? `webbedFoot` includes pedal. Good.
+
+Near crank:
+```
+<g transform="translate(615 615)">
+ <circle r=44 fill none stroke... maybe chainring? But if inside rotating group, chainring rotates. Good.
+ <g>
+  <animateTransform ... 0 to 360 ...
+  <circle r="42" ... />
+  <g> teeth dashed ring rotate? </g>
+  <line x1=0 y1=0 x2=58 y2=0 stroke.../>
+  <g transform="translate(58 0)">
+    <g>
+      <animateTransform ... 0 to -360 .../>
+      <use href="#webbedFoot"/>
+    </g>
+  </g>
+ </g>
+</g>
+```
+If chainring is inside rotating group, okay. Teeth dashed ring rotates, not visible but fine. Need chainring center at BB. Add static chain maybe. Good.
+But chainring should be behind the crank arm. Draw circle first, then arms. Fine.
+Add green accent on chainring.
+
+Need webbedFoot placed at local origin. It includes pedal and foot. Good.
+
+Need foot orientation level. At t=0 near foot at +58, right. Far foot at -58, left. We may not want both feet at same y? They are both at y=615. Good. At t=0 pedals horizontal. That corresponds to left/right pedals? Actually crank arms horizontal, one foot forward? At t=0 both feet level; sprint maybe okay. As they rotate, feet go up/down opposite.
+
+Need legs path: near leg at t=0 ends at +58, far at -58. Good.
+
+Need near leg path drawn before body. Use stroke width maybe 17, dark outline then orange. At t=.25, near foot down, far up. Fine.
+
+Potential issue: Body pelvis at (610,452); the leg path starts there. But body drawn after hides top. Great.
+
+Need near leg path animate. Use `attributeName="d"` with values. Need semicolons separate and no newlines maybe. Good. Use `dur="0.9s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.125;..."`. Actually if values list 9 points, default keyTimes evenly spaced. So can omit keyTimes. Use values with 9. The animation loops. Great.
+
+Need far leg path same values shifted. Use stroke color darker. Draw far leg before frame. Use opacity .65.
+
+Need maybe add webbing feet orange. Good.
+
+Bike frame details. Let's write.
+
+Rear wheel center (315,585), R=148. Front (855,585). BB (615,615). Frame path:
+`M315 585 L555 475 L615 615 Z` fill none stroke. This triangle includes chainstay (315-615) and seat stay (315-555) and seat tube (555-615). Good.
+Main frame: `M555 475 L805 440 L790 500 L615 615 Z`. Top tube (555-805), head tube (805-790?), down tube (790-615), seat tube (615-555). Good. Wait head tube is line 805,440 to 790,500; the path includes that. Great.
+Fork: `M790 500 L855 585`. Maybe fork has curve: `M790 500 C805 525 830 552 855 585`. Use curved. Also rear triangle maybe.
+Frame thick dark, then inner teal. Add highlights.
+Maybe top tube from seat to head has slight curve. Use path.
+
+Let's draw:
+```
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M315 585 L555 475 L615 615 Z" stroke="#071e24" stroke-width="20"/>
+ <path d="M555 475 L805 440 L790 500 L615 615 Z" stroke="#071e24" stroke-width="20"/>
+ <path d="M790 500 C808 526 832 558 855 585" stroke="#071e24" stroke-width="18"/>
+ <path d="M555 475 L545 447" stroke="#071e24" stroke-width="12"/>
+ <path d="M805 440 L835 418" stroke="#071e24" stroke-width="12"/>
+ <path same with stroke="#23515a" width=11 etc
+ ...
+</g>
+```
+Need draw inner colored tube, perhaps `stroke="#2e7079"` width=10. Then highlight `stroke="#65aeb3"` width=2 opacity.
+
+Add saddle:
+`<path d="M520 445 C535 437 563 435 580 443 C572 453 548 456 520 451 Z" fill="#1a2b30" stroke="#7affc9" stroke-width="2"/>` maybe. Seat post.
+
+Handlebar:
+From head top (805,440) to stem (835,418), then bars. Draw path:
+`<path d="M835 418 C865 416 883 425 880 442 C878 456 864 462 852 454 C844 449 844 439 852 435" fill="none" stroke="#122b31" stroke-width="12" stroke-linecap="round"/>`
+Plus highlight. This gives drop bars. Grip at x=854 y=435. Pelican wing can grip.
+
+Maybe handlebar goes to right of front wheel? x=880, front wheel center 855. Fine.
+
+Bike brake cables? Add small green line. Not necessary.
+
+Chain:
+`<path d="M615 573 L315 569 M615 657 L315 601" ...>` Wait rear cog at 315,585 radius 16. Upper chain tangent y=569, lower y=601. Chainring at BB r=42: upper y=573, lower y=657. So lines not parallel? Actually chain path from chainring top to rear cog top, and chainring bottom to rear bottom. Use `M615 573 L315 569` and `M615 657 L315 601`. Good. Stroke width 4, dasharray 8 6, animate stroke-dashoffset from 0 to -28. Add two paths one light. Could draw a single path `M615 573 L315 569 M615 657 L315 601`. `fill=none`. Animate. Good.
+Need maybe chainring cog teeth in near crank. Fine.
+
+Wheel positions. Add green rim light on front and rear. Use arcs:
+`<path d="M220 640 A145 145 0 0 0 400 704" fill="none" stroke="#55ffc2" opacity=".35" ...>` Not necessary. Add small arcs top-left and lower. Could use `circle` with stroke-dasharray and green. Use `stroke="#5bffc1"` opacity .35 for rim. Good.
+
+Wheels details:
+At front wheel, top maybe hidden by fork. Draw static circles. For both, use same.
+```
+<g transform="translate(315 585)">
+ <circle r="148" fill="none" stroke="#0a1215" stroke-width="18"/>
+ <circle r="148" fill="none" stroke="#3a4c50" stroke-width="3" opacity=".65"/>
+ <circle r="128" fill="none" stroke="#bfd0d2" stroke-width="7"/>
+ <circle r="119" fill="none" stroke="#405b60" stroke-width="2"/>
+ <g>
+  <animateTransform .../>
+  <use href="#spokes"/>
+ </g>
+ <circle r="15" fill="#14282e" stroke="#9fffd5" stroke-width="4"/>
+ <circle r="5" fill="#5cffc5"/>
+ <path d="M-4 -125 A126 126 0 0 1 75 -101" fill="none" stroke="#63ffc6" stroke-width="3" opacity=".65" filter="url(#greenGlow)"/>
+</g>
+```
+Need spokes spinning. The `use href="#spokes"` inherits stroke from group? Define spokes with explicit stroke. Good.
+
+Define spokes:
+```
+<g id="spokes" stroke="#d2dddf" stroke-width="1.8" stroke-linecap="round" opacity=".82">
+ <use href="#spoke" transform="rotate(0)"/>
+ ...
+</g>
+<g id="spoke"><line x1="0" y1="-10" x2="0" y2="-118"/></g>
+```
+Maybe add inner shadow. Use 16 spokes. Add two crossing sets? Could create `<g id="spokePair">` with two lines offset ±6? But okay. Add tiny green glints.
+
+Need `use href` perhaps no xlink. I'll use `href`. Modern renderers. Could include xlink for compatibility? final raw maybe. Let's use `href` only for simplicity. Some older viewers might not animate? It's okay. But safe to include `xmlns:xlink` and use `xlink:href`. SVG2 supports both. Could use `href` and `xlink:href` in same `<use>`? Hmm. I think better use `href` since modern. The prompt likely evaluated by browser. Fine.
+
+Need wheel spin seamless. Use `animateTransform` from="0" to="360" around center? Since group is inside translated wheel, animation transform rotate with default center 0,0. Works. Need no `additive`. Good.
+
+Need maybe both wheels spin opposite? Both clockwise as moving right. In bicycle, wheels rotate clockwise when moving right. In SVG positive rotate clockwise. Good.
+
+Need fans spin maybe clockwise.
+
+Need road dashes direction: Moving right means road markings move left. Animate stroke-dashoffset from 0 to -180 maybe. Need check: For path from left to right, increasing dashoffset shifts pattern backward? Let's reason: `stroke-dashoffset` positive shifts dash pattern backwards along path? If values from 0 to -180, pattern shifts forward? Not important; it will move. Could set from 0 to 180 maybe. We want left. In SVG, positive dashoffset moves pattern backward (towards start) perhaps. If from 0 to 180, dashes move left? Actually consider line horizontal x increasing. Dash pattern starts at x=0. With positive offset, the pattern effectively starts earlier, making dashes appear shifted left? Hmm. For moving right, we need markings move left relative to bike, i.e. from right to left. If line extends x increasing, a dash at x=100 should move to x=50; that's negative x. Positive dashoffset may shift pattern backward along path (towards smaller arc length), maybe visible as left. Let's not worry. Could use from 0 to -200; one direction. If it moves wrong, still fast. To be safe with road moving left relative to scene: since bike faces right, environment moves left. For dashed line horizontally, moving pattern left means dash positions decrease x over time. Increasing dashoffset? Let's test mentally: SVG dash offset is distance from start of path to beginning of dash pattern? If offset = 0, first dash at x=0..80. If offset = 80, the pattern is shifted such that at x=0 we are 80 into pattern, so first dash maybe x=0..? Actually dash array 80 80. Offset 80 means at x=0 start at second half? The dash positions move left by 80? For a fixed x=100, at offset 0 maybe second dash begins at 80, so x=100 in dash. At offset 80, first gap? Hard. Could use animate from 0 to -180; visually moving. Fine.
+
+Need speed lines and road.
+
+Now green aura and lighting. Use radial gradient:
+```
+<radialGradient id="greenAura" cx="50%" cy="50%" r="50%">
+ <stop offset="0" stop-color="#30ffb0" stop-opacity=".75"/>
+ <stop offset="0.5" stop-color="#22ff9c" stop-opacity=".3"/>
+ <stop offset="1" stop-color="#22ff9c" stop-opacity="0"/>
+</radialGradient>
+```
+Place behind GPU, maybe elliptical scaled via transform. `<ellipse cx="690" cy="300" rx="320" ry="190" fill="url(#greenAura)" filter="url(#blur6)" opacity=".8">`. Animate opacity.
+
+Add green rim on body. Maybe use a path with green gradient? Let's define `greenRim` linear. Use strokes.
+
+Now neck/head. Need precise layering. Let's detail pelican body shapes.
+
+Body group:
+```
+<g id="pelicanBody">
+ <path d="M505 390 C520 342 596 318 680 330 C760 342 826 378 844 422 C862 466 814 512 744 524 C664 538 574 508 540 470 C510 438 490 421 505 390 Z" fill="url(#pelican)" stroke="#8aa6a5" stroke-width="3"/>
+ <path d="M550 440 C610 480 720 492 812 459 C785 505 710 526 635 520 C586 516 558 492 540 464 Z" fill="#bfd2d2" opacity=".55"/>
+```
+Tail feathers behind body maybe draw before body:
+```
+<g id="tail">
+ <path d="M530 392 C480 378 438 358 398 350 C432 380 464 404 510 422 Z" fill="#e9f2ef" stroke="#9ab1af" stroke-width="2"/>
+ <path d="M528 410 C484 406 440 393 404 378 C440 409 474 430 516 444 Z" fill="#dce9e7" stroke="#9ab1af" stroke-width="2"/>
+ <path d="M538 370 C494 344 454 326 416 318 C452 348 482 372 524 392 Z" fill="#f2f8f4" stroke="#9ab1af" stroke-width="2"/>
+ ...
+</g>
+```
+Draw tail before body so body overlaps roots. Good.
+
+Wing:
+Need wing on body. Draw after body:
+```
+<path d="M786 374 C734 392 674 400 620 423 C590 436 585 454 611 466 C657 486 730 478 786 449 C823 430 836 403 824 384 Z" fill="url(#wingGradient)" stroke="#9bb1af" stroke-width="2.5"/>
+```
+Add feather lines:
+`M620 438 C674 446 734 433 796 403` etc.
+Highlight green along edge:
+`M624 456 C684 474 754 458 806 425` stroke #51ffbd opacity .55 filter.
+Add wing tip maybe extends to handlebar? This wing is folded. For arm to handlebar, maybe separate.
+
+Arm/wing to handlebar:
+`<path d="M790 395 C816 404 840 414 861 424 C874 430 879 438 872 445 C865 452 846 445 827 434 C803 420 786 407 782 399 Z" fill="#f9fcfa" stroke="#9bb1af" stroke-width="2.5"/>`
+At end near handlebar (870,438). Add a few feather fingers wrapped around.
+Draw after GPU? The arm at x790-870, y395-445; GPU bottom edge near x900, y340; not much overlap. Draw after GPU for visibility. Good.
+
+Neck:
+Draw after GPU so it overlays card lower right corner. But neck base at body x790,y360 may be under card; if drawn after it will appear over card. The card's bottom right is around x960,y328; neck at x820,y360 may overlap card bottom? It will look like neck in front of card, okay. Maybe fine. The GPU is on back, neck comes out in front. Good.
+
+Neck path:
+```
+<path d="M756 378 C802 347 854 314 906 300 C928 294 946 307 944 324 C942 342 916 348 892 356 C854 369 822 396 804 426 C788 452 755 458 738 438 C724 421 735 397 756 378 Z" fill="url(#pelican)" stroke="#8aa6a5" stroke-width="3"/>
+```
+This is thick. Need maybe neck shadow underside:
+`<path d="M752 397 C790 414 807 396 831 370 C861 338 894 338 917 342 C900 353 877 360 850 378 C820 398 795 435 760 444 C746 447 736 436 735 421 C735 408 742 399 752 397 Z" fill="#cfdddd" opacity=".55"/>`
+Head:
+```
+<ellipse cx="921" cy="303" rx="52" ry="40" fill="url(#pelican)" stroke="#8aa6a5" stroke-width="3" transform="rotate(-7 921 303)"/>
+```
+Maybe body/y. Head extends to x973 right, bill attaches.
+
+Crest:
+Draw before head? Feathers behind head. In head group:
+`<path d="M900 272 C872 248 846 236 812 236 C843 259 860 281 884 300 Z" fill="#eef6f2" stroke="#9bb1af" .../>` etc. Green tips. Animate.
+Actually crest should sweep back left in wind. Use 4 paths from x900,y275 to x820,y250. Good.
+
+Eye:
+`<circle cx="938" cy="291" r="7.5" fill="#101a1c"/>`
+`<circle cx="940" cy="288" r="2.3" fill="#ffffff"/>`
+`<path d="M925 279 C936 274 948 277 954 284" stroke="#5e7778" .../>` brow.
+Maybe yellow eye ring? Pelican eyes often yellow. Add `circle cx=938 cy=291 r=10 fill=none stroke="#ffb53d" stroke-width=2`? Could be. Use dark eye with golden ring. Nice.
+
+Bill/pouch:
+Draw pouch first:
+```
+<path d="M948 313 C998 320 1058 319 1122 306 C1097 340 1050 382 991 397 C959 405 930 383 924 351 C920 334 931 318 948 313 Z" fill="url(#pouch)" stroke="#c65b07" stroke-width="3"/>
+```
+Add translucent pouch shading:
+`<path d="M956 327 C996 341 1048 338 1098 319 C1078 345 1040 373 997 384 C974 390 951 372 946 347 Z" fill="#ffd45c" opacity=".38"/>`
+Add stretch lines:
+`<path d="M974 326 C988 348 994 368 989 388" stroke="#c8690c" .../>`
+`M1018 324 C1023 348 1021 367 1011 384`
+`M1060 316 C1058 334 1048 353 1034 366`
+Then top bill:
+```
+<path d="M944 292 C1005 286 1082 286 1160 294 C1168 296 1170 303 1162 307 C1090 313 1013 318 954 320 C946 310 944 302 944 292 Z" fill="url(#bill)" stroke="#b84c06" stroke-width="3"/>
+```
+Add ridge line:
+`<path d="M950 300 C1020 297 1090 297 1158 301" stroke="#ffba4a" stroke-width="3" opacity=".8"/>`
+Tip:
+`<path d="M1150 294 C1166 293 1175 298 1171 306 C1165 311 1155 310 1146 307 Z" fill="#d85e09"/>` maybe hooked.
+
+Lower mandible line:
+`<path d="M949 313 C1004 321 1063 319 1116 308" stroke="#b84c06" stroke-width="4" fill="none"/>`
+
+Need bill points straight ahead; slight downward. Good.
+
+Maybe add fish? no.
+
+Head bob animate group around (900,330). Wrap head + bill + crest. The neck separate. Slight rotate. Use:
+`<g transform="none">` with animateTransform type rotate values="-1 915 320;1.2 915 320;-1 915 320". But if group includes head/bill, transform around neck base? Need pivot near (900,330). Good. Add `dur="0.9s" repeatCount="indefinite"`. It will make bill bob. Fine. But head is separate from neck; small rotation maybe detach. Use pivot (900,330) where neck meets head. Good.
+
+Maybe animate crest separately with slight rotation around head. Could nest.
+
+Need body maybe slight bob. Could wrap pelican body+neck+GPU? But legs need static. Not. However maybe animate GPU/body 1px up/down, but legs attached to body would mismatch. Better not. Could animate neck/head and feathers only. Add feather twitch. The bike/crank moves.
+
+Need speed lines around head/bill. Add a few curved white/green lines with dashes. Drawn behind/around, not covering.
+
+Need GPU light catches feathers. Add green highlights on head/neck after drawing:
+`<path d="M906 304 C888 314 865 328 842 348" stroke="#58ffc1" opacity .5 ...>`. Also on bill? maybe.
+
+Need straps. Use paths over card. Need because card is rotated. Use global after card. Let's choose:
+Strap A left: `M503 194 C528 255 544 330 565 446` width 18 stroke #10191c, with edge #4c666a width 2. But it will cross left edge of card, maybe over fan at local x? Card left edge starts around x426,y? at top. At x503 y194 (top area). It goes down to body. It might cross first fan partly. But okay. Buckle at (535,312) as small rect rotated.
+Strap B right: `M924 160 C892 233 858 323 806 433` width 18. Crosses right fan maybe. Buckle at (872,272). Maybe too much. Could make straps thinner (12). Good.
+Add buckle: rectangles with green inner. At path positions. Maybe draw as `<g transform="translate(544 314) rotate(18)">`. Good.
+
+Need "strapped to its back" can also be illustrated with a harness around belly under card: draw black straps lower on body from left to right. E.g. path `M520 415 C600 450 720 460 835 430` width 12. But maybe hidden. Add after body before card? It would be under card. Maybe visible at edges. Good.
+
+Need label clear. Straps could cover text if crossing lower label. Position straps avoid label. A left strap at x565,y446 maybe starts below card; at label strip y~160 local, x? It may cross. Hmm. Let's map straps to avoid label strip: Card label strip local x=38-482, y=124-176. In global, roughly from (450,255) to (930,300). A strap crossing card lower could cover label. Avoid. Put straps over upper part and edges above label? The fans occupy upper. Need straps can cross fans but not label. Maybe use two straps from top edge down behind the label strip, ending before y=120 local? Impossible. Or put straps at extreme sides outside label strip. Left strap near local x=25 (global 445-470) avoids label x>=38 mostly. Right strap near local x=495 (global ~910) also. So draw straps along card edges, not over fans. E.g. left strap from (450,195) to (500,430); right strap from (920,145) to (845,430). They may cross card edges but not central label. Buckles near edges. Good.
+
+Need card maybe should have straps that go over shoulders? Draw straps behind card? Hmm.
+
+Let's set:
+- left strap: `M466 200 C490 270 505 350 520 438` stroke #1a2225 width 16; overlay green line 2. Crosses card left edge, not fans? It might go near left fan at x100 local (global ~540), but okay.
+- right strap: `M913 158 C884 232 851 329 816 435` width 16. Crosses right edge near fan. Fine.
+- buckles at (498,300) and (865,280). Label at global x~700,y~330; not covered. Good.
+
+Need maybe add mount harness under card with green buckles on body. Fine.
+
+Need near crank group after straps? It is at bottom, no conflict with straps. Draw after neck/head maybe. Actually if near crank group includes chainring, and is drawn after straps/body/head, it might overlay body? BB y615, far from. Fine.
+
+Need near foot at pedal. Leg path drawn before body. But the leg path is under body and frame? Wait near leg drawn after frame but before body. Good. The foot is in near crank group after head. It will overlay near leg endpoint. Great. But the chainring may be drawn after body and might overlap lower body? no.
+
+Need far leg drawn before frame, far foot behind. The far leg may be hidden by frame but visible. Good.
+
+Potential issue: The far leg, drawn before wheels, may be covered by near leg? Fine.
+
+Need road markings flying past maybe under wheels. Good.
+
+Need motion lines around bike to convey sprint. Add after all a few foreground speed streaks with low opacity, animated dashoffset. Maybe at y=620 and y=700. They should not obscure. Add after wheels? yes. But if after all, lines cross bike. Could be okay if low opacity and dashed. Maybe draw some behind bike earlier and some foreground after. Fine.
+
+Need green light catches feathers. Add after body before GPU, and some after neck. Also overall green tint on wheel rims. Good.
+
+Need simple background. Fine.
+
+Let's write actual code. Ensure valid XML. Need no markdown. Need maybe `xmlns="http://www.w3.org/2000/svg"` and `xmlns:xlink`. Use SMIL. Need maybe `version="1.1"`.
+
+Need include all defs.
+
+Let's list defs IDs:
+- skyGradient
+- sunGradient
+- roadGradient
+- roadHaze
+- pelicanGradient
+- wingGradient
+- tailGradient maybe
+- billGradient
+- pouchGradient
+- footGradient
+- gpuMetal
+- gpuDark
+- bladeGradient
+- fanGlow
+- greenAura
+- greenRim maybe linear
+- filters: softShadow, greenGlow, blur6, blur12, blur3
+- clipPath fanClip
+- g id=spoke
+- g id=spokes
+- g id=fanBlade
+- g id=fanRotor
+- g id=webbedFoot
+Maybe sun? Use radial gradient.
+
+Need maybe `filter` attributes with `x="-50%"` etc. Use `filterUnits="objectBoundingBox"` default. `feDropShadow` supported. Good.
+
+Let's write defs carefully.
+
+```
+<defs>
+<linearGradient id="skyGradient" x1="0" y1="0" x2="0" y2="1">
+...
+</linearGradient>
+<radialGradient id="sunGradient" cx="50%" cy="50%" r="50%">
+...
+</radialGradient>
+...
+<filter id="greenGlow" x="-80%" y="-80%" width="260%" height="260%">
+ <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur"/>
+ <feMerge>
+  <feMergeNode in="blur"/>
+  <feMergeNode in="blur"/>
+  <feMergeNode in="SourceGraphic"/>
+ </feMerge>
+</filter>
+<filter id="softShadow" x="-50%" y="-50%" width="200%" height="200%">
+ <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#041014" flood-opacity=".55"/>
+</filter>
+...
+<clipPath id="fanClip"><circle cx="0" cy="0" r="42"/></clipPath>
+...
+<g id="spoke"><line x1="0" y1="-12" x2="0" y2="-116"/></g>
+<g id="spokes" stroke="#d2dddf" stroke-width="1.8" stroke-linecap="round" opacity=".8">
+ <use href="#spoke" transform="rotate(0)"/>
+ ...
+</g>
+<path id="fanBlade" d="..." fill="url(#bladeGradient)" stroke="#89ffcc" stroke-width="1" opacity=".92"/>
+<g id="fanRotor">
+ <use href="#fanBlade" transform="rotate(0)"/>
+ ... step 40 up to 320
+</g>
+<g id="webbedFoot">
+ ...
+</g>
+</defs>
+```
+Need note: `<path id="fanBlade" ...>` then `<use href="#fanBlade" ...>` inside `fanRotor`. The fill is on path. Good.
+For spokes use `href` on use. In defs group id=spoke contains line that inherits stroke from spokes? If `spoke` has no fill/stroke, yes. `use` inside spokes inherits. Good.
+
+Need `fanRotor` blade use positions around origin. The blade path extends from origin to ~48. Clip r=42 might cut tips. Fine. Maybe r=44. Fan outer ring r=47. Blade within. Set clip r=43. Good.
+
+Need `webbedFoot` colors. Let's design path. In local coordinates, foot forward right. Pedal under maybe at y=0. The foot should be above pedal. Define:
+```
+<g id="webbedFoot">
+ <rect x="-26" y="2" width="56" height="8" rx="4" fill="#11262b" stroke="#7de9ba" stroke-width="1.5"/>
+ <path d="M-20 -4 C-14 -18 4 -24 16 -16 L38 -8 C45 -4 44 3 37 7 L14 14 C2 18 -10 12 -20 4 Z" fill="url(#footGradient)" stroke="#9e4d08" stroke-width="3"/>
+ <path d="M-2 -14 L6 10 M12 -16 L20 9 M-13 -10 L-8 8" fill="none" stroke="#c4650c" stroke-width="2" opacity=".75"/>
+ <circle cx="0" cy="-8" r="5.5" fill="#ffb63b" stroke="#9e4d08" stroke-width="1.5"/>
+ <path d="M34 -4 L44 0" stroke="#ffb13b" stroke-width="3" stroke-linecap="round"/>
+</g>
+```
+Need orientation. Good.
+
+Need maybe the foot shape looks like webbed with three lobes. Add small points? Fine.
+
+Now write actual elements.
+
+Background speed lines: Use multiple paths. Need ensure animations have same period for seamless. Use from 0 to dash sum (e.g. 170). Add `calcMode="linear"`. Use `repeatCount="indefinite"`. No begin. Fine.
+
+Potential issue: SMIL `from="0" to="-180"` without `values` on stroke-dashoffset is okay. Need `attributeName="stroke-dashoffset"` type not needed. Add `dur`. Good.
+
+Need fan rotations durations. Use `from="0" to="360"` and `repeatCount`. On group inside translated fan. Fine.
+
+Need wheel spins. Use `from="0" to="360"`. Fine.
+
+Need crank rotations. Use `from="0" to="360"` and foot counter `from="0" to="-360"`. Fine.
+
+Need path d animation. Use `values` with semicolon. Need `calcMode="linear"`. Repeat. Fine.
+
+Potential issue: nested animateTransform on foot groups with parent rotation: For exact counter-rotation, if parent rotation is 0 to 360, child 0 to -360; yes. But both animations start at t=0. Good.
+
+Need near and far leg path animations sync with crank. Both duration .9. Good.
+
+Need maybe far crank and near crank rotate same direction? Yes, near rotation 0->360; far also 0->360. They are two visible ends of same crank, but if we draw two groups both rotate, one arm at +R, one at -R. Since far arm starts at -R and rotates same direction, good. At t=0, near arm +R, far arm -R; at t=0.25, near arm down, far arm up. Good. If we instead draw both arms in single group, same. Good.
+
+Need chainring rotate with near arm. Good.
+
+Need leg path values for near correspond to crank angle θ where θ=0 at +R (right), increasing clockwise. Parent rotation positive is clockwise (screen coordinates y down). At t=.25, near arm moves from right to down. Our near values t=.25 down. Good.
+
+Need far leg values at t=.25 = up. Far arm from left rotates 90 clockwise to up? Wait rotate positive in screen coords: A point at (-58,0) (left). Rotate 90° clockwise: x'=x cos - y sin = -58*0 -0 =0; y'=x sin + y cos = -58*1 +0 = -58. In screen coords y down, -58 is up. Yes far arm up. Our far t=.25 P=(615,557) up. Good.
+
+Need near leg hip fixed at (610,452), foot at 673,615 etc. At t=.25 down. Good.
+
+Need exact pedal center for near at t=.25: BB (615,615)+rotated(58,0) 90 -> (615,673). Our near value P=(615,673). Good. Far t=.25 (615,557). Great.
+
+Need foot counter rotation keep upright. Good.
+
+Now body and GPU layering: We need GPU over body but head/neck over GPU. The near leg is before body; foot later. Fine.
+
+Need maybe the GPU card covers the far wing/tail? Tail is drawn with body before card; card at x430-960,y140-400. Tail at x400-540,y318-444; card left edge x446,y400, so tail mostly left and below, visible. Good.
+
+Need body shape maybe extends under card. Fine.
+
+Need maybe the white pelican body visible with green light. Add body after near leg and before green aura. Maybe tail before body. Let's structure:
+
+```
+<g id="tailAndBody">
+ <g id="tail"> ... </g>
+ <path body .../>
+ <path belly shadow .../>
+ <path wing .../>
+ <path wing feathers .../>
+ <path arm-to-handlebar .../>
+</g>
+```
+Then green rim highlights. Then aura. Then GPU. Then straps. Then neck/head. But wing/arm to handlebar drawn before GPU; okay. The neck/head after GPU. The handlebar is drawn earlier. The arm reaches handlebar. Good. The neck overlaps GPU right edge. Fine.
+
+Potential issue: the GPU card drawn after wing/arm will cover the arm if overlap. The arm at y395-445, card bottom around y340-400; only upper part maybe. If card covers, still visible lower. Good. Maybe draw arm after GPU to show held handlebar. Hmm. The wing-arm at x780-880, y395-445; card bottom right around x960,y328, bottom left x446,y400. At x800, card bottom around y380 maybe. Arm top y395 below card. So no overlap. Fine.
+
+Need neck drawn after GPU, but the GPU straps maybe over card; neck after straps? The neck emerges in front of straps. Should draw neck after straps so it overlays. Good.
+
+Need near crank after neck? The head at top, crank bottom. Draw near crank after neck doesn't matter. But if chainring after body, it may overlay foot? fine. Let's place near crank after neck/head to ensure feet overlay near leg. But if near crank after head, it will be on top of everything at bottom; okay.
+
+Need road foreground speed lines after near crank? Maybe some speed streaks across bottom at low opacity. But don't cover wheels too much. Add before near crank? Hmm. Keep speed lines background only, plus a few wind lines around body before GPU? Maybe.
+
+Need maybe motion blur on road behind. Fine.
+
+Let's write body group paths.
+
+Tail:
+```
+<g stroke-linejoin="round">
+ <path d="M538 380 C488 360 447 341 407 334 C443 361 475 385 526 405 Z" fill="#f1f8f3" stroke="#97afad" stroke-width="2.5"/>
+ <path d="M532 402 C486 398 445 385 407 370 C443 401 478 421 524 438 Z" fill="#dbe8e5" stroke="#97afad" stroke-width="2.5"/>
+ <path d="M526 358 C490 333 453 315 418 306 C452 335 479 356 516 377 Z" fill="#f8fbf7" stroke="#97afad" stroke-width="2.5"/>
+</g>
+```
+Need tail roots under body.
+
+Body:
+`M502 392 C520 344 596 320 679 332 C760 344 826 379 843 423 C859 469 812 512 744 524 C666 537 575 507 541 468 C510 435 489 421 502 392 Z`
+This shape. Maybe left x502. Good. Fill pelican gradient.
+
+Belly shading:
+`M552 444 C612 482 718 494 810 460 C786 506 714 528 640 522 C589 518 559 494 541 466 Z` fill #bfd2d2 opacity .55.
+Neck base shadow? later.
+
+Wing:
+`M790 376 C740 394 678 402 622 424 C592 436 586 454 612 466 C657 486 728 479 784 451 C822 432 836 404 824 384 Z` fill wingGradient stroke.
+Add feather lines. Add green edge.
+
+Maybe red? no.
+
+Arm:
+`M790 393 C818 403 842 414 862 424 C875 430 879 438 872 446 C865 453 845 447 826 436 C803 423 786 410 781 401 Z` fill white. Add feather lines.
+
+Handlebar drawn earlier at x835-880. The arm extends to x872. Good.
+
+Neck:
+`M756 377 C800 346 851 314 904 300 C927 294 945 307 943 325 C941 342 916 349 891 357 C854 369 822 396 804 426 C788 452 756 459 739 439 C725 422 735 397 756 377 Z`
+Fill white. Might be too thick. Add underside shade:
+`M754 396 C790 416 813 397 838 371 C865 343 894 338 920 342 C901 352 879 360 853 377 C823 397 796 435 763 444 C748 448 738 437 736 422 C734 409 742 400 754 396 Z` fill #cddddd opacity .55.
+Maybe neck lower edge extends to body.
+
+Head:
+`<ellipse cx="921" cy="301" rx="52" ry="39" fill="url(#pelicanGradient)" stroke="#8aa6a5" stroke-width="3" transform="rotate(-7 921 301)"/>`
+Head merges. Add neck shadow maybe after.
+
+Crest:
+inside head group before head? Crest behind head. Need draw before head. We can group head all in animated `<g>` with pivot? If crest drawn before head, fine. The head group includes crest, head, eye, bill. Add `animateTransform` on group. Pivot at 900,330 maybe. If crest outside head but inside group, rotates. Good.
+Crest paths:
+`M894 277 C864 250 830 238 796 241 C825 261 849 282 878 302 Z` fill offwhite stroke. 
+`M902 286 C878 260 852 246 820 247 C848 268 868 286 888 303 Z` maybe.
+`M912 291 C895 266 873 251 848 249 C866 269 884 288 900 304 Z`
+Need behind head. Add green tips:
+`M798 241 C829 256 855 277 883 301` stroke green.
+Maybe head crest front. Good.
+
+Eye:
+`circle cx=939 cy=289 r=8 fill="#0b1517" stroke="#ffb83d" stroke-width=2.5`
+`circle cx=941 cy=286 r=2.5 fill="#ffffff"`
+`path d="M926 276 C936 271 949 274 955 281" stroke="#637d7d" width=2 fill=none`.
+Beak attach.
+
+Pouch before top bill:
+`path ...`
+Maybe draw a soft shadow under pouch? Could use filter.
+
+Bill top:
+`path ...`
+Add a nostril:
+`<ellipse cx="970" cy="296" rx="6" ry="2.5" fill="#8e3b04" opacity=".6"/>`
+
+Bill tip:
+`<path d="M1148 292 C1165 291 1175 296 1172 303 C1168 311 1155 312 1143 308 Z" fill="#cf5a08" stroke="#9d3d03" stroke-width="2"/>`
+
+Maybe add orange bill highlight:
+`<path d="M952 295 C1020 292 1090 292 1157 297" stroke="#ffd27d" stroke-width="3" opacity=".8" fill="none" stroke-linecap="round"/>`
+
+Pouch shading:
+Add path.
+
+Need green light on head/neck:
+`<path d="M902 311 C882 322 862 338 844 357" stroke="#56ffbf" stroke-width="3" fill="none" opacity=".6" filter="url(#greenGlow)"/>`
+`<path d="M915 326 C942 329 929 341 901 348" ...>` maybe.
+Also on bill? `M954 316 C1002 322 1058 320 1108 309` stroke green? maybe not.
+
+Need GPU light and glow. Card should appear bright. Add green glow on card edge. Use `filter=url(#greenGlow)` for rings and text.
+
+GPU card. Let's write local.
+
+```
+<g transform="translate(430 175) rotate(-8 260 95)" filter="url(#softShadow)">
+ <rect x="0" y="0" width="520" height="190" rx="26" fill="url(#gpuMetal)" stroke="#061013" stroke-width="6"/>
+ <rect x="8" y="8" width="504" height="174" rx="20" fill="url(#gpuDark)" stroke="#5a7779" stroke-width="2"/>
+ <path d="M24 22 H496" stroke="#b9d2cf" stroke-width="2" opacity=".25"/>
+ <path d="M40 118 H480" stroke="#183a34" stroke-width="3" opacity=".8"/>
+ <g> fans ... </g>
+ <rect x="38" y="124" width="444" height="50" rx="12" fill="#081015" stroke="#2a5a4d" stroke-width="2"/>
+ <text x="260" y="160" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="32" font-weight="900" letter-spacing="4" fill="#7dffc4" filter="url(#greenGlow)">RTX 4090</text>
+ <text x="260" y="160" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="32" font-weight="900" letter-spacing="4" fill="#eafff5" opacity=".75">RTX 4090</text>
+ ... small screws
+</g>
+```
+Wait if text has filter and then overlaid white, good. But duplicate text may appear slightly thick. Fine. Need label clear; use fill #8bffcd. Maybe one text with stroke? We can use:
+`<text ... fill="#cfffe9" stroke="#0aff9d" stroke-width="1.2" filter="url(#greenGlow)">RTX 4090</text>`. Simpler. But font size 32. Good.
+Maybe add small "GEFORCE RTX" top of label? no.
+
+Fans. Need each fan:
+```
+<g transform="translate(100 66)">
+ <circle r="48" fill="url(#fanGlow)" stroke="#42ffbc" stroke-width="3"/>
+ <circle r="43" fill="#061012" stroke="#234840" stroke-width="2"/>
+ <g clip-path="url(#fanClip)">
+   <g>
+     <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.48s" repeatCount="indefinite"/>
+     <use href="#fanRotor"/>
+   </g>
+ </g>
+ <circle r="12" fill="#101c1e" stroke="#8dffd2" stroke-width="2"/>
+ <circle r="4" fill="#74ffd1"/>
+ <circle r="48" fill="none" stroke="#b6ffe3" stroke-width="1" opacity=".7"/>
+</g>
+```
+Need clip path circle r=43. The rotor blades extend to 48? clip. Good. Outer ring r=48. The dark circle r=43 maybe just inside. The rotor clipped to 42? Fine.
+
+Fan centers x 100,260,420. y=66. The label strip begins y=124, fan ring bottom y=114, gap 10. Good. Outer ring r=48 => bottom 114. Good.
+
+Need maybe the card's first fan at x100, y66; left edge x0. r48 -> left 52, fits. Third x420 -> right 468, card width 520, fits. Good.
+
+Need small text above label maybe "GDDR6X" not. Fine.
+
+Add screws:
+```
+<circle cx="22" cy="22" r="4" fill="#6a8585"/ etc
+<circle cx="498" cy="22" r="4"/>
+<circle cx="22" cy="168" r="4"/>
+<circle cx="498" cy="168" r="4"/>
+```
+And green LED strips along edges:
+`<path d="M18 50 C8 80 8 110 18 140" stroke="#49ffba" stroke-width="3" fill="none" filter="url(#greenGlow)" opacity=".8"/>`
+`<path d="M502 50 C512 80 512 110 502 140" .../>`
+Add `animate` opacity.
+
+Need maybe card has "RTX 4090" label centered. Good.
+
+Need aura behind:
+`<ellipse cx="690" cy="300" rx="340" ry="220" fill="url(#greenAura)" filter="url(#blur12)" opacity=".85"> ... </ellipse>` Put before GPU. But after body. It might cover body edges with green. Good.
+Add green halo behind card maybe also behind neck. Fine.
+
+Need straps over card:
+`<g fill="none" stroke-linecap="round">`
+- Strap left path: `M468 199 C493 272 508 351 530 443` stroke #11191b width=18. Add stroke #4b6b6b width=2 maybe.
+- Strap right path: `M914 158 C887 233 854 332 817 441` width=18.
+Draw buckles:
+`<g transform="translate(505 315) rotate(19)">` small rect. Need global positions. Let's approximate. Left strap at t near y=315 x maybe 505. Use buckle at (508,316). Right strap at y=275 x ~870. Use (870,270). Buckle shapes:
+```
+<rect x="-18" y="-10" width="36" height="20" rx="4" fill="#142225" stroke="#63e9b6" stroke-width="2"/>
+<rect x="-10" y="-4" width="20" height="8" rx="2" fill="#5affc0"/>
+```
+Add green glow small.
+Add strap ends maybe.
+
+Need harness under card around body: after body before aura perhaps:
+`<path d="M520 430 C600 470 724 475 838 441" stroke="#10191b" stroke-width="12" fill="none" opacity=".9"/>`
+But card covers upper part; harness visible bottom. Add green buckle at (690,458) maybe. Good. Draw before aura? If before aura, green glow over. Fine. Add after body before aura:
+```
+<path d="M516 424 C596 466 724 470 840 430" fill="none" stroke="#0f171a" stroke-width="14"/>
+<path ... stroke="#3a5558" width="2"/>
+<rect ... buckle at 663 449 ...
+```
+Might be under card lower edge but visible. Good.
+
+Need near wing maybe should overlay harness? no.
+
+Need handlebar drawn earlier. The arm. Good.
+
+Need speed lines around body after GPU maybe. Add some curved strokes with animate dashoffset at head/bill and tail:
+- `path d="M1190 250 C1080 258 1000 270 920 280" stroke="#e8fff7" stroke-width="2.5" dasharray="22 34" opacity=.6` animate dashoffset.
+- `M1210 350 C1090 360 1000 366 910 360` etc.
+- `M460 300 C390 310 320 315 230 310` maybe behind tail.
+These should be behind bike; add before GPU/body? Could be after background. We'll add after background before far leg. Some foreground after body maybe.
+Actually wind lines should pass over/behind. Could add a few in background and a few over. Fine.
+
+Need green light rays maybe. Add behind GPU and on road.
+
+Now careful final code. We need ensure no scripts/markdown. Good.
+
+Let's start constructing final SVG in one block.
+
+Potential issues with duplicate `id="webbedFoot"` and use; no issue.
+
+Need note: `animateTransform` on a `<g>` that already has `transform`? For foot counter group, we use `<g>` no transform, then nested animate. Good.
+For wheel spokes, `<g>` no transform, animate rotate. Good.
+For cranks, the outer `<g transform="translate(615 615)">` then inner `<g>` with animate. Good. The rotate center is local 0,0. Good.
+For fan, `<g transform="translate(100 66)">` then inner `<g>` with animate rotate center 0,0. Good.
+For head group, `<g>` with animateTransform type rotate values around 900,330. But if SVG transform animation uses `values="-1 900 330;1.2 900 330;-1 900 330"`, yes for type rotate values should include angle and cx cy. Good. It can animate. Need `repeatCount`. Fine. Some renderers require `keyTimes`. Optional. Use.
+For crest maybe separate animation around head. If inside head group, head bob already. Add a nested `<g>` with animate rotate for crest. Fine.
+
+Need maybe body wings all static. Good.
+
+Need background lines with dashoffset. Fine.
+
+Need both feet drive opposite pedals. Good.
+
+Need "seamless sprint" loop. Good.
+
+Need "RTX 4090 label toward us" yes.
+
+Need "three spinning fans". yes.
+
+Need "green light catches feathers". yes.
+
+Need "white pelican in profile". yes.
+
+Need "classic diamond-frame bike". yes.
+
+Need "tucked low over handlebars". body/neck low. yes.
+
+Need "long orange bill points straight ahead, throat pouch visible, feathers swept back". yes.
+
+Need "absurdly large RTX 4090 strapped to its back". yes.
+
+Need "both wheels in frame". yes.
+
+Need "background simple". yes.
+
+Need "road markings fly past". yes.
+
+Need "spokes spin". yes.
+
+Need "Return raw animated SVG. Start with <svg ... end". final only.
+
+Let's continue with detailed code.
+
+Let's write the SVG skeleton:
+
+```
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="title desc">
+<title id="title">...</title>
+<desc id="desc">...</desc>
+<defs>...</defs>
+<!-- background -->
+...
+</svg>
+```
+
+No comments maybe. We can omit comments. But can include no comments. Fine.
+
+Need perhaps `xmlns:xlink`. If using href only, no need. But include maybe. Not necessary. Simplicity.
+
+Let's ensure all tags closed. No style.
+
+Now think about `use` tags in SVG with href to `#fanBlade` where `fanBlade` is a `<path>` with id. Fine. Use with transform rotate. Good. In `fanRotor`, the blades themselves also include stroke and fill. The rotor group maybe. Good.
+
+Need clip path on fan rotor: If we apply `clip-path` to the `<g clip-path="url(#fanClip)">` inside fan unit, and the clip circle is at 0,0. Because the fan unit has transform translate, the clip local coordinates are within translated group. Good.
+
+Need maybe use `clipPath` with `clipPathUnits="userSpaceOnUse"` default. It uses user coordinate system of referencing element. Since local group at fan center, origin is fan center? Actually the transform on ancestor applies to both the element and clip? The clip path coordinate system is the same as the element's user coordinate system after its transform? In SVG, clipping path is in user space in effect for the element referencing it. If the element has transform, the clip path is transformed along with the element? Hmm. Typically `<g transform="translate(100,100)" clip-path="url(#clip)">` where clip defined at 0,0 will clip around (0,0) in local coordinates, which translates with group. That's desired. Good.
+
+Need fanBlade maybe extends exactly 48, clipped. Fine.
+
+Need `feDropShadow` filter with `flood-color` attribute. In SVG, `flood-color` lowercase. Good.
+
+Need maybe filter regions. Good.
+
+Let's write defs fully.
+
+```
+<linearGradient id="skyGradient" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#bfe6f2"/>
+ <stop offset="0.45" stop-color="#e6f6f0"/>
+ <stop offset="1" stop-color="#f4e4c7"/>
+</linearGradient>
+<radialGradient id="sunGradient">
+ <stop offset="0" stop-color="#fff7ce" stop-opacity=".95"/>
+ <stop offset="0.55" stop-color="#ffe8a0" stop-opacity=".5"/>
+ <stop offset="1" stop-color="#ffe8a0" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="roadGradient" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#2f474f"/>
+ <stop offset="0.2" stop-color="#20333a"/>
+ <stop offset="1" stop-color="#0b171b"/>
+</linearGradient>
+...
+```
+
+Pelican gradient:
+```
+<linearGradient id="pelicanGradient" x1="0" y1="0" x2="0.9" y2="1">
+ <stop offset="0" stop-color="#ffffff"/>
+ <stop offset="0.55" stop-color="#f0f6f1"/>
+ <stop offset="1" stop-color="#c8d8d8"/>
+</linearGradient>
+<linearGradient id="wingGradient" x1="0" y1="0" x2="1" y2="1">
+ <stop offset="0" stop-color="#ffffff"/>
+ <stop offset="0.45" stop-color="#e5efeb"/>
+ <stop offset="1" stop-color="#b8ccca"/>
+</linearGradient>
+<linearGradient id="billGradient" x1="0" y1="0" x2="1" y2="0.2">
+ <stop offset="0" stop-color="#ffb02f"/>
+ <stop offset="0.45" stop-color="#ff8a13"/>
+ <stop offset="1" stop-color="#e95d05"/>
+</linearGradient>
+<linearGradient id="pouchGradient" x1="0" y1="0" x2="0.8" y2="1">
+ <stop offset="0" stop-color="#ffc84f"/>
+ <stop offset="0.6" stop-color="#ff9a1d"/>
+ <stop offset="1" stop-color="#f06b08"/>
+</linearGradient>
+<linearGradient id="footGradient" x1="0" y1="0" x2="1" y2="1">
+ <stop offset="0" stop-color="#ffbf3f"/>
+ <stop offset="1" stop-color="#e96b0a"/>
+</linearGradient>
+```
+GPU:
+```
+<linearGradient id="gpuMetal" x1="0" y1="0" x2="1" y2="1">
+ <stop offset="0" stop-color="#50686b"/>
+ <stop offset="0.2" stop-color="#243638"/>
+ <stop offset="0.55" stop-color="#121e21"/>
+ <stop offset="1" stop-color="#37484a"/>
+</linearGradient>
+<linearGradient id="gpuDark" x1="0" y1="0" x2="0.8" y2="1">
+ <stop offset="0" stop-color="#18272a"/>
+ <stop offset="1" stop-color="#070d10"/>
+</linearGradient>
+<linearGradient id="bladeGradient" x1="0" y1="0" x2="1" y2="1">
+ <stop offset="0" stop-color="#a7ffe3"/>
+ <stop offset="0.4" stop-color="#36d99e"/>
+ <stop offset="1" stop-color="#0b5f45"/>
+</linearGradient>
+<radialGradient id="fanGlow" cx="50%" cy="50%" r="50%">
+ <stop offset="0" stop-color="#41ffbd" stop-opacity=".5"/>
+ <stop offset="0.7" stop-color="#13c989" stop-opacity=".22"/>
+ <stop offset="1" stop-color="#00140c" stop-opacity=".9"/>
+</radialGradient>
+<radialGradient id="greenAura" cx="50%" cy="50%" r="50%">
+ <stop offset="0" stop-color="#35ffb2" stop-opacity=".62"/>
+ <stop offset="0.45" stop-color="#18ff9c" stop-opacity=".26"/>
+ <stop offset="1" stop-color="#11ff92" stop-opacity="0"/>
+</radialGradient>
+```
+Filters.
+```
+<filter id="greenGlow" x="-80%" y="-80%" width="260%" height="260%">
+ <feGaussianBlur stdDeviation="4" result="b"/>
+ <feMerge>
+  <feMergeNode in="b"/>
+  <feMergeNode in="b"/>
+  <feMergeNode in="SourceGraphic"/>
+ </feMerge>
+</filter>
+<filter id="greenGlowWide" x="-120%" y="-120%" width="340%" height="340%">
+ <feGaussianBlur stdDeviation="10" result="b"/>
+ <feMerge>
+  <feMergeNode in="b"/>
+  <feMergeNode in="SourceGraphic"/>
+ </feMerge>
+</filter>
+<filter id="softShadow"...>
+<filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="blur6"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="blur12"><feGaussianBlur stdDeviation="12"/></filter>
+```
+Need blur filters use `x="-50%"` etc? Default maybe. Add to filters:
+`<filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>`.
+
+Clip:
+`<clipPath id="fanClip" clipPathUnits="userSpaceOnUse"><circle cx="0" cy="0" r="42"/></clipPath>`
+Maybe `clipPathUnits` default userSpaceOnUse. Fine.
+
+Spokes:
+```
+<g id="spoke"><line x1="0" y1="-10" x2="0" y2="-118"/></g>
+<g id="spokes" fill="none" stroke="#d5e2e4" stroke-width="1.8" stroke-linecap="round" opacity=".82">
+ <use href="#spoke" transform="rotate(0)"/>
+...
+</g>
+```
+Need 16 uses: 0,22.5,45,67.5,90,112.5,135,157.5,180,202.5,225,247.5,270,292.5,315,337.5. Fine.
+
+Fan blade path:
+`<path id="fanBlade" d="M0 -7 C8 -18 20 -38 36 -36 C45 -35 49 -26 45 -15 C40 0 24 10 9 8 C3 7 -1 2 0 -7 Z" fill="url(#bladeGradient)" stroke="#9dffdc" stroke-width="1" opacity=".95"/>`
+Need blades at 0,40,...320. Nine. Good.
+
+`<g id="fanRotor">` 9 uses with rotate 0,40,...320. Maybe add `transform="rotate(...)"`. Good.
+
+`webbedFoot` as above. Good.
+
+Maybe define `headBob`? no.
+
+Now main.
+
+Background lines. Let's add:
+```
+<rect width="1200" height="800" fill="url(#skyGradient)"/>
+<circle cx="250" cy="160" r="150" fill="url(#sunGradient)"/>
+<circle cx="250" cy="160" r="70" fill="#fff4c2" opacity=".25"/>
+<path d="M0 630 ..." fill="#b7d4c5" opacity=".5"/>
+<rect x="0" y="650" width="1200" height="150" fill="url(#roadGradient)"/>
+<rect x="0" y="648" width="1200" height="8" fill="#e9eed9" opacity=".25"/>
+```
+Maybe road y=650 covers part of wheel shadow? Wheels bottom 733. Good.
+
+Background speed lines:
+```
+<g fill="none" stroke-linecap="round">
+ <path d="M-120 220 H1320" stroke="#ffffff" stroke-width="2" stroke-dasharray="22 150" opacity=".55">
+  <animate attributeName="stroke-dashoffset" from="0" to="-172" dur=".8s" repeatCount="indefinite"/>
+ </path>
+ <path d="M-120 290 H1320" stroke="#dffbf1" stroke-width="3" stroke-dasharray="48 170" opacity=".42">
+  ...
+ </path>
+ <path d="M-120 390 H1320" stroke="#ffffff" stroke-width="2" stroke-dasharray="14 120" opacity=".35">
+  ...
+ </path>
+ <path d="M-120 510 H1320" stroke="#dffbf1" stroke-width="4" stroke-dasharray="60 220" opacity=".28">
+  ...
+ </path>
+ <path d="M-120 600 H1320" stroke="#ffffff" stroke-width="3" stroke-dasharray="30 160" opacity=".3">
+  ...
+ </path>
+</g>
+```
+Maybe these lines behind bike. Good.
+
+Curved wind lines:
+```
+<g fill="none" stroke-linecap="round" opacity=".65">
+ <path d="M1240 250 C1110 262 1030 275 944 286" stroke="#e9fff8" stroke-width="2.5" stroke-dasharray="20 34">
+  <animate ...>
+ </path>
+ <path d="M1240 360 C1110 365 1010 355 900 350" stroke="#a9ffe2" stroke-width="2" stroke-dasharray="16 28" opacity=".55">
+ ...
+ </path>
+ <path d="M450 305 C370 315 300 314 210 304" stroke="#ffffff" stroke-width="2" stroke-dasharray="26 40" opacity=".5">
+ ...
+ </path>
+</g>
+```
+But these should maybe be behind pelican, okay. Some may overlay road? fine.
+
+Road dashes:
+```
+<g fill="none" stroke-linecap="round">
+ <path d="M-180 758 H1380" stroke="#f8f4d7" stroke-width="9" stroke-dasharray="86 94" opacity=".9">
+  <animate attributeName="stroke-dashoffset" from="0" to="-180" dur=".31s" repeatCount="indefinite"/>
+ </path>
+ <path d="M-180 798 H1380" stroke="#bfffe9" stroke-width="4" stroke-dasharray="30 54" opacity=".55">
+  <animate ... to="-84" dur=".23s"/>
+ </path>
+ <path d="M-180 690 H1380" stroke="#efffe6" stroke-width="2" stroke-dasharray="18 50" opacity=".28">
+  <animate ... to="-68" dur=".2s"/>
+ </path>
+</g>
+```
+Need road line at y=758, wheel bottom y733, so below wheels. Good.
+
+Shadows:
+```
+<ellipse cx="315" cy="736" rx="156" ry="18" fill="#051216" opacity=".45" filter="url(#blur6)"/>
+<ellipse cx="855" cy="736" rx="156" ry="18" fill="#051216" opacity=".45" filter="url(#blur6)"/>
+<ellipse cx="600" cy="748" rx="290" ry="20" fill="#051216" opacity=".2" filter="url(#blur12)"/>
+<ellipse cx="615" cy="748" rx="220" ry="14" fill="#39ffb2" opacity=".12" filter="url(#blur12)">
+ <animate attributeName="opacity" values=".08;.2;.08" dur="2.2s" repeatCount="indefinite"/>
+</ellipse>
+```
+
+Far leg. Need first path maybe with dark outline. We can draw one path stroke dark wide then orange. But need animate d for both. Could group? No. Use two paths. Maybe three. Keep two. 
+Far leg:
+```
+<g opacity=".62">
+ <path fill="none" stroke="#7b3304" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
+  <animate attributeName="d" ... values="far values" />
+ </path>
+ <path fill="none" stroke="#d47814" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+  <animate attributeName="d" ... same />
+ </path>
+ <path fill="none" stroke="#ffc972" stroke-width="4" stroke-linecap="round" opacity=".55">
+  <animate attributeName="d" ... same />
+ </path>
+</g>
+```
+Need values. Use quotes. Ensure semicolons not break. Example:
+`values="M610 452 Q575 545 557 615;M610 452 Q575 525 574 574;..."`
+Good. Three animations, okay.
+
+But far leg drawn before frame; its endpoint at pedal. Good.
+
+Far crank group:
+```
+<g transform="translate(615 615)" opacity=".68">
+ <g>
+  <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.9s" repeatCount="indefinite"/>
+  <line x1="0" y1="0" x2="-58" y2="0" stroke="#07171b" stroke-width="11" stroke-linecap="round"/>
+  <line x1="0" y1="0" x2="-58" y2="0" stroke="#31555a" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <g transform="translate(-58 0)">
+   <g>
+    <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="0.9s" repeatCount="indefinite"/>
+    <use href="#webbedFoot"/>
+   </g>
+  </g>
+ </g>
+</g>
+```
+Need if parent opacity .68 also foot faded. Good. But far foot maybe should show. Fine.
+
+Wheels. Need draw both. Maybe group with transform. We'll manually duplicate.
+
+Rear wheel:
+```
+<g transform="translate(315 585)">
+ <circle r="148" fill="none" stroke="#071014" stroke-width="18"/>
+ <circle r="148" fill="none" stroke="#3c5054" stroke-width="3" opacity=".7"/>
+ <circle r="128" fill="none" stroke="#b7c9cb" stroke-width="7"/>
+ <circle r="119" fill="none" stroke="#324b50" stroke-width="2"/>
+ <g>
+  <animateTransform .../>
+  <use href="#spokes"/>
+ </g>
+ <circle r="15" fill="#14262b" stroke="#8fffd4" stroke-width="4"/>
+ <circle r="5" fill="#5bffc4"/>
+ <path d="M-5 -124 A126 126 0 0 1 73 -102" fill="none" stroke="#5dffc5" stroke-width="3" opacity=".6" filter="url(#greenGlow)"/>
+</g>
+```
+Need maybe tire tread: add dashed circle r=148 stroke #1e2b2e width=2 dasharray etc. But okay.
+
+Front wheel at 855. Similar. Maybe front wheel has brake disc? Add green. Good.
+
+Maybe add motion blur circles around both:
+`<circle r="152" fill="none" stroke="#ffffff" stroke-width="1" opacity=".15" stroke-dasharray="2 12"/>` etc. But static. Fine.
+
+Frame. Use group.
+
+```
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M315 585 L555 475 L615 615 Z" stroke="#071d23" stroke-width="20"/>
+ <path d="M555 475 L805 440 L790 500 L615 615 Z" stroke="#071d23" stroke-width="20"/>
+ <path d="M790 500 C808 526 832 556 855 585" stroke="#071d23" stroke-width="18"/>
+ <path d="M555 475 L545 446" stroke="#071d23" stroke-width="12"/>
+ <path d="M805 440 L836 418" stroke="#071d23" stroke-width="12"/>
+ <path d="M315 585 L555 475 L615 615 Z" stroke="#2d6c75" stroke-width="11"/>
+ <path d="M555 475 L805 440 L790 500 L615 615 Z" stroke="#2d6c75" stroke-width="11"/>
+ <path d="M790 500 C808 526 832 556 855 585" stroke="#2d6c75" stroke-width="10"/>
+ <path d="M555 475 L545 446" stroke="#2d6c75" stroke-width="7"/>
+ <path d="M805 440 L836 418" stroke="#2d6c75" stroke-width="7"/>
+ <path d="M555 475 L805 440" stroke="#7fd2d0" stroke-width="2" opacity=".7"/>
+ <path d="M615 615 L790 500" stroke="#7fd2d0" stroke-width="2" opacity=".6"/>
+ <path d="M315 585 L615 615" stroke="#7fd2d0" stroke-width="2" opacity=".35"/>
+</g>
+```
+Maybe rear triangle seat stay 315-555. Good.
+
+Seat:
+```
+<g>
+ <path d="M522 447 C538 436 568 434 585 442 C584 452 562 457 530 455 C521 454 518 451 522 447 Z" fill="#13262c" stroke="#73ffc7" stroke-width="2"/>
+ <path d="M555 455 L555 475" stroke="#13262c" stroke-width="8"/>
+</g>
+```
+Wait seatpost already. Fine.
+
+Handlebar:
+```
+<path d="M835 418 C864 414 884 424 882 441 C880 456 866 463 853 455 C844 449 845 439 853 435" fill="none" stroke="#071d23" stroke-width="13" stroke-linecap="round"/>
+<path d="M835 418 C864 414 884 424 882 441 C880 456 866 463 853 455 C844 449 845 439 853 435" fill="none" stroke="#2d6c75" stroke-width="7" stroke-linecap="round"/>
+<path d="M864 430 C873 433 877 438 875 444" stroke="#8dffd5" stroke-width="2" fill="none" opacity=".7"/>
+```
+Need brake lever maybe. Fine.
+
+Chain:
+```
+<g fill="none" stroke-linecap="round">
+ <path d="M615 573 L315 569 M615 657 L315 601" stroke="#0a1b1f" stroke-width="7"/>
+ <path d="M615 573 L315 569 M615 657 L315 601" stroke="#9bb4b2" stroke-width="3" stroke-dasharray="8 6">
+  <animate attributeName="stroke-dashoffset" from="0" to="-28" dur=".18s" repeatCount="indefinite"/>
+ </path>
+</g>
+```
+Need `stroke-dashoffset` on both subpaths. Fine.
+
+Perhaps chainring is later. Good.
+
+Near leg drawn after frame. Use full opacity. Same near values. Need add outline maybe. Place under body. 
+```
+<g>
+ <path fill="none" stroke="#7a3604" stroke-width="21" ... animate near>
+ <path fill="none" stroke="url(#footGradient)" stroke-width="14" ...> maybe use stroke url? Gradient on stroke works but coordinate? Use solid #e77d12. Add highlight.
+ <path fill="none" stroke="#ffd181" stroke-width="4" opacity .6 ...>
+</g>
+```
+Use `stroke="#e77b12"`. Add green rim maybe `stroke="#5dffc0" width=2 opacity .5`? Could be too much. Add highlight.
+
+Need path values near. Good.
+
+Pelican body group. Before body, harness under card? We'll draw body then harness? The harness goes around body and under card. If we draw harness after body but before card, it appears on body. Good. Then GPU card covers top. Add harness now.
+
+Body/tail:
+```
+<g>
+ <g> tail feathers </g>
+ <path body .../>
+ <path belly .../>
+ <path wing .../>
+ <path wing feather lines .../>
+ <path arm .../>
+</g>
+```
+Need handlebar grip maybe under arm. Fine.
+
+After body, add harness:
+```
+<path d="M516 428 C596 466 724 470 840 430" .../>
+...
+```
+Add green buckle.
+But GPU card sits over upper body; harness visible lower. Good.
+
+Green rim highlights:
+```
+<g fill="none" stroke-linecap="round" filter="url(#greenGlow)">
+ <path d="M522 404 C570 370 630 350 706 350" stroke="#44ffb6" stroke-width="3" opacity=".7"/>
+ <path d="M418 342 C464 357 505 380 540 400" stroke="#44ffb6" stroke-width="2.5" opacity=".65"/>
+ <path d="M611 468 C680 487 758 467 811 428" stroke="#44ffb6" stroke-width="2.5" opacity=".55"/>
+</g>
+```
+Need not too bright. Good.
+
+Green aura:
+```
+<ellipse cx="700" cy="295" rx="330" ry="200" fill="url(#greenAura)" filter="url(#blur12)" opacity=".9">
+ <animate attributeName="opacity" values=".65;.95;.65" dur="2.4s" repeatCount="indefinite"/>
+</ellipse>
+```
+This after body before GPU will tint all. Good.
+
+GPU card. Need both straps? Straps after card. Let's write.
+
+Maybe add a big "4090" on card label. Good.
+
+Important: The card itself might cover too much of pelican body and tail? Its left edge at x~446 y~400, body around x500-840. It will cover top. Fine. Card visual should dominate. "Absurdly large" yes.
+
+Maybe add card thickness/backplate: draw a dark offset rectangle behind card before transform? Could make it 3D. Add:
+`<rect x="12" y="12" width="520" height="190" rx="26" fill="#04090b" opacity=".65" transform="translate(8 14)"/>` inside group. But filter already shadow. We can add a backplate offset to right/down. Maybe not.
+
+Could add a thin green outline around card:
+`<rect x="2" y="2" width="516" height="186" rx="24" fill="none" stroke="#37ffb2" stroke-width="2" opacity=".75" filter="url(#greenGlow)"/>`
+Good.
+
+Let's write GPU local:
+```
+<g transform="translate(430 175) rotate(-8 260 95)" filter="url(#softShadow)">
+ <rect x="10" y="12" width="520" height="190" rx="26" fill="#020608" opacity=".8"/>
+ <rect x="0" y="0" width="520" height="190" rx="26" fill="url(#gpuMetal)" stroke="#050c0e" stroke-width="6"/>
+ <rect x="8" y="8" width="504" height="174" rx="20" fill="url(#gpuDark)" stroke="#557074" stroke-width="2"/>
+ <path d="M24 22 H496" stroke="#c3d9d6" stroke-width="2" opacity=".28"/>
+ <path d="M38 121 H482" stroke="#1a3d36" stroke-width="3" opacity=".9"/>
+ <g> fan 1 </g>
+ <g> fan 2 </g>
+ <g> fan 3 </g>
+ <rect x="38" y="126" width="444" height="48" rx="12" fill="#071014" stroke="#2a5a4e" stroke-width="2"/>
+ <text ...>RTX 4090</text>
+ <path d="M18 45 C9 73 9 111 18 139" .../>
+ <path d="M502 45 C511 73 511 111 502 139" .../>
+ <circle screws ... />
+ <rect x="2" y="2" width="516" height="186" rx="24" fill="none" stroke="#46ffbc" stroke-width="2" opacity=".65" filter="url(#greenGlow)"/>
+</g>
+```
+Need backplate rect offset width 520 at x10,y12 will extend card beyond local width; okay but transform; shadow. However the offset backplate may be outside card. Fine. Could use filter only, no offset. Keep simple.
+
+Fans:
+Fan 1:
+```
+<g transform="translate(100 66)">
+ <circle r="48" fill="url(#fanGlow)" stroke="#3affb8" stroke-width="3"/>
+ <circle r="43" fill="#061012" stroke="#244a42" stroke-width="2"/>
+ <g clip-path="url(#fanClip)">
+  <g>
+   <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.48s" repeatCount="indefinite"/>
+   <use href="#fanRotor"/>
+  </g>
+ </g>
+ <circle r="12" fill="#0c1a1d" stroke="#8affd1" stroke-width="2"/>
+ <circle r="4" fill="#6bffd0"/>
+ <circle r="48" fill="none" stroke="#b7ffe2" stroke-width="1" opacity=".7"/>
+</g>
+```
+Fan 2 dur .55, fan 3 dur .62. Maybe each animation direction same. Good. Maybe make one counter-rotate? Real fans same. Use clockwise all. Fine.
+Add subtle `animate` on outer ring opacity? no.
+
+Text:
+Need in rotated group. Two text elements maybe. Use one with filter.
+`<text x="260" y="160" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="32" font-weight="900" letter-spacing="4" fill="#a8ffdb" stroke="#0b5e44" stroke-width="1.5" filter="url(#greenGlow)">RTX 4090</text>`
+Maybe font size 31. With letter-spacing 3. Good. Add small text `GEFORCE` at x=260 y=141? no.
+
+Maybe label text in all caps. Good.
+
+Add green light strips:
+`<rect x="48" y="145" width="80" height="4" fill="#3dffb7" opacity=".7" filter="url(#greenGlow)"/>` etc. But text enough.
+
+Straps. Need draw after GPU.
+
+Straps:
+```
+<g fill="none" stroke-linecap="round">
+ <path d="M468 198 C490 270 507 354 528 444" stroke="#0c1518" stroke-width="18" opacity=".95"/>
+ <path d="M468 198 C490 270 507 354 528 444" stroke="#4f6f70" stroke-width="2" opacity=".65"/>
+ <path d="M914 158 C888 235 854 333 817 441" stroke="#0c1518" stroke-width="18" opacity=".95"/>
+ <path d="M914 158 C888 235 854 333 817 441" stroke="#4f6f70" stroke-width="2" opacity=".65"/>
+ <path d="M468 198 C490 270 507 354 528 444" stroke="#37ffb5" stroke-width="2" stroke-dasharray="8 14" opacity=".6" filter="url(#greenGlow)"/>
+ <path d="M914 158 C888 235 854 333 817 441" stroke="#37ffb5" stroke-width="2" stroke-dasharray="8 14" opacity=".6" filter="url(#greenGlow)"/>
+</g>
+<g transform="translate(508 315) rotate(19)">
+ <rect x="-19" y="-11" width="38" height="22" rx="5" fill="#142226" stroke="#71ffc9" stroke-width="2"/>
+ <rect x="-10" y="-4" width="20" height="8" rx="2" fill="#3dffb2" filter="url(#greenGlow)"/>
+</g>
+<g transform="translate(870 271) rotate(-21)">
+ <rect x="-19" y="-11" width="38" height="22" rx="5" fill="#142226" stroke="#71ffc9" stroke-width="2"/>
+ <rect x="-10" y="-4" width="20" height="8" rx="2" fill="#3dffb2" filter="url(#greenGlow)"/>
+</g>
+```
+Need strap B position maybe okay. It might overlap fan. Fine.
+
+Neck/head group after straps. Need neck drawn first, then head group animated. But neck path maybe behind head. Good.
+
+Neck:
+```
+<path d="M756 377 C800 346 851 314 904 300 C927 294 945 307 943 325 C941 342 916 349 891 357 C854 369 822 396 804 426 C788 452 756 459 739 439 C725 422 735 397 756 377 Z" fill="url(#pelicanGradient)" stroke="#8aa6a5" stroke-width="3"/>
+<path d="M754 396 C790 416 813 397 838 371 C865 343 894 338 920 342 C901 352 879 360 853 377 C823 397 796 435 763 444 C748 448 738 437 736 422 C734 409 742 400 754 396 Z" fill="#cddddd" opacity=".55"/>
+<path d="M756 377 C798 348 848 317 900 303" fill="none" stroke="#ffffff" stroke-width="3" opacity=".6"/>
+<path d="M844 357 C865 344 888 338 910 342" fill="none" stroke="#5cffc0" stroke-width="3" opacity=".55" filter="url(#greenGlow)"/>
+```
+Then head group with animate:
+```
+<g>
+ <animateTransform attributeName="transform" type="rotate" values="-1 900 330;1.2 900 330;-1 900 330" dur="0.9s" repeatCount="indefinite"/>
+ <g> crest </g>
+ <ellipse .../>
+ <circle eye.../>
+ <path pouch.../>
+ <path bill.../>
+ ...
+</g>
+```
+But if the head group includes bill/pouch, the pivot 900,330. Good. The head ellipse center 921,301. It will rotate slightly. Fine.
+Need crest path inside group before head. Good.
+Crest:
+```
+<path d="M895 278 C864 249 827 238 793 242 C823 260 849 282 878 303 Z" fill="#f7fbf7" stroke="#9bb1af" stroke-width="2.5"/>
+<path d="M902 286 C877 260 850 246 817 248 C847 267 869 286 889 304 Z" fill="#e9f2ee" stroke="#9bb1af" stroke-width="2.5"/>
+<path d="M910 292 C894 267 872 253 846 252 C867 272 885 289 902 306 Z" fill="#f4f9f5" stroke="#9bb1af" stroke-width="2.5"/>
+<path d="M794 242 C825 257 852 279 880 301" fill="none" stroke="#50ffb8" stroke-width="2.5" opacity=".65" filter="url(#greenGlow)"/>
+```
+Need maybe animate crest separately? It's in head group, bobs. Fine.
+
+Head ellipse:
+`<ellipse cx="921" cy="301" rx="52" ry="39" fill="url(#pelicanGradient)" stroke="#8aa6a5" stroke-width="3" transform="rotate(-7 921 301)"/>`
+But head group also rotates slight, plus ellipse transform. Fine.
+
+Add a cheek shading:
+`<path d="M900 324 C916 329 932 325 944 317 C930 333 916 338 900 332 Z" fill="#c9d9d8" opacity=".5"/>`
+Maybe.
+
+Eye:
+`<circle cx="939" cy="288" r="8" fill="#0b1517" stroke="#ffc043" stroke-width="2.5"/>`
+`<circle cx="941" cy="285.5" r="2.5" fill="#ffffff"/>`
+`<circle cx="936" cy="291" r="1.5" fill="#27ffb2" opacity=".9"/>`? green glint.
+Brow:
+`<path d="M925 276 C936 271 950 274 956 282" fill="none" stroke="#6f8787" stroke-width="2" stroke-linecap="round"/>`
+
+Pouch:
+`<path d="M947 313 C999 320 1058 319 1122 306 C1097 340 1050 382 991 397 C959 405 930 383 924 351 C920 334 931 318 947 313 Z" fill="url(#pouchGradient)" stroke="#c45a06" stroke-width="3"/>`
+Pouch highlight:
+`<path d="M956 326 C996 341 1048 338 1098 319 C1078 345 1040 373 997 384 C974 390 951 372 946 347 Z" fill="#ffd45c" opacity=".38"/>`
+Lines:
+`<path d="M974 326 C988 348 994 368 989 388" .../>` etc. Need fill none stroke.
+Bill top:
+`<path d="M944 292 C1005 286 1082 286 1160 294 C1168 296 1170 303 1162 307 C1090 313 1013 318 954 320 C946 310 944 302 944 292 Z" fill="url(#billGradient)" stroke="#b84c06" stroke-width="3"/>`
+Ridge:
+`<path d="M950 300 C1020 297 1090 297 1158 301" fill="none" stroke="#ffd27d" stroke-width="3" opacity=".8" stroke-linecap="round"/>`
+Nostril:
+`<ellipse cx="972" cy="295" rx="6" ry="2.5" fill="#8e3b04" opacity=".55"/>`
+Tip:
+`<path d="M1148 292 C1165 291 1175 296 1172 303 C1168 311 1155 312 1143 308 Z" fill="#cf5a08" stroke="#9d3d03" stroke-width="2"/>`
+Lower bill line:
+`<path d="M949 313 C1004 321 1063 319 1116 308" fill="none" stroke="#b84c06" stroke-width="4" stroke-linecap="round"/>`
+Green light on pouch maybe:
+`<path d="M958 326 C1004 339 1056 336 1099 320" fill="none" stroke="#51ffba" stroke-width="2" opacity=".35" filter="url(#greenGlow)"/>`
+
+Need maybe a smile line? no.
+
+After head, add green rim on neck/back maybe done.
+
+Near crank group after head? We need pedals/feet. But near leg path currently drawn before body; its endpoint at pedal. If near crank drawn after head, foot overlays. Good. But the near crank group also has chainring and crank arm. Put after head. It won't cover bill. Fine.
+
+Near crank:
+```
+<g transform="translate(615 615)">
+ <g>
+  <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.9s" repeatCount="indefinite"/>
+  <circle r="42" fill="#0a1b20" stroke="#d0e0df" stroke-width="5"/>
+  <circle r="42" fill="none" stroke="#7ce9cd" stroke-width="8" stroke-dasharray="4 6" opacity=".55">
+    <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.9s" repeatCount="indefinite"/>
+  </circle>? 
+```
+Wait nested animateTransform on circle inside parent that already rotates would double-rotate. Not needed. The chainring parent rotates. Draw dashed teeth static inside group; parent rotates. Good.
+`<circle r="34" fill="none" stroke="#2e6b6c" stroke-width="2"/>`
+`<line x1="0" y1="0" x2="58" y2="0" stroke="#07171b" stroke-width="12" stroke-linecap="round"/>`
+`<line x1="0" y1="0" x2="58" y2="0" stroke="#2d6c75" stroke-width="5" stroke-linecap="round"/>`
+`<g transform="translate(58 0)"> <g> animate counter <use href="#webbedFoot"/> </g></g>`
+`<circle r="8" fill="#a7ffdc" .../>` maybe.
+Need the foot and pedal. Good.
+Add green glow on chainring:
+`<circle r="48" fill="none" stroke="#52ffba" stroke-width="2" opacity=".45" filter="url(#greenGlow)"/>`
+But if inside rotating group, rotates. Fine.
+
+Potential issue: near crank group drawn after neck/head, it may overlap the lower body? no.
+
+Need maybe near foot should be full and leg path endpoint. Good.
+
+Need handlebar arm maybe already drawn under GPU; okay.
+
+Need foreground speed lines after all:
+Add some movement streaks near road and behind rider. But we already have. Maybe add at bottom after near crank:
+```
+<g fill="none" stroke-linecap="round" opacity=".5">
+ <path d="M-100 710 H1300" stroke="#eafff6" stroke-width="2" stroke-dasharray="40 180">
+  <animate .../>
+ </path>
+ <path d="M-100 780 H1300" stroke="#8dffd9" stroke-width="3" stroke-dasharray="20 120">
+  ...
+ </path>
+</g>
+```
+But these could overlay bike wheels? At y710 near bottom of wheels; low opacity. Fine.
+Maybe add floating dust particles behind wheels with animate opacity. Not necessary.
+
+Need green light catch feathers. Add perhaps an overlay on body with `mix-blend-mode: screen`? We can use `<ellipse>` green aura already. Add highlight strokes. Good.
+
+Need maybe white pelican is not too hidden. The GPU card covers most of body. But head/neck, tail, lower body visible. Good.
+
+Need maybe "profile" head/neck/bill. yes.
+
+Need handlebar visible? It is under body/neck maybe. At x835,y418, under neck and arm. The arm reaches it. Good.
+
+Need front wheel behind neck? yes.
+
+Need "classic diamond-frame bike" frame visible. yes.
+
+Need road markings fly past. yes.
+
+Need both wheels in frame. yes.
+
+Potential issue: card extents maybe overlap front wheel? Card x up to 960,y around 140-400. Front wheel top y=437, so card bottom 400, just above. Good. It may overlap handlebar? card bottom right 960,328, handlebar 880,440, no. Good. It may overlap head? head x921,y301, card right edge x960,y328. The neck/head drawn after card, so head visible. Good.
+
+GPU card might cover neck base. Neck drawn after covers. Good.
+
+Need maybe label "RTX 4090" face us. It is rotated -8 but readable. yes.
+
+Need three fans visible. yes.
+
+Need "green light catches its feathers." green glow on feathers. yes.
+
+Need "feathers swept back in wind." tail and crest. yes.
+
+Need "spokes spin" yes.
+
+Need "webbed feet drive opposite pedals through a fast, seamless sprint." yes. Need maybe leg animation appears; we have near and far legs. The feet in crank counter-rotate. Good.
+
+Potential issue: The far leg path drawn before wheels and far crank. Its endpoint at far pedal. Far foot is in far crank group before wheels, so foot may be drawn before wheels; okay. The wheel might cover far foot? Feet at x~557-673,y~615, not overlapping wheels much. Fine.
+
+Potential issue: There is no explicit `stroke-linejoin` on leg paths? Add. Fine.
+
+Need maybe no group transforms with both `transform` attribute and `animateTransform` on same element; we use inner group. Good.
+
+Need maybe `animateTransform` on a `<g>` inside `defs`? None.
+
+Need ensure `animate` for `d` values are valid path data. All Q commands. Good. At t1 same as t0 for seamless.
+
+Let's list near d values:
+`M610 452 Q650 545 673 615;M610 452 Q645 562 656 656;M610 452 Q620 558 615 673;M610 452 Q588 560 574 656;M610 452 Q575 545 557 615;M610 452 Q575 525 574 574;M610 452 Q620 515 615 557;M610 452 Q645 525 656 574;M610 452 Q650 545 673 615`
+Far:
+`M610 452 Q575 545 557 615;M610 452 Q575 525 574 574;M610 452 Q620 515 615 557;M610 452 Q645 525 656 574;M610 452 Q650 545 673 615;M610 452 Q645 562 656 656;M610 452 Q620 558 615 673;M610 452 Q588 560 574 656;M610 452 Q575 545 557 615`
+Need check far t=0 same as near t=4? yes. Good.
+
+Need maybe keyTimes even. Default.
+
+Need maybe animation duration .9s for legs and crank. Great.
+
+Add `fill="none"` to paths. Good.
+
+Need maybe far leg drawn before wheels, but its opacity .62. Good.
+
+Need near leg after frame but before body. Good.
+
+Need near crank after head. Its animation sync with near leg; both start at document load. Since both no begin specified, begin at 0. Sync. Good. There might be slight render start but fine.
+
+Need far crank and far leg both start at 0. Good.
+
+Need wheel animations start at 0. Good.
+
+Need fans start at 0. Good.
+
+Need road dashes start at 0. Good.
+
+Need head bob start. Good.
+
+Need maybe all animations have indefinite. yes.
+
+Need filters. Good.
+
+Now let's assemble final code. Need ensure no Markdown. Use raw. Need maybe newline after `<svg`. Fine.
+
+Let's double-check for XML issues:
+- Attribute names with colon? none.
+- `font-family="Arial Black, Impact, sans-serif"` quotes contain comma okay.
+- `letter-spacing="4"`. Good.
+- `aria-labelledby` okay.
+- `role="img"`. Good.
+- Filters with feDropShadow. Need `flood-color` attribute? yes.
+- `feMergeNode` self-closing. Good.
+- `animateTransform` with values format. Good.
+- `repeatCount="indefinite"`. Good.
+- `calcMode="linear"` maybe only on d animations. Fine.
+- `clipPathUnits` maybe. Fine.
+
+Need possible issue: The fan `clip-path` uses a clipPath with circle at 0,0. But for each fan, the `<g clip-path="url(#fanClip)">` is inside translated group. The clip path circle r=42. The rotating group is inside. Good.
+
+Potential issue: The rotor `<use href="#fanRotor"/>` includes `<use href="#fanBlade" transform="rotate(...)"/>`. The `fanRotor` group itself no fill, but each use references path. Good. The blades all point radially starting at hub. At rotation, good.
+
+Potential issue: `fanBlade` path id is used by use; path has fill gradient. Good.
+Potential issue: Because `fanBlade` is defined inside defs, its gradient references `url(#bladeGradient)` in same defs. Good.
+
+Potential issue: We have `filter="url(#softShadow)"` on GPU group. It will apply shadow to all card content including text, creating a glow. Good but could be heavy. Fine.
+
+Potential issue: GPU card's offset backplate? We maybe skip. If include with filter, the shadow maybe. Good.
+
+Potential issue: The text filter and stroke. Good.
+
+Potential issue: `greenGlow` filter on text might blur entire text; still readable. Good.
+
+Potential issue: Need label "RTX 4090" not obscured by straps. Straps at edges. Good.
+
+Potential issue: The GPU card with `filter=url(#softShadow)` might be clipped? filter region default extends. Good.
+
+Need maybe add a green glow behind card so white feathers get green light. The aura ellipse after body but before card. Good.
+
+Need maybe add body shadow under GPU. fine.
+
+Need maybe add card strap harness under body? We add.
+
+Now final code. Let's write with care.
+
+I will now produce final raw SVG.

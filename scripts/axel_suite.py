@@ -16,6 +16,8 @@ Source: https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090
 Results go to results/<label>/ (summary.json, pelican.svg, ...). Standard library only.
   BASE_URL=https://<pod-id>-8000.proxy.runpod.net LLAMA_API_KEY=... \
     scripts/axel_suite.py --label UD-Q2_K_XL-ncmoe28 [pelican short needle]
+  Pelican with thinking on, 3 runs (pelican-1.svg ... and pelican-N_reasoning.txt):
+    scripts/axel_suite.py --label Q4-think75 --effort 75 --repeat 3 pelican
 """
 import argparse
 import json
@@ -82,16 +84,38 @@ def chat(base, key, prompt, max_tokens=None, thinking=True, effort=None, extra=N
     }
 
 
-def pelican(base, key, out):
+def pelican_once(base, key, out, effort=None, suffix=""):
     prompt = (ROOT / "prompts" / "pelican.txt").read_text()
-    r = chat(base, key, prompt, thinking=False)
+    r = chat(base, key, prompt, thinking=effort is not None, effort=effort)
     text = r["content"]
     m = re.search(r"<svg.*</svg>", text, re.S)
-    (out / "pelican.svg").write_text(m.group(0) if m else text)
-    (out / "pelican_raw.txt").write_text(text)
+    (out / f"pelican{suffix}.svg").write_text(m.group(0) if m else text)
+    (out / f"pelican{suffix}_raw.txt").write_text(text)
+    if r["reasoning"]:
+        (out / f"pelican{suffix}_reasoning.txt").write_text(r["reasoning"])
     res = {k: v for k, v in r.items() if k not in ("content", "reasoning", "timings")}
+    res["reasoning_chars"] = len(r["reasoning"])
     res["svg_complete"] = bool(m)
     res["draft_acceptance"] = round(r["draft_accepted"] / r["draft_n"], 3) if r["draft_n"] else None
+    return res
+
+
+def pelican(base, key, out, effort=None, repeat=1):
+    """Pelican SVG. effort=None: thinking off (Axel). effort=1..100: thinking on.
+    repeat>1 saves pelican-1.svg, pelican-2.svg, ... and averages the speeds."""
+    if repeat == 1:
+        res = pelican_once(base, key, out, effort)
+    else:
+        runs = []
+        for i in range(1, repeat + 1):
+            print(f"   run {i}/{repeat}", flush=True)
+            runs.append(pelican_once(base, key, out, effort, f"-{i}"))
+        avg = lambda k: round(sum(r[k] for r in runs) / len(runs), 2)
+        res = {k: avg(k) for k in ("output_tokens", "ttft_s", "end_to_end_s", "client_decode_tok_s",
+                                   "end_to_end_tok_s", "server_decode_tok_s")}
+        res["svg_complete"] = f"{sum(r['svg_complete'] for r in runs)}/{len(runs)}"
+        res["runs"] = runs
+    res["thinking_effort"] = effort
     res["axel"] = {"output_tokens": 6862, "ttft_s": 4.50, "decode_tok_s": 78.76, "end_to_end_tok_s": 74.91}
     return res
 
@@ -168,6 +192,10 @@ def main():
     ap.add_argument("--label", required=True)
     ap.add_argument("--needle-tokens", type=int, default=60000,
                     help="needle prompt size (default 60000; 127993 like Axel needs ctx 131072)")
+    ap.add_argument("--effort", type=int, default=None,
+                    help="pelican only: thinking on with this reasoning_effort (1-100; "
+                         "low=50 medium=62 high=75 max=100). Default: thinking off, like Axel")
+    ap.add_argument("--repeat", type=int, default=1, help="pelican only: number of runs (default 1)")
     ap.add_argument("tests", nargs="*", default=["pelican", "short", "needle"])
     a = ap.parse_args()
     key = os.environ.get("LLAMA_API_KEY") or sys.exit("set LLAMA_API_KEY")
@@ -180,7 +208,7 @@ def main():
         print(f"== {t}", flush=True)
         t0 = time.time()
         if t == "pelican":
-            res = pelican(base, key, out)
+            res = pelican(base, key, out, a.effort, a.repeat)
         elif t == "short":
             res = short(base, key, out)
         elif t == "needle":
