@@ -251,6 +251,7 @@ longer than that.
 | `GPU_PRICE_PER_HR` | `2.69` | Only used for the cost line in the log |
 | `DS_DRAFT` | none | `Q8_0` (7.98 GB) or `BF16` (8.51 GB): DSpark drafter for speculative decoding, see [below](#speculative-decoding-dspark) |
 | `LLAMA_DRAFT_N_MAX` | `3` | Tokens drafted per step (1-5) |
+| `DS_ENGRAM` | none | `Q6_K`, `Q5_K` or `IQ4_NL`: separate Engram table instead of the quant's own, required for Q3/Q4/Q8, see [Quants](#quants) |
 | `DS_FORCE_DOWNLOAD` | `0` | `1` checks the files against Hugging Face again |
 | `PUBLIC_KEY` | set by RunPod | Starts SSH, see below |
 
@@ -265,15 +266,44 @@ key after a stop and start.
 
 ## Quants
 
-| Unsloth quant | Download | RAM+VRAM needed | Fits an RTX Pro 6000 pod? |
-|---|---|---|---|
-| UD-IQ1_S   | 233 GB | 122 GB | yes |
-| UD-Q2_K_XL | 335 GB | 200 GB | **yes (default)** |
-| UD-IQ3_XXS | 395 GB | 234 GB | tight, try after Q2 works. Needs a ~450 GB volume |
-| UD-Q3_K_XL and larger | 485+ GB | 282+ GB | no |
+Sizes and KL divergence to DeepSeek's reference from
+[Unsloth's guide](https://unsloth.ai/docs/models/deepseek-v4.1-flash). "Weights" is everything
+except the Engram table, which stays on disk and in the page cache.
 
-Don't use UD-Q3_K_XL, UD-Q4_K_XL or UD-Q8_K_XL on a bigger pod either: Unsloth warns that mainline
-llama.cpp reads their MXFP8 Engram table wrongly and gives wrong output without an error.
+| Unsloth quant | Download | Weights (RAM+VRAM) | KL (wiki) | Pod |
+|---|---|---|---|---|
+| UD-IQ1_S   | 233 GB | 122 GB | 0.457 | 1× RTX PRO 6000 |
+| UD-Q2_K_XL | 335 GB | 200 GB | 0.138 | **default**: 1× or 2× RTX PRO 6000 |
+| UD-IQ3_XXS | 395 GB | 234 GB | 0.063 | 2×, needs a ~450 GB volume |
+| UD-IQ3_S   | 424 GB | 262 GB | 0.032 | 3× |
+| **UD-Q4_K_XL + `DS_ENGRAM=Q6_K`** | **459 GB** | **298 GB** | 0.009 | **3×, closest to the original weights** |
+
+UD-Q4_K_XL keeps DeepSeek's original MXFP4 experts byte for byte; only the other weights are Q8_0.
+UD-Q8_K_XL (BF16 for those) is 7.7 GB bigger and only slightly closer (KL 0.005).
+
+UD-Q3_K_XL, UD-Q4_K_XL and UD-Q8_K_XL ship their Engram table as MXFP8, which mainline llama.cpp
+reads wrongly without an error. Set `DS_ENGRAM=Q6_K` (or `Q5_K`, `IQ4_NL`): `start.sh` then
+downloads that table from the repo's `engram/` folder instead of the quant's own table shard and
+loads it with `--ple`. Checked locally with the real headers: llama.cpp skips the missing MXFP8
+shard, loads the Q6_K table and keeps the MXFP4 experts.
+
+### Closest to Axel Labs: UD-Q4_K_XL on 3 GPUs
+
+3× RTX PRO 6000 (288 GB VRAM, 471 GB RAM, $8.07/hr), **500 GB volume**:
+
+```bash
+runpodctl pod create \
+  --template-id <template-id> \
+  --gpu-id "NVIDIA RTX PRO 6000 Blackwell Server Edition" --gpu-count 3 \
+  --min-cuda-version 12.8 --volume-in-gb 500 \
+  --env '{"LLAMA_API_KEY":"{{ RUNPOD_SECRET_LLAMA_API_KEY }}","HF_TOKEN":"{{ RUNPOD_SECRET_HF_TOKEN }}","DS_QUANT":"UD-Q4_K_XL","DS_ENGRAM":"Q6_K","DS_DRAFT":"Q8_0","LLAMA_N_CPU_MOE":"4","LLAMA_EXTRA_ARGS":"--tensor-split 40,30,30","GPU_PRICE_PER_HR":"8.07"}' \
+  --name deepseek-v41-flash-q4
+```
+
+The download is 467 GB with the drafter. Every layer holds 7.22 GB of experts. At
+`LLAMA_N_CPU_MOE=4`, about 251 GiB of weights go to the GPUs and 29 GB to RAM. `40,30,30` gives the
+first GPU the four small CPU-expert layers plus 12 full ones, so each GPU holds about 83 GiB. Not
+tested on a GPU yet.
 
 ## Benchmark
 

@@ -11,7 +11,14 @@ export DS_REPO="${DS_REPO:-unsloth/DeepSeek-V4.1-Flash-1017-GGUF}"
 export DS_QUANT="${DS_QUANT:-UD-Q2_K_XL}"
 export DS_MODEL_ROOT="${DS_MODEL_ROOT:-/workspace/models}"
 export DS_DRAFT="${DS_DRAFT:-}"   # DSpark drafter for speculative decoding: Q8_0, BF16 or empty (off)
+# Separate Engram table instead of the one in the quant: Q6_K, Q5_K, IQ4_NL or empty (the quant's own).
+# Needed for UD-Q3_K_XL, UD-Q4_K_XL and UD-Q8_K_XL, whose MXFP8 table mainline llama.cpp misreads.
+export DS_ENGRAM="${DS_ENGRAM:-}"
 LLAMA_N_CPU_MOE="${LLAMA_N_CPU_MOE:-28}"
+case "${DS_ENGRAM}" in
+    ""|Q6_K|Q5_K|IQ4_NL) ;;
+    *) echo "[start] ERROR: DS_ENGRAM must be Q6_K, Q5_K or IQ4_NL (MXFP8 gives wrong output in mainline llama.cpp)"; exit 1 ;;
+esac
 LLAMA_CTX_SIZE="${LLAMA_CTX_SIZE:-65536}"
 LLAMA_LOAD_MODE="${LLAMA_LOAD_MODE:-mmap}"
 LLAMA_REASONING_EFFORT="${LLAMA_REASONING_EFFORT:-75}"
@@ -50,13 +57,18 @@ export LLAMA_API_KEY
 
 # Prints the first shard, but only if every shard of the set is there.
 find_model() {
-    local first total prefix i
+    local first total prefix i shard
     first="$(find "${MODEL_DIR}" -maxdepth 1 -name '*-00001-of-*.gguf' 2>/dev/null | sort | head -n1)"
     [[ -n "${first}" ]] || return 1
     total="${first##*-of-}"; total="${total%.gguf}"
     prefix="${first%-00001-of-*}"
     for ((i = 1; i <= 10#${total}; i++)); do
-        [[ -f "$(printf '%s-%05d-of-%s.gguf' "${prefix}" "${i}" "${total}")" ]] || return 1
+        shard="$(printf '%s-%05d-of-%s.gguf' "${prefix}" "${i}" "${total}")"
+        # With DS_ENGRAM, the quant's own Engram shard is not downloaded (listed by fetch)
+        if [[ -n "${DS_ENGRAM}" ]] && grep -qxF "${shard##*/}" "${MODEL_DIR}/.skip_shards" 2>/dev/null; then
+            continue
+        fi
+        [[ -f "${shard}" ]] || return 1
     done
     echo "${first}"
 }
@@ -92,13 +104,30 @@ def fail(msg):
     sys.exit(2)
 
 
-repo, quant, root, draft = (os.environ[k] for k in ("DS_REPO", "DS_QUANT", "DS_MODEL_ROOT", "DS_DRAFT"))
+repo, quant, root, draft, engram = (os.environ[k] for k in ("DS_REPO", "DS_QUANT", "DS_MODEL_ROOT", "DS_DRAFT", "DS_ENGRAM"))
 info = HfApi().model_info(repo, files_metadata=True)
 files = [f for f in info.siblings if f.rfilename.startswith(quant + "/")]
 if not files:
     folders = {f.rfilename.split("/")[0] for f in info.siblings if "/" in f.rfilename and f.rfilename.endswith(".gguf")}
     fail(f"no folder {quant} in {repo}. Available: {', '.join(sorted(folders))}")
 patterns = [f"{quant}/*"]
+if engram:
+    tables = [f for f in info.siblings if f.rfilename.startswith("engram/") and "-engram-" in f.rfilename]
+    match = [f for f in tables if f.rfilename.endswith(f"-engram-{engram}.gguf_file")]
+    if not match:
+        fail(f"no Engram table {engram} in {repo}. Available: {', '.join(sorted(os.path.basename(f.rfilename) for f in tables))}")
+    # The quant's own table is the shard with the size of one of the separate tables (> 50 GB)
+    sizes = [f.size for f in tables]
+    own = [f for f in files if f.size > 50e9 and any(abs(f.size - z) < 0.01 * z for z in sizes)]
+    if len(own) != 1:
+        fail(f"cannot tell which shard of {quant} holds the Engram table")
+    files = [f for f in files if f is not own[0]] + match[:1]
+    patterns = [f.rfilename for f in files if f.rfilename.startswith(quant + "/")] + [match[0].rfilename]
+    os.makedirs(os.path.join(root, quant), exist_ok=True)
+    with open(os.path.join(root, quant, ".skip_shards"), "w") as h:
+        h.write(os.path.basename(own[0].rfilename) + "\n")
+    print(f"[start] Engram table {engram} instead of {os.path.basename(own[0].rfilename)} "
+          f"({own[0].size / 1e9:.1f} GB not downloaded)", flush=True)
 if draft:
     drafts = [f for f in info.siblings if os.path.basename(f.rfilename).startswith("dspark-")]
     match = [f for f in drafts if f.rfilename.endswith(f"-{draft}.gguf")]
@@ -110,7 +139,7 @@ if draft:
 
 # Allocated blocks already on disk for this quant, including partial files
 have = 0
-for base in (quant, f".cache/huggingface/download/{quant}"):
+for base in (quant, f".cache/huggingface/download/{quant}", "engram", ".cache/huggingface/download/engram"):
     for folder, _, names in os.walk(os.path.join(root, base)):
         have += sum(os.stat(os.path.join(folder, n)).st_blocks * 512 for n in names)
 
@@ -156,14 +185,28 @@ find_draft() {
     find "${DS_MODEL_ROOT}" -maxdepth 2 -name "dspark-*-${DS_DRAFT}.gguf" 2>/dev/null | sort | head -n1 | grep .
 }
 
+# Prints the separate Engram table if DS_ENGRAM is set and it is on disk.
+find_engram() {
+    find "${DS_MODEL_ROOT}/engram" -maxdepth 1 -name "*-engram-${DS_ENGRAM}.gguf_file" 2>/dev/null | sort | head -n1 | grep .
+}
+
 if [[ "${DS_FORCE_DOWNLOAD:-0}" == "1" ]] || ! find_model >/dev/null ||
-   { [[ -n "${DS_DRAFT}" ]] && ! find_draft >/dev/null; }; then
+   { [[ -n "${DS_DRAFT}" ]] && ! find_draft >/dev/null; } ||
+   { [[ -n "${DS_ENGRAM}" ]] && ! find_engram >/dev/null; }; then
     download
 else
     log "model already on disk, skipping download"
 fi
 MODEL="$(find_model)" || die "incomplete shard set in ${MODEL_DIR}"
 log "model: ${MODEL}"
+
+# --ple loads the separate Engram table; llama.cpp then ignores the quant's missing table shard.
+ENGRAM_ARGS=()
+if [[ -n "${DS_ENGRAM}" ]]; then
+    ENGRAM="$(find_engram)" || die "Engram table ${DS_ENGRAM} not found under ${DS_MODEL_ROOT}/engram"
+    log "engram: ${ENGRAM}"
+    ENGRAM_ARGS=(--ple "${ENGRAM}")
+fi
 
 # Speculative decoding with the DSpark block drafter (~8 GB on the GPU). The drafter borrows
 # the target's embeddings and output head, so it has to span the same GPUs as the target.
@@ -190,7 +233,7 @@ THREADS="${LLAMA_THREADS:-$(cpu_count)}"
 
 read -r -a EXTRA_ARGS <<< "${LLAMA_EXTRA_ARGS:-}"
 
-log "starting llama-server: n-cpu-moe=${LLAMA_N_CPU_MOE} ctx=${LLAMA_CTX_SIZE} threads=${THREADS} load-mode=${LLAMA_LOAD_MODE} draft=${DS_DRAFT:-off} extra=${LLAMA_EXTRA_ARGS:-none}"
+log "starting llama-server: n-cpu-moe=${LLAMA_N_CPU_MOE} ctx=${LLAMA_CTX_SIZE} threads=${THREADS} load-mode=${LLAMA_LOAD_MODE} draft=${DS_DRAFT:-off} engram=${DS_ENGRAM:-own} extra=${LLAMA_EXTRA_ARGS:-none}"
 
 #   --n-cpu-moe N     routed experts of the first N of 40 layers stay in system RAM (see README)
 #   --fit off         the split is set by hand here; --fit would only log that it gives up
@@ -199,6 +242,7 @@ log "starting llama-server: n-cpu-moe=${LLAMA_N_CPU_MOE} ctx=${LLAMA_CTX_SIZE} t
 #   --override-tensor keeps that table off the GPU even if someone turns lazy mode off
 exec /app/llama-server \
     --model "${MODEL}" \
+    "${ENGRAM_ARGS[@]}" \
     --alias "${SERVED_MODEL_NAME:-deepseek-v4.1-flash}" \
     --host 0.0.0.0 --port "${LLAMA_PORT:-8000}" \
     --n-gpu-layers all \
