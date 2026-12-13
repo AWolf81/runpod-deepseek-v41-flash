@@ -116,9 +116,22 @@ Labs' [pelican video](https://axel-labs.com/research/deepseek-v4-1-flash-on-one-
   sticks that spin around the crank. The closest to Axel is **UD-Q8_K_XL on 4 GPUs**: two curved
   legs from the body to the pedals that bend while pedalling, but the feet stay near the crank
   hub instead of circling with the pedals.
+- **2 GPUs + DSpark, 4 more runs** (same pod settings, thinking off, see below): the spinning
+  sticks of the first run did not come back. Each run drew the legs differently: static legs with
+  feet that circle separately, legs hanging from the body to the crank (like Axel and Q8), feet
+  only, and in run 4 legs with knees that bend while pedalling. **So the leg quality is sampling
+  luck at temperature 1.0, not a property of the quant or the setup.** Speed stayed the same:
+  86.0 tok/s on average, 87% of drafts accepted, 78 s per pelican.
 - **Effort 75:** legs are there in all three runs, but they don't move like legs.
 - **Effort 100, run 2** is the best DeepSeek pelican: bent legs that push the pedals with a
   natural movement, close to the Opus result. It took 1,070 s for 58,213 tokens.
+
+2 GPUs + DSpark, UD-Q2_K_XL, thinking off, four more runs
+(`scripts/axel_suite.py --label <label> --repeat 4 pelican`):
+
+<table>
+<tr><td align="center"><b>Run 1</b><br><img src="docs/pelican-UD-Q2_K_XL-2gpu-dspark-rep1.svg" width="190" alt="Pelican, 2 GPUs with DSpark, thinking off, run 1"></td><td align="center"><b>Run 2</b><br><img src="docs/pelican-UD-Q2_K_XL-2gpu-dspark-rep2.svg" width="190" alt="Pelican, 2 GPUs with DSpark, thinking off, run 2"></td><td align="center"><b>Run 3</b><br><img src="docs/pelican-UD-Q2_K_XL-2gpu-dspark-rep3.svg" width="190" alt="Pelican, 2 GPUs with DSpark, thinking off, run 3"></td><td align="center"><b>Run 4</b><br><img src="docs/pelican-UD-Q2_K_XL-2gpu-dspark-rep4.svg" width="190" alt="Pelican, 2 GPUs with DSpark, thinking off, run 4"></td></tr>
+</table>
 
 **Recommendation for DeepSeek-V4.1-Flash:**
 

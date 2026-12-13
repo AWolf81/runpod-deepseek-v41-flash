@@ -1,0 +1,87 @@
+{
+ "label": "UD-Q2_K_XL-2gpu-ncmoe6-dspark-repeat4",
+ "pelican": {
+  "output_tokens": 6564.0,
+  "ttft_s": 1.28,
+  "end_to_end_s": 77.68,
+  "client_decode_tok_s": 85.99,
+  "end_to_end_tok_s": 84.55,
+  "server_decode_tok_s": 85.99,
+  "svg_complete": "4/4",
+  "runs": [
+   {
+    "finish": "stop",
+    "prompt_tokens": 172,
+    "output_tokens": 6274,
+    "ttft_s": 1.52,
+    "end_to_end_s": 73.82,
+    "client_decode_tok_s": 86.77,
+    "end_to_end_tok_s": 84.99,
+    "server_decode_tok_s": 86.77,
+    "server_prompt_tok_s": 204.3,
+    "draft_n": 5235,
+    "draft_accepted": 4529,
+    "reasoning_chars": 0,
+    "svg_complete": true,
+    "draft_acceptance": 0.865
+   },
+   {
+    "finish": "stop",
+    "prompt_tokens": 172,
+    "output_tokens": 5965,
+    "ttft_s": 1.32,
+    "end_to_end_s": 70.57,
+    "client_decode_tok_s": 86.12,
+    "end_to_end_tok_s": 84.52,
+    "server_decode_tok_s": 86.12,
+    "server_prompt_tok_s": 284.17,
+    "draft_n": 4977,
+    "draft_accepted": 4305,
+    "reasoning_chars": 0,
+    "svg_complete": true,
+    "draft_acceptance": 0.865
+   },
+   {
+    "finish": "stop",
+    "prompt_tokens": 172,
+    "output_tokens": 6229,
+    "ttft_s": 1.15,
+    "end_to_end_s": 73.31,
+    "client_decode_tok_s": 86.31,
+    "end_to_end_tok_s": 84.97,
+    "server_decode_tok_s": 86.31,
+    "server_prompt_tok_s": 281.39,
+    "draft_n": 5148,
+    "draft_accepted": 4512,
+    "reasoning_chars": 0,
+    "svg_complete": true,
+    "draft_acceptance": 0.876
+   },
+   {
+    "finish": "stop",
+    "prompt_tokens": 172,
+    "output_tokens": 7788,
+    "ttft_s": 1.15,
+    "end_to_end_s": 93.01,
+    "client_decode_tok_s": 84.77,
+    "end_to_end_tok_s": 83.73,
+    "server_decode_tok_s": 84.77,
+    "server_prompt_tok_s": 281.71,
+    "draft_n": 6438,
+    "draft_accepted": 5641,
+    "reasoning_chars": 0,
+    "svg_complete": true,
+    "draft_acceptance": 0.876
+   }
+  ],
+  "thinking_effort": null,
+  "axel": {
+   "output_tokens": 6862,
+   "ttft_s": 4.5,
+   "decode_tok_s": 78.76,
+   "end_to_end_tok_s": 74.91
+  },
+  "date": "2026-12-13T22:39:07Z",
+  "wall_s": 310.8
+ }
+}
