@@ -1,4 +1,4 @@
-# DeepSeek-V4.1-Flash (llama.cpp) — v0.1.1, experimental
+# DeepSeek-V4.1-Flash (llama.cpp), v0.1.1, experimental
 
 ## Settings: pick the number of GPUs first
 
