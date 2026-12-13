@@ -515,15 +515,15 @@ the only cost that scales with use; the download and model load come on top once
 | Q4_K_XL, 3 GPUs, effort 75 | $8.14 | 240 s, $0.54 | $32.6 per million | | |
 | Q4_K_XL, 3 GPUs, effort 100 | $8.14 | 844 s avg, **$1.91** (best run: 1,070 s, $2.42) | $38.2 per million | | |
 
-- **Cheapest per token: 2 GPUs + DSpark, UD-Q2_K_XL, thinking off.** About 40% cheaper than one
-  GPU per token (20-40% depending on the text), and 3.7 times as fast for the pelican.
+- **Cheapest per token: 2 GPUs + DSpark, UD-Q2_K_XL, thinking off.** 20-40% cheaper per token than
+  one GPU, depending on the text, and 3.7 times as fast for the pelican.
 - **Q4_K_XL on 3 GPUs** costs about 45% more per token for the SVG and about the same speed. It is
-  closer to the original weights (KL divergence 0.009 vs 0.138 for Q2), which shows in harder tasks
-  more than in speed.
+  closer to the original weights (KL divergence 0.009 vs 0.138 for Q2). Our tests (GSM8K 20/20 on
+  both, pelicans) showed no clear quality difference; harder tasks may.
 - **Thinking costs more per answer than per token:** effort 100 writes 8 times as many tokens, so
   one pelican costs about $2 instead of $0.10-0.15. Use it per request, not as a default.
-- Download speed varies a lot between machines (240-3,136 MB/s), so the once-per-pod cost can be
-  larger than many hours of use. Check the average MB/s in the pod log.
+- Download speed varies a lot between machines (240-3,136 MB/s), so the once-per-pod cost ranges
+  from a few minutes to almost half an hour of GPU time. Check the average MB/s in the pod log.
 
 ## Updating llama.cpp
 
