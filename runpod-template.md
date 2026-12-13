@@ -1,7 +1,7 @@
 # DeepSeek-V4.1-Flash (llama.cpp) — experimental
 
 Serves DeepSeek-V4.1-Flash (Unsloth GGUF, UD-Q2_K_XL) with llama.cpp's `llama-server`
-on port 8000, OpenAI-compatible API. **Experimental.** Tested once on 2026-12-13: ~25 tok/s decode, see the repo for benchmarks.
+on port 8000, OpenAI-compatible API. **Experimental.** Tested once on 2026-12-13: 25-30 tok/s decode, see the repo for benchmarks.
 
 Full docs: https://github.com/AWolf81/runpod-deepseek-v41-flash
 
@@ -23,4 +23,4 @@ Use streaming: the RunPod proxy cuts requests that take longer than 100 s.
 
 ## Tuning
 `LLAMA_N_CPU_MOE` (default 28) is how many expert layers stay in system RAM.
-Lower = faster, but needs more VRAM. Try 24 once 28 works.
+Lower = faster, but needs more VRAM. 24 tested best on a 96 GB card (25-30 tok/s).

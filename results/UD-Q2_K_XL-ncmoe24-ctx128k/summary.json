@@ -1,0 +1,29 @@
+{
+ "label": "UD-Q2_K_XL-ncmoe24-ctx128k",
+ "needle": {
+  "prompt_tokens": 130333,
+  "ttft_s": 658.48,
+  "server_prompt_tok_s": 198.35,
+  "output_tokens": 120,
+  "server_decode_tok_s": 21.65,
+  "end_to_end_s": 663.98,
+  "correct": "3/3",
+  "expected": {
+   "calibration_checksum": "CAL-269E0D37",
+   "thermal_interlock_token": "TIL-682554-Q",
+   "verification_signoff_key": "VSK-30892f902b"
+  },
+  "got": {
+   "calibration_checksum": "CAL-269E0D37",
+   "thermal_interlock_token": "TIL-682554-Q",
+   "verification_signoff_key": "VSK-30892f902b"
+  },
+  "axel": {
+   "prompt_tokens": 127993,
+   "ttft_s": 196.9,
+   "correct": "3/3"
+  },
+  "date": "2026-12-13T14:07:44Z",
+  "wall_s": 664.5
+ }
+}
