@@ -1,0 +1,26 @@
+# DeepSeek-V4.1-Flash (llama.cpp) — experimental
+
+Serves DeepSeek-V4.1-Flash (Unsloth GGUF, UD-Q2_K_XL) with llama.cpp's `llama-server`
+on port 8000, OpenAI-compatible API. **Not tested on RunPod yet.**
+
+Full docs: https://github.com/AWolf81/runpod-deepseek-v41-flash
+
+## Before deploying
+- GPU: RTX PRO 6000 (96 GB), CUDA 12.8+ driver
+- Volume disk: 400 GB at `/workspace` (not a network volume)
+- Set `LLAMA_API_KEY` (required) and optionally `HF_TOKEN`
+
+## First boot
+Downloads ~335 GB to `/workspace/models` (the log shows time, speed and GPU cost).
+Later boots of the same pod reuse it. Terminating deletes it.
+
+## Use
+    curl https://<pod-id>-8000.proxy.runpod.net/v1/chat/completions \
+      -H "Authorization: Bearer $LLAMA_API_KEY" -H "Content-Type: application/json" \
+      -d '{"model":"deepseek-v4.1-flash","stream":true,"messages":[{"role":"user","content":"Hi"}]}'
+
+Use streaming: the RunPod proxy cuts requests that take longer than 100 s.
+
+## Tuning
+`LLAMA_N_CPU_MOE` (default 28) is how many expert layers stay in system RAM.
+Lower = faster, but needs more VRAM. Try 24 once 28 works.

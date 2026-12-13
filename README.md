@@ -47,8 +47,8 @@ RunPod → Templates → New Template:
 | Container start command | see below |
 | Container disk | 20 GB |
 | Volume disk | **400 GB**, mounted at `/workspace` |
-| Expose HTTP ports | `8000` |
-| Expose TCP ports | `22` (only for SSH) |
+| Expose HTTP ports | `8000`, label `api` |
+| Expose TCP ports | `22`, label `ssh` (only for SSH) |
 | Environment variables | `LLAMA_API_KEY`, plus any [others](#environment-variables) you want to offer |
 
 Container start command. It must be this JSON form, because the image's own entrypoint is
@@ -67,14 +67,33 @@ runpodctl template create \
   --name deepseek-v41-flash \
   --image ghcr.io/ggml-org/llama.cpp:server-cuda-b13186 \
   --container-disk-in-gb 20 --volume-in-gb 400 --volume-mount-path /workspace \
-  --ports "8000/http,22/tcp" \
-  --env '{"LLAMA_API_KEY":"{{ RUNPOD_SECRET_llama_api_key }}","LLAMA_N_CPU_MOE":"28"}' \
+  --ports "8000/http,22/tcp" --port-labels "8000=api,22=ssh" \
+  --env '{"LLAMA_API_KEY":"{{ RUNPOD_SECRET_LLAMA_API_KEY }}","HF_TOKEN":"{{ RUNPOD_SECRET_HF_TOKEN }}","LLAMA_N_CPU_MOE":"28"}' \
   --docker-entrypoint "bash,-c" \
-  --docker-start-cmd "curl -fsSL https://raw.githubusercontent.com/AWolf81/runpod-deepseek-v41-flash/main/start.sh -o /start.sh && exec bash /start.sh"
+  --docker-start-cmd "curl -fsSL https://raw.githubusercontent.com/AWolf81/runpod-deepseek-v41-flash/main/start.sh -o /start.sh && exec bash /start.sh" \
+  --readme "$(cat runpod-template.md)"
 ```
 
-`{{ RUNPOD_SECRET_llama_api_key }}` reads a RunPod secret named `llama_api_key`. You can also type
-the key in when you create the pod.
+Run it from the repo root: [runpod-template.md](runpod-template.md) is the README shown in RunPod
+when someone picks the template. To refresh it on an existing template:
+`runpodctl template update <template-id> --readme "$(cat runpod-template.md)"`.
+
+GPU compatibility (including the allowed CUDA versions) cannot be set with `runpodctl template`;
+set it in the web console (Templates → Edit →
+GPU Compatibility):
+
+- **Recommended GPUs:** RTX PRO 6000.
+- **Advanced compatibility settings:**
+  - Allowed CUDA versions: 12.8 and newer only (the image needs a 12.8+ driver).
+  - Minimum vRAM: 80 GB (the GPU part needs ~68 GiB at `LLAMA_N_CPU_MOE=28`). This already
+    excludes smaller cards, so the incompatible list can stay empty. Use 96 to allow only
+    RTX PRO 6000 class and larger.
+  - Minimum RAM: 150 GB (~127 GB of experts live in system RAM at `LLAMA_N_CPU_MOE=28`).
+
+`{{ RUNPOD_SECRET_LLAMA_API_KEY }}` reads a RunPod secret named `LLAMA_API_KEY` (Settings →
+Secrets). Use an upper-case secret name: the template editor's secret picker did not find a
+lower-case one. `HF_TOKEN` works the same way; drop it from `--env` if you have no such secret.
+You can also type the key in when you create the pod.
 
 Use the **volume disk**, not a network volume. Engram rows are read from disk during generation,
 and the latency of a network volume would slow down decoding.
@@ -84,6 +103,20 @@ and the latency of a network volume would slow down decoding.
 Pods → Deploy → **RTX Pro 6000** (96 GB VRAM, ~188 GB RAM, 16 vCPUs) → select the template →
 **Edit Template** → set the environment variables for this pod. The host's driver has to support
 CUDA 12.8 or newer.
+
+Or with runpodctl. A template cannot store the minimum CUDA version for runpodctl, so pass it
+here:
+
+```bash
+runpodctl pod create \
+  --template-id <template-id> \
+  --gpu-id "NVIDIA RTX PRO 6000 Blackwell Server Edition" \
+  --min-cuda-version 12.8 \
+  --name deepseek-v41-flash \
+  --wait-for running
+```
+
+`--gpu-id "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"` is the other 96 GB variant.
 
 The first boot downloads 335 GB and then loads the model. The pod log shows the progress once a
 minute, and at the end:
