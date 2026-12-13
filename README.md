@@ -238,6 +238,8 @@ longer than that.
 | `LLAMA_LOAD_MODE` | `mmap` | |
 | `LLAMA_REASONING_EFFORT` | `75` | 1-100. low = 50, medium = 62, high = 75, max = 100 |
 | `GPU_PRICE_PER_HR` | `2.69` | Only used for the cost line in the log |
+| `DS_DRAFT` | none | `Q8_0` (7.98 GB) or `BF16` (8.51 GB): DSpark drafter for speculative decoding, see [below](#speculative-decoding-dspark) |
+| `LLAMA_DRAFT_N_MAX` | `3` | Tokens drafted per step (1-5) |
 | `DS_FORCE_DOWNLOAD` | `0` | `1` checks the files against Hugging Face again |
 | `PUBLIC_KEY` | set by RunPod | Starts SSH, see below |
 
@@ -309,6 +311,17 @@ On a 2× RTX PRO 6000 pod (192 GB VRAM, 377 GB RAM), set `LLAMA_N_CPU_MOE=4` and
 layers are bigger, so without the split the second GPU needs 97 GiB and loading fails with
 `unable to allocate CUDA1 buffer`. Lower N further only if both GPUs keep a few GiB free.
 Three cards (288 GB VRAM) would hold all experts (`LLAMA_N_CPU_MOE=0`) and were not tested.
+
+### Speculative decoding (DSpark)
+
+DeepSeek ships a small block drafter with V4.1, and Unsloth converted it to GGUF
+(`dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf`). With `DS_DRAFT=Q8_0`, `start.sh` downloads it next
+to the quant and runs llama-server with `--spec-type draft-dspark --spec-draft-n-max 3`. Unsloth
+reports 1.3-1.5× faster decoding. The pinned image loads it (checked locally with the real file
+headers); speed and acceptance on a GPU are not measured yet.
+
+The drafter needs about 8 GB of VRAM plus its own buffers, and it has to span the same GPUs as the
+model. Raise `LLAMA_N_CPU_MOE` by about 2 to make room: `6` on two GPUs, `26` on one.
 
 ### Other settings
 

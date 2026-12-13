@@ -137,6 +137,8 @@ def run(args):
         "avg_gen_tokens": round(sum(gen) / len(gen)),
         "avg_decode_tok_s": round(sum(tps) / len(tps), 2) if tps else 0,
         "avg_prompt_tok_s": round(sum(pps) / len(pps), 2) if pps else 0,
+        "draft_acceptance": (round(sum(it["timings"].get("draft_n_accepted", 0) for it in items)
+                                   / dn, 3) if (dn := sum(it["timings"].get("draft_n", 0) for it in items)) else None),
         "wall_min": round(wall / 60, 1),
     }
     out_path.write_text(json.dumps({"summary": summary, "items": items}, indent=1))

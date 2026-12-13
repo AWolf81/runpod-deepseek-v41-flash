@@ -77,6 +77,8 @@ def chat(base, key, prompt, max_tokens=None, thinking=True, effort=None, extra=N
         "end_to_end_tok_s": round(n / (t_end - t0), 2) if n else 0,
         "server_decode_tok_s": round(timings.get("predicted_per_second", 0), 2),
         "server_prompt_tok_s": round(timings.get("prompt_per_second", 0), 2),
+        # speculative decoding (DS_DRAFT): drafted tokens and how many the target accepted
+        "draft_n": timings.get("draft_n", 0), "draft_accepted": timings.get("draft_n_accepted", 0),
     }
 
 
@@ -89,19 +91,22 @@ def pelican(base, key, out):
     (out / "pelican_raw.txt").write_text(text)
     res = {k: v for k, v in r.items() if k not in ("content", "reasoning", "timings")}
     res["svg_complete"] = bool(m)
+    res["draft_acceptance"] = round(r["draft_accepted"] / r["draft_n"], 3) if r["draft_n"] else None
     res["axel"] = {"output_tokens": 6862, "ttft_s": 4.50, "decode_tok_s": 78.76, "end_to_end_tok_s": 74.91}
     return res
 
 
 def short(base, key, out):
     prompts = json.loads((ROOT / "prompts" / "short.json").read_text())
-    rows, tok, dec_s = [], 0, 0.0
+    rows, tok, dec_s, dn, da = [], 0, 0.0, 0, 0
     for i, p in enumerate(prompts, 1):
         # Axel's 18 requests all stopped at the 256-token limit, so ignore EOS to match
         r = chat(base, key, p, max_tokens=256, thinking=False, extra={"ignore_eos": True})
         t = r["timings"]
         tok += t.get("predicted_n", 0)
         dec_s += t.get("predicted_ms", 0) / 1000
+        dn += r["draft_n"]
+        da += r["draft_accepted"]
         print(f"  short {i:>2}/{len(prompts)}: {t.get('predicted_n', 0)} tok, "
               f"{r['server_decode_tok_s']} tok/s, prompt {r['server_prompt_tok_s']} tok/s", flush=True)
         rows.append({"prompt": p, "output_tokens": r["output_tokens"], "finish": r["finish"],
@@ -109,6 +114,7 @@ def short(base, key, out):
     (out / "short.json").write_text(json.dumps(rows, indent=1))
     return {"requests": len(prompts), "max_tokens": 256, "output_tokens": tok,
             "pooled_decode_tok_s": round(tok / dec_s, 2) if dec_s else 0,
+            "draft_acceptance": round(da / dn, 3) if dn else None,
             "axel": {"pooled_decode_tok_s": 42.81}}
 
 
@@ -152,6 +158,7 @@ def needle(base, key, out, target_tokens, seed=7):
     return {"prompt_tokens": r["prompt_tokens"], "ttft_s": r["ttft_s"],
             "server_prompt_tok_s": r["server_prompt_tok_s"], "output_tokens": r["output_tokens"],
             "server_decode_tok_s": r["server_decode_tok_s"], "end_to_end_s": r["end_to_end_s"],
+            "draft_acceptance": round(r["draft_accepted"] / r["draft_n"], 3) if r["draft_n"] else None,
             "correct": f"{correct}/3", "expected": secrets, "got": got,
             "axel": {"prompt_tokens": 127993, "ttft_s": 196.90, "correct": "3/3"}}
 

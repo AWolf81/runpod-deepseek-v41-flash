@@ -10,6 +10,7 @@ set -euo pipefail
 export DS_REPO="${DS_REPO:-unsloth/DeepSeek-V4.1-Flash-1017-GGUF}"
 export DS_QUANT="${DS_QUANT:-UD-Q2_K_XL}"
 export DS_MODEL_ROOT="${DS_MODEL_ROOT:-/workspace/models}"
+export DS_DRAFT="${DS_DRAFT:-}"   # DSpark drafter for speculative decoding: Q8_0, BF16 or empty (off)
 LLAMA_N_CPU_MOE="${LLAMA_N_CPU_MOE:-28}"
 LLAMA_CTX_SIZE="${LLAMA_CTX_SIZE:-65536}"
 LLAMA_LOAD_MODE="${LLAMA_LOAD_MODE:-mmap}"
@@ -91,12 +92,21 @@ def fail(msg):
     sys.exit(2)
 
 
-repo, quant, root = (os.environ[k] for k in ("DS_REPO", "DS_QUANT", "DS_MODEL_ROOT"))
+repo, quant, root, draft = (os.environ[k] for k in ("DS_REPO", "DS_QUANT", "DS_MODEL_ROOT", "DS_DRAFT"))
 info = HfApi().model_info(repo, files_metadata=True)
 files = [f for f in info.siblings if f.rfilename.startswith(quant + "/")]
 if not files:
     folders = {f.rfilename.split("/")[0] for f in info.siblings if "/" in f.rfilename and f.rfilename.endswith(".gguf")}
     fail(f"no folder {quant} in {repo}. Available: {', '.join(sorted(folders))}")
+patterns = [f"{quant}/*"]
+if draft:
+    drafts = [f for f in info.siblings if os.path.basename(f.rfilename).startswith("dspark-")]
+    match = [f for f in drafts if f.rfilename.endswith(f"-{draft}.gguf")]
+    if not match:
+        names = sorted(os.path.basename(f.rfilename) for f in drafts)
+        fail(f"no DSpark drafter for DS_DRAFT={draft} in {repo}. Available: {', '.join(names) or 'none'}")
+    files += match[:1]
+    patterns.append(match[0].rfilename)
 
 # Allocated blocks already on disk for this quant, including partial files
 have = 0
@@ -111,7 +121,7 @@ print(f"[start] {repo}/{quant}: {total / 1e9:.1f} GB, {need / 1e9:.1f} GB to go,
 if need > free:
     fail("not enough disk space. Use a bigger volume disk or delete other quants.")
 
-snapshot_download(repo, revision=info.sha, allow_patterns=[f"{quant}/*"], local_dir=root)
+snapshot_download(repo, revision=info.sha, allow_patterns=patterns, local_dir=root)
 PY
 }
 
@@ -141,13 +151,29 @@ download() {
     [[ "${rc}" == 0 ]] || die "download failed"
 }
 
-if [[ "${DS_FORCE_DOWNLOAD:-0}" == "1" ]] || ! find_model >/dev/null; then
+# Prints the DSpark drafter file if DS_DRAFT is set and it is on disk.
+find_draft() {
+    find "${DS_MODEL_ROOT}" -maxdepth 2 -name "dspark-*-${DS_DRAFT}.gguf" 2>/dev/null | sort | head -n1 | grep .
+}
+
+if [[ "${DS_FORCE_DOWNLOAD:-0}" == "1" ]] || ! find_model >/dev/null ||
+   { [[ -n "${DS_DRAFT}" ]] && ! find_draft >/dev/null; }; then
     download
 else
     log "model already on disk, skipping download"
 fi
 MODEL="$(find_model)" || die "incomplete shard set in ${MODEL_DIR}"
 log "model: ${MODEL}"
+
+# Speculative decoding with the DSpark block drafter (~8 GB on the GPU). The drafter borrows
+# the target's embeddings and output head, so it has to span the same GPUs as the target.
+DRAFT_ARGS=()
+if [[ -n "${DS_DRAFT}" ]]; then
+    DRAFT="$(find_draft)" || die "DSpark drafter ${DS_DRAFT} not found under ${DS_MODEL_ROOT}"
+    log "draft: ${DRAFT} (n-max ${LLAMA_DRAFT_N_MAX:-3})"
+    DRAFT_ARGS=(--model-draft "${DRAFT}" --spec-type draft-dspark
+                --spec-draft-n-max "${LLAMA_DRAFT_N_MAX:-3}" --gpu-layers-draft all)
+fi
 
 # ---------- 4) Serve ----------
 # nproc can report all cores of the host instead of the pod's share, and too many threads
@@ -164,7 +190,7 @@ THREADS="${LLAMA_THREADS:-$(cpu_count)}"
 
 read -r -a EXTRA_ARGS <<< "${LLAMA_EXTRA_ARGS:-}"
 
-log "starting llama-server: n-cpu-moe=${LLAMA_N_CPU_MOE} ctx=${LLAMA_CTX_SIZE} threads=${THREADS} load-mode=${LLAMA_LOAD_MODE}"
+log "starting llama-server: n-cpu-moe=${LLAMA_N_CPU_MOE} ctx=${LLAMA_CTX_SIZE} threads=${THREADS} load-mode=${LLAMA_LOAD_MODE} draft=${DS_DRAFT:-off} extra=${LLAMA_EXTRA_ARGS:-none}"
 
 #   --n-cpu-moe N     routed experts of the first N of 40 layers stay in system RAM (see README)
 #   --fit off         the split is set by hand here; --fit would only log that it gives up
@@ -186,4 +212,5 @@ exec /app/llama-server \
     --jinja \
     --temp 1.0 --top-p 1.0 --top-k 0 --min-p 0.0 \
     --chat-template-kwargs "{\"reasoning_effort\":${LLAMA_REASONING_EFFORT}}" \
+    "${DRAFT_ARGS[@]}" \
     "${EXTRA_ARGS[@]}"
