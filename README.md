@@ -4,18 +4,25 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Status: experimental](https://img.shields.io/badge/status-experimental-orange)](#results)
 [![llama.cpp b13186](https://img.shields.io/badge/llama.cpp-b13186-informational)](https://github.com/ggml-org/llama.cpp/releases/tag/b13186)
-[![RunPod template](https://img.shields.io/badge/RunPod-template-673ab7)](#1-create-the-template-once)
+[![RunPod template](https://img.shields.io/badge/RunPod-template-673ab7)](https://console.runpod.io/hub/template/yyvado2r7r?ref=nqca85x5)
 
 Run the 748B-parameter DeepSeek-V4.1-Flash on rented RTX PRO 6000 cards and use it through an
 OpenAI-compatible API. There is no Docker image to build: the RunPod template uses the official
 llama.cpp image and runs [start.sh](start.sh) from this repo. You set the options as environment
 variables when you create the pod.
 
+**Use the public template:** [DeepSeek-V4.1-Flash on RunPod](https://console.runpod.io/hub/template/yyvado2r7r?ref=nqca85x5). It is set up for 2 GPUs;
+for 1 GPU see the settings table in the template README.
+
 **Recommended: 2× RTX PRO 6000 with DSpark speculative decoding** (`DS_DRAFT=Q8_0`,
 `LLAMA_N_CPU_MOE=6`, `LLAMA_EXTRA_ARGS=--tensor-split 55,45`). It decodes at 66-86 tok/s for
 about $5.44/hr, the lowest cost per token of all setups we measured, and faster than a 4-GPU pod
 with the whole model in VRAM. One GPU works too (25-30 tok/s, experts in system RAM). See
 [Results](#results) and [Cost per result](#cost-per-result).
+
+[![Two pelicans riding bicycles: 2× RTX PRO 6000 with thinking off (85 tok/s, $0.10) and 3× RTX PRO 6000 with thinking effort 100 (54 tok/s, $2.42). Click to play the video.](docs/pelicans-runpod.png)](docs/pelicans-runpod.mp4)
+
+Same prompt as Axel Labs. Click the image to play the video ([MP4](docs/pelicans-runpod.mp4), 8 s).
 
 > [!WARNING]
 > **Experimental.** Tested on 2026-12-13 on seven pods: UD-Q2_K_XL on 1× RTX PRO 6000
@@ -234,6 +241,8 @@ scripts/eval.py --compare
 ## Setup
 
 ### 1. Create the template (once)
+
+Or skip this step and use the [public template](https://console.runpod.io/hub/template/yyvado2r7r?ref=nqca85x5).
 
 RunPod → Templates → New Template:
 

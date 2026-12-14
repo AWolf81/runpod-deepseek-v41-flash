@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Link to the public RunPod template.
+- Pelican video: 2 GPUs with thinking off next to thinking effort 100.
+
 ## [0.1.1] - 2026-12-14
 
 ### Added
