@@ -20,9 +20,9 @@ about $5.44/hr, the lowest cost per token of all setups we measured, and faster 
 with the whole model in VRAM. One GPU works too (25-30 tok/s, experts in system RAM). See
 [Results](#results) and [Cost per result](#cost-per-result).
 
-[![Two pelicans riding bicycles: 2× RTX PRO 6000 with thinking off (85 tok/s, $0.10) and 3× RTX PRO 6000 with thinking effort 100 (54 tok/s, $2.42). Click to play the video.](docs/pelicans-runpod.png)](docs/pelicans-runpod.mp4)
+[![Two pelicans riding bicycles: 2× RTX PRO 6000 with thinking off (85 tok/s, $0.10) and 3× RTX PRO 6000 with thinking effort 100 (54 tok/s, $2.42). ](docs/pelicans-runpod.gif)](docs/pelicans-runpod.mp4)
 
-Same prompt as Axel Labs. Click the image to play the video ([MP4](docs/pelicans-runpod.mp4), 8 s).
+Same prompt as Axel Labs. Full-resolution video: [MP4](docs/pelicans-runpod.mp4) (1920×1080, 8 s).
 
 > [!WARNING]
 > **Experimental.** Tested on 2026-12-13 on seven pods: UD-Q2_K_XL on 1× RTX PRO 6000
