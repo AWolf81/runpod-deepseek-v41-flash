@@ -12,6 +12,9 @@ Source: https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090
            end; the model must return them as JSON (thinking on). Axel used 127,993 tokens
            (needs LLAMA_CTX_SIZE=131072); the default here fits the 65536 default context.
            Axel: TTFT 196.90 s, 3/3 correct.
+  tools    Not an Axel test. OpenAI tool calling: one call, two parallel calls of the same
+           tool, two different tools at once, a round trip with tool results, and a prompt
+           that needs no tool. Each case runs with thinking off and on (effort 50).
 
 Results go to results/<label>/ (summary.json, pelican.svg, ...). Standard library only.
   BASE_URL=https://<pod-id>-8000.proxy.runpod.net LLAMA_API_KEY=... \
@@ -187,6 +190,85 @@ def needle(base, key, out, target_tokens, seed=7):
             "axel": {"prompt_tokens": 127993, "ttft_s": 196.90, "correct": "3/3"}}
 
 
+TOOLS = [
+    {"type": "function", "function": {
+        "name": "get_weather", "description": "Current weather for a city.",
+        "parameters": {"type": "object", "properties": {"city": {"type": "string"}},
+                       "required": ["city"]}}},
+    {"type": "function", "function": {
+        "name": "get_time", "description": "Current local time in a city.",
+        "parameters": {"type": "object", "properties": {"city": {"type": "string"}},
+                       "required": ["city"]}}},
+]
+TOOL_CASES = [
+    # name, prompt, expected calls as (tool, city) pairs; [] means no tool call
+    ("single", "What is the weather in Berlin right now?", [("get_weather", "Berlin")]),
+    ("parallel_same", "What is the weather in Berlin and in Paris right now? Look both up.",
+     [("get_weather", "Berlin"), ("get_weather", "Paris")]),
+    ("parallel_mixed", "What is the weather in Berlin, and what time is it in Tokyo?",
+     [("get_weather", "Berlin"), ("get_time", "Tokyo")]),
+    ("no_tool", "What is 17 times 23? Answer with the number only.", []),
+]
+
+
+def tool_request(base, key, messages, thinking):
+    body = {"messages": messages, "tools": TOOLS, "stream": False, "max_tokens": 4096,
+            "chat_template_kwargs": {"thinking_mode": "thinking" if thinking else "chat",
+                                     **({"reasoning_effort": 50} if thinking else {})}}
+    t0 = time.time()
+    with urllib.request.urlopen(post(base, key, "/v1/chat/completions", body), timeout=600) as r:
+        d = json.loads(r.read())
+    return d, round(time.time() - t0, 2)
+
+
+def tools(base, key, out):
+    """OpenAI tool calling, including parallel calls (DeepSeek-V4.1-Flash-1214 feature)."""
+    cases, log = [], []
+    for thinking in (False, True):
+        mode = "thinking" if thinking else "chat"
+        for name, prompt, expected in TOOL_CASES:
+            msgs = [{"role": "user", "content": prompt}]
+            err, calls, msg, secs = None, [], {}, 0
+            try:
+                d, secs = tool_request(base, key, msgs, thinking)
+                msg = d["choices"][0]["message"]
+                for c in msg.get("tool_calls") or []:
+                    args = json.loads(c["function"]["arguments"] or "{}")
+                    calls.append((c["function"]["name"], args.get("city", "")))
+            except Exception as e:  # keep going: a parser error is a result too
+                err = f"{type(e).__name__}: {e}"
+            norm = lambda xs: sorted((n, c.strip().lower()) for n, c in xs)
+            ok = err is None and norm(calls) == norm(expected)
+            if name == "no_tool" and ok:
+                ok = "391" in (msg.get("content") or "")
+            row = {"mode": mode, "case": name, "ok": ok, "expected": expected, "got": calls,
+                   "content": (msg.get("content") or "")[:300], "seconds": secs, "error": err}
+            # round trip: answer the parallel_mixed calls and check the final answer uses them
+            if name == "parallel_mixed" and err is None and msg.get("tool_calls"):
+                results = {"get_weather": '{"city": "Berlin", "condition": "snow", "temp_c": -3}',
+                           "get_time": '{"city": "Tokyo", "local_time": "07:42"}'}
+                follow = msgs + [{"role": "assistant", "content": msg.get("content") or "",
+                                  "tool_calls": msg["tool_calls"]}]
+                for c in msg["tool_calls"]:
+                    follow.append({"role": "tool", "tool_call_id": c["id"],
+                                   "content": results.get(c["function"]["name"], "{}")})
+                try:
+                    d2, s2 = tool_request(base, key, follow, thinking)
+                    final = (d2["choices"][0]["message"].get("content") or "").replace("\u2212", "-")
+                    rt_ok = "-3" in final and "07:42" in final and not d2["choices"][0]["message"].get("tool_calls")
+                    row["round_trip"] = {"ok": rt_ok, "answer": final[:400], "seconds": s2}
+                except Exception as e:
+                    row["round_trip"] = {"ok": False, "error": f"{type(e).__name__}: {e}"}
+            print(f"  {mode:8} {name:15} {'OK ' if ok else 'BAD'} got={calls} "
+                  f"{'rt=' + str(row['round_trip']['ok']) if 'round_trip' in row else ''} {err or ''}", flush=True)
+            cases.append(row)
+            log.append({"mode": mode, "case": name, "message": msg, "error": err})
+    (out / "tools.json").write_text(json.dumps(log, indent=1))
+    passed = sum(c["ok"] for c in cases) + sum(c.get("round_trip", {}).get("ok", False) for c in cases)
+    total = len(cases) + sum("round_trip" in c for c in cases)
+    return {"passed": f"{passed}/{total}", "cases": cases}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--label", required=True)
@@ -213,6 +295,8 @@ def main():
             res = short(base, key, out)
         elif t == "needle":
             res = needle(base, key, out, a.needle_tokens)
+        elif t == "tools":
+            res = tools(base, key, out)
         else:
             sys.exit(f"unknown test {t}")
         res["date"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

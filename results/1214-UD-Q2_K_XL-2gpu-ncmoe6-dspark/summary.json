@@ -1,0 +1,315 @@
+{
+ "label": "1214-UD-Q2_K_XL-2gpu-ncmoe6-dspark",
+ "tools": {
+  "passed": "10/10",
+  "cases": [
+   {
+    "mode": "chat",
+    "case": "single",
+    "ok": true,
+    "expected": [
+     [
+      "get_weather",
+      "Berlin"
+     ]
+    ],
+    "got": [
+     [
+      "get_weather",
+      "Berlin"
+     ]
+    ],
+    "content": "",
+    "seconds": 0.8,
+    "error": null
+   },
+   {
+    "mode": "chat",
+    "case": "parallel_same",
+    "ok": true,
+    "expected": [
+     [
+      "get_weather",
+      "Berlin"
+     ],
+     [
+      "get_weather",
+      "Paris"
+     ]
+    ],
+    "got": [
+     [
+      "get_weather",
+      "Berlin"
+     ],
+     [
+      "get_weather",
+      "Paris"
+     ]
+    ],
+    "content": "",
+    "seconds": 1.13,
+    "error": null
+   },
+   {
+    "mode": "chat",
+    "case": "parallel_mixed",
+    "ok": true,
+    "expected": [
+     [
+      "get_weather",
+      "Berlin"
+     ],
+     [
+      "get_time",
+      "Tokyo"
+     ]
+    ],
+    "got": [
+     [
+      "get_weather",
+      "Berlin"
+     ],
+     [
+      "get_time",
+      "Tokyo"
+     ]
+    ],
+    "content": "",
+    "seconds": 1.08,
+    "error": null,
+    "round_trip": {
+     "ok": true,
+     "answer": "In Berlin, it's currently snowing with a temperature of -3\u00b0C. In Tokyo, the local time is 07:42.",
+     "seconds": 1.07
+    }
+   },
+   {
+    "mode": "chat",
+    "case": "no_tool",
+    "ok": true,
+    "expected": [],
+    "got": [],
+    "content": "391",
+    "seconds": 0.34,
+    "error": null
+   },
+   {
+    "mode": "thinking",
+    "case": "single",
+    "ok": true,
+    "expected": [
+     [
+      "get_weather",
+      "Berlin"
+     ]
+    ],
+    "got": [
+     [
+      "get_weather",
+      "Berlin"
+     ]
+    ],
+    "content": "",
+    "seconds": 0.74,
+    "error": null
+   },
+   {
+    "mode": "thinking",
+    "case": "parallel_same",
+    "ok": true,
+    "expected": [
+     [
+      "get_weather",
+      "Berlin"
+     ],
+     [
+      "get_weather",
+      "Paris"
+     ]
+    ],
+    "got": [
+     [
+      "get_weather",
+      "Berlin"
+     ],
+     [
+      "get_weather",
+      "Paris"
+     ]
+    ],
+    "content": "",
+    "seconds": 1.39,
+    "error": null
+   },
+   {
+    "mode": "thinking",
+    "case": "parallel_mixed",
+    "ok": true,
+    "expected": [
+     [
+      "get_weather",
+      "Berlin"
+     ],
+     [
+      "get_time",
+      "Tokyo"
+     ]
+    ],
+    "got": [
+     [
+      "get_weather",
+      "Berlin"
+     ],
+     [
+      "get_time",
+      "Tokyo"
+     ]
+    ],
+    "content": "",
+    "seconds": 1.3,
+    "error": null,
+    "round_trip": {
+     "ok": true,
+     "answer": "Here's what you asked for:\n\n- **Berlin:** Snowing, -3 \u00b0C\n- **Tokyo:** 07:42 local time",
+     "seconds": 1.46
+    }
+   },
+   {
+    "mode": "thinking",
+    "case": "no_tool",
+    "ok": true,
+    "expected": [],
+    "got": [],
+    "content": "391",
+    "seconds": 0.52,
+    "error": null
+   }
+  ],
+  "date": "2026-12-17T22:14:40Z",
+  "wall_s": 9.8
+ },
+ "pelican": {
+  "output_tokens": 6088.5,
+  "ttft_s": 1.38,
+  "end_to_end_s": 77.19,
+  "client_decode_tok_s": 80.36,
+  "end_to_end_tok_s": 78.93,
+  "server_decode_tok_s": 80.36,
+  "svg_complete": "4/4",
+  "runs": [
+   {
+    "finish": "stop",
+    "prompt_tokens": 172,
+    "output_tokens": 5679,
+    "ttft_s": 1.03,
+    "end_to_end_s": 71.72,
+    "client_decode_tok_s": 80.32,
+    "end_to_end_tok_s": 79.18,
+    "server_decode_tok_s": 80.32,
+    "server_prompt_tok_s": 202.67,
+    "draft_n": 5076,
+    "draft_accepted": 3986,
+    "reasoning_chars": 0,
+    "svg_complete": true,
+    "draft_acceptance": 0.785
+   },
+   {
+    "finish": "stop",
+    "prompt_tokens": 172,
+    "output_tokens": 6409,
+    "ttft_s": 1.05,
+    "end_to_end_s": 77.39,
+    "client_decode_tok_s": 83.95,
+    "end_to_end_tok_s": 82.82,
+    "server_decode_tok_s": 83.95,
+    "server_prompt_tok_s": 213.47,
+    "draft_n": 5592,
+    "draft_accepted": 4544,
+    "reasoning_chars": 0,
+    "svg_complete": true,
+    "draft_acceptance": 0.813
+   },
+   {
+    "finish": "stop",
+    "prompt_tokens": 172,
+    "output_tokens": 5809,
+    "ttft_s": 2.23,
+    "end_to_end_s": 75.05,
+    "client_decode_tok_s": 79.75,
+    "end_to_end_tok_s": 77.4,
+    "server_decode_tok_s": 79.75,
+    "server_prompt_tok_s": 209.38,
+    "draft_n": 5196,
+    "draft_accepted": 4076,
+    "reasoning_chars": 0,
+    "svg_complete": true,
+    "draft_acceptance": 0.784
+   },
+   {
+    "finish": "stop",
+    "prompt_tokens": 172,
+    "output_tokens": 6457,
+    "ttft_s": 1.21,
+    "end_to_end_s": 84.59,
+    "client_decode_tok_s": 77.43,
+    "end_to_end_tok_s": 76.33,
+    "server_decode_tok_s": 77.43,
+    "server_prompt_tok_s": 210.87,
+    "draft_n": 5970,
+    "draft_accepted": 4466,
+    "reasoning_chars": 0,
+    "svg_complete": true,
+    "draft_acceptance": 0.748
+   }
+  ],
+  "thinking_effort": null,
+  "axel": {
+   "output_tokens": 6862,
+   "ttft_s": 4.5,
+   "decode_tok_s": 78.76,
+   "end_to_end_tok_s": 74.91
+  },
+  "date": "2026-12-17T22:19:53Z",
+  "wall_s": 308.9
+ },
+ "short": {
+  "requests": 18,
+  "max_tokens": 256,
+  "output_tokens": 4608,
+  "pooled_decode_tok_s": 65.36,
+  "draft_acceptance": 0.536,
+  "axel": {
+   "pooled_decode_tok_s": 42.81
+  },
+  "date": "2026-12-17T22:21:12Z",
+  "wall_s": 79.1
+ },
+ "needle": {
+  "prompt_tokens": 60677,
+  "ttft_s": 98.72,
+  "server_prompt_tok_s": 618.62,
+  "output_tokens": 116,
+  "server_decode_tok_s": 67.57,
+  "end_to_end_s": 100.43,
+  "draft_acceptance": 0.675,
+  "correct": "3/3",
+  "expected": {
+   "calibration_checksum": "CAL-269E0D37",
+   "thermal_interlock_token": "TIL-682554-Q",
+   "verification_signoff_key": "VSK-30892f902b"
+  },
+  "got": {
+   "calibration_checksum": "CAL-269E0D37",
+   "thermal_interlock_token": "TIL-682554-Q",
+   "verification_signoff_key": "VSK-30892f902b"
+  },
+  "axel": {
+   "prompt_tokens": 127993,
+   "ttft_s": 196.9,
+   "correct": "3/3"
+  },
+  "date": "2026-12-17T22:22:53Z",
+  "wall_s": 100.6
+ }
+}

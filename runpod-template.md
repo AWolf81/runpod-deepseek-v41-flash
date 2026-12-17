@@ -1,4 +1,4 @@
-# DeepSeek-V4.1-Flash (llama.cpp), v0.1.1, experimental
+# DeepSeek-V4.1-Flash-1214 (llama.cpp), v0.2.0, experimental
 
 ## Settings: pick the number of GPUs first
 
@@ -10,7 +10,7 @@
 | `LLAMA_EXTRA_ARGS` | `--tensor-split 55,45` | remove it |
 | `LLAMA_CTX_SIZE` | `262144` (256K, tested) | `131072` (128K, tested) |
 | `GPU_PRICE_PER_HR` (download cost in the log) | `5.44` | `2.75` |
-| Decode speed | 66-86 tok/s | 25-30 tok/s |
+| Decode speed | 65-80 tok/s (1214) | 25-30 tok/s (1017) |
 | Cost (Secure Cloud) | about $5.44/hr | about $2.75/hr |
 
 The template is set for **2 GPUs**. Deploying it unchanged on 1 GPU runs out of memory while
@@ -25,8 +25,10 @@ REST API and `minRAMPerGPU` (2 GPUs: 100, 1 GPU: 150), see "Create a pod" in the
 
 ---
 
-Serves DeepSeek-V4.1-Flash (Unsloth GGUF, UD-Q2_K_XL) with llama.cpp's `llama-server` on port
-8000, OpenAI-compatible API. **Experimental.** Tested 2026-12-13.
+Serves DeepSeek-V4.1-Flash-1214 (Unsloth GGUF, UD-Q2_K_XL) with llama.cpp's `llama-server` on
+port 8000, OpenAI-compatible API, including tool calls (parallel calls tested). **Experimental.**
+1214 tested 2026-12-17 on 2 GPUs; 1017 tested 2026-12-13. For the older 1017 release, add
+`DS_REPO=unsloth/DeepSeek-V4.1-Flash-1017-GGUF` (on a new volume).
 Full docs and benchmarks: https://github.com/AWolf81/runpod-deepseek-v41-flash
 
 ## First boot

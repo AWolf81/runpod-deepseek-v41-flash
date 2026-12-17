@@ -1,0 +1,28 @@
+{
+ "label": "1214-UD-Q2_K_XL-2gpu-ncmoe6-dspark-think100",
+ "pelican": {
+  "finish": "stop",
+  "prompt_tokens": 198,
+  "output_tokens": 68205,
+  "ttft_s": 1.49,
+  "end_to_end_s": 1232.41,
+  "client_decode_tok_s": 55.41,
+  "end_to_end_tok_s": 55.34,
+  "server_decode_tok_s": 55.41,
+  "server_prompt_tok_s": 213.52,
+  "draft_n": 90675,
+  "draft_accepted": 37979,
+  "reasoning_chars": 205265,
+  "svg_complete": true,
+  "draft_acceptance": 0.419,
+  "thinking_effort": 100,
+  "axel": {
+   "output_tokens": 6862,
+   "ttft_s": 4.5,
+   "decode_tok_s": 78.76,
+   "end_to_end_tok_s": 74.91
+  },
+  "date": "2026-12-17T22:45:58Z",
+  "wall_s": 1232.4
+ }
+}

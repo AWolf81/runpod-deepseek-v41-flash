@@ -11,6 +11,9 @@ OpenAI-compatible API. There is no Docker image to build: the RunPod template us
 llama.cpp image and runs [start.sh](start.sh) from this repo. You set the options as environment
 variables when you create the pod.
 
+**Model release: DeepSeek-V4.1-Flash-1214** (since v0.2.0, with parallel tool calls), see
+[1214 results](#deepseek-v41-flash-1214-default-since-v020). 1017 is still available with `DS_REPO`.
+
 **Use the public template:** [DeepSeek-V4.1-Flash on RunPod](https://console.runpod.io/hub/template/yyvado2r7r?ref=nqca85x5). It is set up for 2 GPUs;
 for 1 GPU see the settings table in the template README.
 
@@ -25,14 +28,15 @@ with the whole model in VRAM. One GPU works too (25-30 tok/s, experts in system 
 Same prompt as Axel Labs. Full-resolution video: [MP4](docs/pelicans-runpod.mp4) (1920×1080, 8 s).
 
 > [!WARNING]
-> **Experimental.** Tested on 2026-12-13 on seven pods: UD-Q2_K_XL on 1× RTX PRO 6000
+> **Experimental.** 1214 tested on 2026-12-17 on one 2-GPU pod with the template defaults
+> (80 tok/s, tool calls 10/10). 1017 tested on 2026-12-13 on seven pods: UD-Q2_K_XL on 1× RTX PRO 6000
 > (25-30 tok/s) and 2× (55-59 tok/s, 66-86 tok/s with DSpark), UD-Q4_K_XL on 3× with DSpark
 > (68-87 tok/s) and UD-Q8_K_XL on 4× with everything in VRAM (48 tok/s), see [Results](#results).
 > Other quants are untested, and each setting ran on one pod. Please open an issue with your results.
 
 The model is split three ways:
 
-| Part ([UD-Q2_K_XL](https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1017-GGUF)) | Size | Where it lives |
+| Part ([UD-Q2_K_XL](https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1214-GGUF)) | Size | Where it lives |
 |---|---|---|
 | Attention, shared experts, output | ~10 GB | GPU |
 | Routed experts, 40 layers | ~190 GB | split between GPU and system RAM by `LLAMA_N_CPU_MOE` |
@@ -55,6 +59,58 @@ tools. It is not a reproduction, so don't expect the same numbers:
 | Decode | 79 tok/s in one showcase run, 43 tok/s over 18 short prompts | 25-30 tok/s on 1 GPU, 55-59 tok/s on 2 GPUs, 66-85 tok/s on 2 GPUs with DSpark, see [Results](#results) |
 
 ## Results
+
+### DeepSeek-V4.1-Flash-1214 (default since v0.2.0)
+
+DeepSeek released [V4.1-Flash-1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) on
+2026-12-14. DeepSeek reports large gains on agent and coding tasks (Terminal-Bench 4.1: 61.1 vs
+39.2 for 1017) and **parallel tool calls** (several tool calls in one reply). Unsloth's
+[1214 GGUFs](https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1214-GGUF) have the same layout and
+sizes as 1017 (UD-Q2_K_XL: 335 GB, DSpark drafter included), so `start.sh` needed only the new
+default `DS_REPO`. For 1017, set `DS_REPO=unsloth/DeepSeek-V4.1-Flash-1017-GGUF`.
+
+Tested 2026-12-17 on the template defaults (2× RTX PRO 6000, 377 GB RAM, 64 vCPUs, $5.38/hr,
+`DS_DRAFT=Q8_0`, `LLAMA_N_CPU_MOE=6`, `--tensor-split 55,45`, `LLAMA_CTX_SIZE=262144`,
+llama.cpp b13186). Download: 342.8 GB in 204 s.
+
+| Test | 1214 | 1017, same settings |
+|---|---|---|
+| Pelican, thinking off, 4 runs | 80.4 tok/s, 77 s, 6,089 tokens, 4/4 complete, 78% drafts accepted | 86.0 tok/s, 78 s, 6,564 tokens, 4/4, 87% accepted |
+| 18 short prompts × 256 tokens | 65.4 tok/s, 54% accepted | 65.6 tok/s, 51% accepted |
+| Needle, 60,677 tokens | 3/3, prompt 619 tok/s, TTFT 99 s, decode 67.6 tok/s | 3/3, prompt 567-606 tok/s at 256K context ([Long context](#long-context-256k-on-2-gpus)) |
+| Tool calls (`tools` test) | **10/10**, thinking off and on | not tested |
+
+- **Speed and cost are the same as 1017.** The drafter is accepted less often on the pelican (78%
+  instead of 87%), so it decodes about 7% slower, but 1214 writes shorter SVGs: about 77 s and
+  $0.12 per pelican either way.
+- **Tool calls work with llama.cpp b13186**, including parallel calls:
+  one call; two calls of the same tool (weather in Berlin and Paris); two different tools at once
+  (weather and time); a round trip where the tool results go back and the answer uses them; and a
+  question that needs no tool. Each case with thinking off and on
+  (`scripts/axel_suite.py --label <label> tools`, raw replies in `tools.json`).
+- **Pelicans:** runs 1, 3 and 4 are good, run 4 one of the cleanest so far. In run 2 the bike falls
+  apart: the wheels roll away while the pelican pedals in the air.
+
+<table>
+<tr><td align="center"><b>Run 1</b><br><img src="docs/pelican-1214-UD-Q2_K_XL-2gpu-dspark-rep1.svg" width="190" alt="Pelican, DeepSeek-V4.1-Flash-1214, 2 GPUs with DSpark, thinking off, run 1"></td><td align="center"><b>Run 2</b><br><img src="docs/pelican-1214-UD-Q2_K_XL-2gpu-dspark-rep2.svg" width="190" alt="Pelican, DeepSeek-V4.1-Flash-1214, 2 GPUs with DSpark, thinking off, run 2"></td><td align="center"><b>Run 3</b><br><img src="docs/pelican-1214-UD-Q2_K_XL-2gpu-dspark-rep3.svg" width="190" alt="Pelican, DeepSeek-V4.1-Flash-1214, 2 GPUs with DSpark, thinking off, run 3"></td><td align="center"><b>Run 4</b><br><img src="docs/pelican-1214-UD-Q2_K_XL-2gpu-dspark-rep4.svg" width="190" alt="Pelican, DeepSeek-V4.1-Flash-1214, 2 GPUs with DSpark, thinking off, run 4"></td></tr>
+</table>
+
+**Thinking effort 100, one run** (`--effort 100 pelican`): 68,205 tokens in 1,232 s (20.5 min) at
+55.4 tok/s, 42% drafts accepted, about $1.86. Two jointed legs follow the pedals and the card is
+strapped to the back; close to the best 1017 run (effort 100, run 2: 58,213 tokens, 1,070 s on
+3 GPUs). Thinking stays expensive: use it only when quality matters more than time.
+
+<table>
+<tr><td align="center"><b>1214, effort 100, 2 GPUs</b><br><img src="docs/pelican-1214-UD-Q2_K_XL-think100.svg" width="390" alt="Pelican, DeepSeek-V4.1-Flash-1214, thinking effort 100"></td><td align="center"><b>1017, effort 100, run 2, 3 GPUs</b><br><img src="docs/pelican-UD-Q4_K_XL-think100-2.svg" width="390" alt="Pelican, DeepSeek-V4.1-Flash-1017, thinking effort 100, run 2"></td></tr>
+</table>
+
+Raw data: [results/1214-UD-Q2_K_XL-2gpu-ncmoe6-dspark-think100](results/1214-UD-Q2_K_XL-2gpu-ncmoe6-dspark-think100).
+
+Raw data: [results/1214-UD-Q2_K_XL-2gpu-ncmoe6-dspark](results/1214-UD-Q2_K_XL-2gpu-ncmoe6-dspark).
+
+### DeepSeek-V4.1-Flash-1017
+
+Everything below this point was measured with 1017 (v0.1.x).
 
 Tested 2026-12-13 with image `server-cuda-b13186`, Secure Cloud, on seven pods (UD-Q2_K_XL unless
 noted):
@@ -269,7 +325,7 @@ Or with [runpodctl](https://docs.runpod.io/runpodctl/overview):
 
 ```bash
 runpodctl template create \
-  --name "deepseek-v41-flash v0.1.0" \
+  --name "deepseek-v41-flash v0.2.0" \
   --image ghcr.io/ggml-org/llama.cpp:server-cuda-b13186 \
   --container-disk-in-gb 20 --volume-in-gb 400 --volume-mount-path /workspace \
   --ports "8000/http,22/tcp" --port-labels "8000=api,22=ssh" \
@@ -389,6 +445,7 @@ longer than that.
 |---|---|---|
 | `LLAMA_API_KEY` | none, **required** | The proxy URL is public. Create one with `openssl rand -hex 32` |
 | `HF_TOKEN` | not set | Optional. Only raises Hugging Face rate limits |
+| `DS_REPO` | `unsloth/DeepSeek-V4.1-Flash-1214-GGUF` | GGUF repo. 1017: `unsloth/DeepSeek-V4.1-Flash-1017-GGUF`. Use a new volume when you switch: both use the same folders |
 | `DS_QUANT` | `UD-Q2_K_XL` | Folder name in the GGUF repo, see [Quants](#quants) |
 | `LLAMA_N_CPU_MOE` | `28` | See [Tuning](#tuning) |
 | `LLAMA_CTX_SIZE` | `65536` (template: `262144`) | Shared by all parallel slots. 256K tested on 2 GPUs, 128K on 1 GPU |
@@ -541,7 +598,7 @@ Three cards (288 GB VRAM) would hold all experts (`LLAMA_N_CPU_MOE=0`) and were 
 ### Speculative decoding (DSpark)
 
 DeepSeek ships a small block drafter with V4.1, and Unsloth converted it to GGUF
-(`dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf`). With `DS_DRAFT=Q8_0`, `start.sh` downloads it next
+(`dspark-DeepSeek-V4.1-Flash-1214-Q8_0.gguf`, 1017 has its own). With `DS_DRAFT=Q8_0`, `start.sh` downloads it next
 to the quant and runs llama-server with `--spec-type draft-dspark --spec-draft-n-max 3`. Unsloth
 reports 1.3-1.5× faster decoding; on the 2-GPU pod it was 1.1-1.5× depending on the text, see
 [Results](#results).
@@ -698,5 +755,7 @@ listed [on GitHub](https://github.com/ggml-org/llama.cpp/pkgs/container/llama.cp
 - The SVGs in [docs/](docs/) and [results/](results/) were generated by the models named next to
   them (DeepSeek-V4.1-Flash GGUFs, Claude models for the references).
 - No model weights are included. `start.sh` downloads them at runtime; they are under their own
-  licenses (see the [DeepSeek](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) and
-  [Unsloth](https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1017-GGUF) model pages).
+  licenses (see the DeepSeek [1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) and
+  [1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) and the Unsloth
+  [1214](https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1214-GGUF) and
+  [1017](https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1017-GGUF) model pages, MIT).

@@ -7,7 +7,7 @@
 # the Engram table (135 GB for UD-Q2_K_XL) is mmap'd and read from disk during generation.
 set -euo pipefail
 
-export DS_REPO="${DS_REPO:-unsloth/DeepSeek-V4.1-Flash-1017-GGUF}"
+export DS_REPO="${DS_REPO:-unsloth/DeepSeek-V4.1-Flash-1214-GGUF}"  # 1017: unsloth/DeepSeek-V4.1-Flash-1017-GGUF
 export DS_QUANT="${DS_QUANT:-UD-Q2_K_XL}"
 export DS_MODEL_ROOT="${DS_MODEL_ROOT:-/workspace/models}"
 export DS_DRAFT="${DS_DRAFT:-}"   # DSpark drafter for speculative decoding: Q8_0, BF16 or empty (off)

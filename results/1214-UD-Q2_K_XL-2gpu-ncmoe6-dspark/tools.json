@@ -1,0 +1,169 @@
+[
+ {
+  "mode": "chat",
+  "case": "single",
+  "message": {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "type": "function",
+     "function": {
+      "name": "get_weather",
+      "arguments": "{\"city\":\"Berlin\"}"
+     },
+     "id": "NP5BDhH6crZHu0x9rmIUPied5W2vzf98"
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "mode": "chat",
+  "case": "parallel_same",
+  "message": {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "type": "function",
+     "function": {
+      "name": "get_weather",
+      "arguments": "{\"city\":\"Berlin\"}"
+     },
+     "id": "HOMEDajKK5KWBP5aVQVSv8WIWDwPN7GX"
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "get_weather",
+      "arguments": "{\"city\":\"Paris\"}"
+     },
+     "id": "gQZZqd7w1Hvo7WRW01O8MgOYQFg0XyfP"
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "mode": "chat",
+  "case": "parallel_mixed",
+  "message": {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "type": "function",
+     "function": {
+      "name": "get_weather",
+      "arguments": "{\"city\":\"Berlin\"}"
+     },
+     "id": "SGfszwM51PM5rVIgFtQFbba5kvjaVd0y"
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "get_time",
+      "arguments": "{\"city\":\"Tokyo\"}"
+     },
+     "id": "4e4D6vY7sMyrnPMgtleNWTK83OSanUWu"
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "mode": "chat",
+  "case": "no_tool",
+  "message": {
+   "role": "assistant",
+   "content": "391"
+  },
+  "error": null
+ },
+ {
+  "mode": "thinking",
+  "case": "single",
+  "message": {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "type": "function",
+     "function": {
+      "name": "get_weather",
+      "arguments": "{\"city\":\"Berlin\"}"
+     },
+     "id": "H0TGr6HXu4GDuyR3Yiy33uXA5wN95Cda"
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "mode": "thinking",
+  "case": "parallel_same",
+  "message": {
+   "role": "assistant",
+   "content": "",
+   "reasoning_content": "The user wants weather in Berlin and Paris. Two independent calls, same block.",
+   "tool_calls": [
+    {
+     "type": "function",
+     "function": {
+      "name": "get_weather",
+      "arguments": "{\"city\":\"Berlin\"}"
+     },
+     "id": "iFX0mg1CeNLA5OL2IUAOYcI9SU71IDny"
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "get_weather",
+      "arguments": "{\"city\":\"Paris\"}"
+     },
+     "id": "Ut1drXSymrXnfXZ9eLQJwY9AJsNMxlWo"
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "mode": "thinking",
+  "case": "parallel_mixed",
+  "message": {
+   "role": "assistant",
+   "content": "",
+   "reasoning_content": "The user asks two independent questions. I should call both tools in parallel.",
+   "tool_calls": [
+    {
+     "type": "function",
+     "function": {
+      "name": "get_weather",
+      "arguments": "{\"city\":\"Berlin\"}"
+     },
+     "id": "SB8AZOOkJZ1nVNseAvlNwIcZILHIb26V"
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "get_time",
+      "arguments": "{\"city\":\"Tokyo\"}"
+     },
+     "id": "IKfxP7sAatDRp9H6lyNVkGJR73vAw85g"
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "mode": "thinking",
+  "case": "no_tool",
+  "message": {
+   "role": "assistant",
+   "content": "391",
+   "reasoning_content": "We need answer 17*23 = 391. Number only."
+  },
+  "error": null
+ }
+]

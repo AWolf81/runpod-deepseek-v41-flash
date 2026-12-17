@@ -7,10 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
+### Changed
+
+- Default model is now DeepSeek-V4.1-Flash-1214 (`DS_REPO=unsloth/DeepSeek-V4.1-Flash-1214-GGUF`).
+  1017 stays available by setting `DS_REPO=unsloth/DeepSeek-V4.1-Flash-1017-GGUF`.
+
 ### Added
 
+- `tools` test in `scripts/axel_suite.py`: OpenAI tool calling, including parallel calls and a
+  round trip, with thinking off and on.
+- 1214 results on 2 GPUs + DSpark: pelican ×4, short prompts, needle, tool calls.
+- `DS_REPO` in the environment variable table and `.env.example`.
 - Link to the public RunPod template.
 - Pelican video: 2 GPUs with thinking off next to thinking effort 100.
+
+### Tested
+
+- 1214 on the template defaults (2× RTX PRO 6000): pelican 80.4 tok/s (4/4 complete), short
+  prompts 65.4 tok/s, needle 60K 3/3, tool calls 10/10 with llama.cpp b13186.
+- 1214 pelican with thinking effort 100: 68,205 tokens, 20.5 min, 55.4 tok/s, complete SVG.
 
 ## [0.1.1] - 2026-12-14
 
@@ -64,6 +81,7 @@ First release. Experimental: every setup was measured on one pod.
 - Cost per result, and an indicative owning vs renting comparison.
 - MIT license.
 
-[Unreleased]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/AWolf81/runpod-deepseek-v41-flash/releases/tag/v0.1.0
