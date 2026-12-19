@@ -1,0 +1,27 @@
+{
+ "label": "prefill-ub8192-n17-pinned",
+ "prefill": {
+  "runs": [
+   {
+    "target_tokens": 8192,
+    "prompt_tokens": 7963,
+    "ttft_s": 12.08,
+    "server_prompt_tok_s": 663.24
+   },
+   {
+    "target_tokens": 32768,
+    "prompt_tokens": 32350,
+    "ttft_s": 14.32,
+    "server_prompt_tok_s": 2270.93
+   },
+   {
+    "target_tokens": 65536,
+    "prompt_tokens": 66273,
+    "ttft_s": 31.02,
+    "server_prompt_tok_s": 2147.17
+   }
+  ],
+  "date": "2026-12-19T20:21:06Z",
+  "wall_s": 58.1
+ }
+}

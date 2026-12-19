@@ -1,0 +1,27 @@
+{
+ "label": "prefill-ub2048-n8",
+ "prefill": {
+  "runs": [
+   {
+    "target_tokens": 8192,
+    "prompt_tokens": 7958,
+    "ttft_s": 9.07,
+    "server_prompt_tok_s": 879.67
+   },
+   {
+    "target_tokens": 32768,
+    "prompt_tokens": 32427,
+    "ttft_s": 26.99,
+    "server_prompt_tok_s": 1204.76
+   },
+   {
+    "target_tokens": 65536,
+    "prompt_tokens": 66081,
+    "ttft_s": 54.64,
+    "server_prompt_tok_s": 1213.3
+   }
+  ],
+  "date": "2026-12-19T20:08:20Z",
+  "wall_s": 91.2
+ }
+}

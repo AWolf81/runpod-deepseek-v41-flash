@@ -1,0 +1,67 @@
+{
+ "label": "prefill-base-n6-pinned",
+ "pelican": {
+  "output_tokens": 7037.0,
+  "ttft_s": 0.97,
+  "end_to_end_s": 83.02,
+  "client_decode_tok_s": 85.76,
+  "end_to_end_tok_s": 84.75,
+  "server_decode_tok_s": 85.77,
+  "svg_complete": "2/2",
+  "runs": [
+   {
+    "finish": "stop",
+    "prompt_tokens": 172,
+    "output_tokens": 6739,
+    "ttft_s": 1.41,
+    "end_to_end_s": 79.81,
+    "client_decode_tok_s": 85.94,
+    "end_to_end_tok_s": 84.44,
+    "server_decode_tok_s": 85.95,
+    "server_prompt_tok_s": 125.38,
+    "draft_n": 5619,
+    "draft_accepted": 4865,
+    "reasoning_chars": 0,
+    "svg_complete": true,
+    "draft_acceptance": 0.866
+   },
+   {
+    "finish": "stop",
+    "prompt_tokens": 172,
+    "output_tokens": 7335,
+    "ttft_s": 0.54,
+    "end_to_end_s": 86.23,
+    "client_decode_tok_s": 85.58,
+    "end_to_end_tok_s": 85.06,
+    "server_decode_tok_s": 85.58,
+    "server_prompt_tok_s": 340.21,
+    "draft_n": 6078,
+    "draft_accepted": 5308,
+    "reasoning_chars": 0,
+    "svg_complete": true,
+    "draft_acceptance": 0.873
+   }
+  ],
+  "thinking_effort": null,
+  "axel": {
+   "output_tokens": 6862,
+   "ttft_s": 4.5,
+   "decode_tok_s": 78.76,
+   "end_to_end_tok_s": 74.91
+  },
+  "date": "2026-12-19T20:37:05Z",
+  "wall_s": 166.0
+ },
+ "short": {
+  "requests": 18,
+  "max_tokens": 256,
+  "output_tokens": 4608,
+  "pooled_decode_tok_s": 64.45,
+  "draft_acceptance": 0.51,
+  "axel": {
+   "pooled_decode_tok_s": 42.81
+  },
+  "date": "2026-12-19T20:38:20Z",
+  "wall_s": 74.9
+ }
+}

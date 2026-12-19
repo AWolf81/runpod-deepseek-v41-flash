@@ -18,7 +18,8 @@ variables when you create the pod.
 for 1 GPU see the settings table in the template README.
 
 **Recommended: 2× RTX PRO 6000 with DSpark speculative decoding** (`DS_DRAFT=Q8_0`,
-`LLAMA_N_CPU_MOE=6`, `LLAMA_EXTRA_ARGS=--tensor-split 55,45`). It decodes at 66-86 tok/s for
+`LLAMA_N_CPU_MOE=6`, `LLAMA_LOAD_MODE=none`, `LLAMA_EXTRA_ARGS=--tensor-split 55,45 -b 2048 -ub 1024`).
+It decodes at 66-86 tok/s and reads prompts at ~1,500 tok/s ([Prompt processing](#prompt-processing-prefill-since-v021)) for
 about $5.44/hr, the lowest cost per token of all setups we measured, and faster than a 4-GPU pod
 with the whole model in VRAM. One GPU works too (25-30 tok/s, experts in system RAM). See
 [Results](#results) and [Cost per result](#cost-per-result).
@@ -29,7 +30,7 @@ Same prompt as Axel Labs. Full-resolution video: [MP4](docs/pelicans-runpod.mp4)
 
 > [!WARNING]
 > **Experimental.** 1214 tested on 2026-12-17 on one 2-GPU pod with the template defaults
-> (80 tok/s, tool calls 10/10). 1017 tested on 2026-12-13 on seven pods: UD-Q2_K_XL on 1× RTX PRO 6000
+> (80 tok/s, tool calls 10/10), prompt processing tuned on 2026-12-19 (2.4× faster). 1017 tested on 2026-12-13 on seven pods: UD-Q2_K_XL on 1× RTX PRO 6000
 > (25-30 tok/s) and 2× (55-59 tok/s, 66-86 tok/s with DSpark), UD-Q4_K_XL on 3× with DSpark
 > (68-87 tok/s) and UD-Q8_K_XL on 4× with everything in VRAM (48 tok/s), see [Results](#results).
 > Other quants are untested, and each setting ran on one pod. Please open an issue with your results.
@@ -107,6 +108,38 @@ strapped to the back; close to the best 1017 run (effort 100, run 2: 58,213 toke
 Raw data: [results/1214-UD-Q2_K_XL-2gpu-ncmoe6-dspark-think100](results/1214-UD-Q2_K_XL-2gpu-ncmoe6-dspark-think100).
 
 Raw data: [results/1214-UD-Q2_K_XL-2gpu-ncmoe6-dspark](results/1214-UD-Q2_K_XL-2gpu-ncmoe6-dspark).
+
+### Prompt processing (prefill, since v0.2.1)
+
+Tested 2026-12-19 on one 2× RTX PRO 6000 pod (377 GB RAM, 64 vCPUs, $5.38/hr), 1214, 256K
+context, DSpark on, llama.cpp b13186. `prefill` test of `scripts/axel_suite.py`: a new log for
+each size, prompt cache off. Decode: 2 pelicans and the 18 short prompts. Raw data in
+[results/prefill-tuning](results/prefill-tuning).
+
+| Setting | Prompt 8K | Prompt 32K | Prompt 64K | Pelican decode | Short prompts |
+|---|---|---|---|---|---|
+| v0.2.0 template: `-ub 512`, mmap, `LLAMA_N_CPU_MOE=6` | 582 tok/s | 629 | 627 (106 s) | 80-86 tok/s | 64-65 tok/s |
+| Pinned RAM (`LLAMA_LOAD_MODE=none`) | 917 | 1,007 | 1,009 | 85.8 | 64.5 |
+| **Pinned + `-b 2048 -ub 1024`, N=6 (v0.2.1 template)** | **1,274** | **1,545** | **1,531 (43 s)** | **84.5** | **63.9** |
+| Pinned + `-ub 2048`, N=8, `--tensor-split 58,42` | 1,125 | 1,903 | 1,823 | 70.6 | 59.1 |
+| Pinned + `-b 4096 -ub 4096`, N=11, `--tensor-split 60,40` | 948 | 2,155 | 2,247 (30 s) | 63.7 | 51.4 |
+| Pinned + `-b 8192 -ub 8192`, N=17, `--tensor-split 67,33` | 663 | 2,271 | 2,147 | | |
+| mmap + `-ub 2048`, N=8, `--tensor-split 58,42` | 880 | 1,205 | 1,213 | | |
+| mmap + `-b 4096 -ub 4096`, N=11, `--tensor-split 60,40` | 816 | 1,608 | 1,574 | | |
+
+- **Why it was slow:** for a prompt, llama.cpp copies the experts that stay in system RAM to the
+  GPU once per ubatch, by default every 512 tokens. With mmap they come from pageable memory.
+- **Pinned RAM** (`LLAMA_LOAD_MODE=none`) copies them at full PCIe speed: 1.6× on its own, with
+  no cost to decode. The pod then needs the RAM experts (~30 GB at N=6) as pinned memory.
+- **A larger ubatch** copies them less often, but the compute buffers grow with it and push more
+  expert layers into RAM (higher `LLAMA_N_CPU_MOE`), which slows decode. `-ub 1024` is the largest
+  that still fits with N=6. `-ub 4096` reads prompts 3.6× faster but decodes 26% slower; it suits
+  agents with long prompts and short answers. `-ub 8192` gains nothing more: it needs N=17, and
+  llama.cpp turns off pipeline parallelism to fit.
+- `-ub 2048` with N=6 or 7 and `-ub 4096` with N=6 or 10 run out of memory while loading.
+- For comparison: SGLang on 8× RTX PRO 6000 (original weights, TP8) reports ~7,000 tok/s, limited
+  by PCIe ([sglang#40877](https://github.com/sgl-project/sglang/issues/40877)). For repeated
+  prompts (agents, chats), llama-server's prompt cache skips the part that is already processed.
 
 ### DeepSeek-V4.1-Flash-1017
 
@@ -325,18 +358,18 @@ Or with [runpodctl](https://docs.runpod.io/runpodctl/overview):
 
 ```bash
 runpodctl template create \
-  --name "deepseek-v41-flash v0.2.0" \
+  --name "deepseek-v41-flash v0.2.1" \
   --image ghcr.io/ggml-org/llama.cpp:server-cuda-b13186 \
   --container-disk-in-gb 20 --volume-in-gb 400 --volume-mount-path /workspace \
   --ports "8000/http,22/tcp" --port-labels "8000=api,22=ssh" \
-  --env '{"LLAMA_API_KEY":"{{ RUNPOD_SECRET_LLAMA_API_KEY }}","DS_DRAFT":"Q8_0","LLAMA_N_CPU_MOE":"6","LLAMA_EXTRA_ARGS":"--tensor-split 55,45","LLAMA_CTX_SIZE":"262144","GPU_PRICE_PER_HR":"5.44"}' \
+  --env '{"LLAMA_API_KEY":"{{ RUNPOD_SECRET_LLAMA_API_KEY }}","DS_DRAFT":"Q8_0","LLAMA_N_CPU_MOE":"6","LLAMA_LOAD_MODE":"none","LLAMA_EXTRA_ARGS":"--tensor-split 55,45 -b 2048 -ub 1024","LLAMA_CTX_SIZE":"262144","GPU_PRICE_PER_HR":"5.44"}' \
   --docker-entrypoint "bash,-c" \
   --docker-start-cmd "curl -fsSL https://raw.githubusercontent.com/AWolf81/runpod-deepseek-v41-flash/main/start.sh -o /start.sh && exec bash /start.sh" \
   --readme "$(cat runpod-template.md)"
 ```
 
 These variables are the recommended [2 GPUs + DSpark](#speculative-decoding-dspark) setup; deploy
-the template with 2 GPUs. For 1 GPU, remove `DS_DRAFT` and `LLAMA_EXTRA_ARGS` and set
+the template with 2 GPUs. For 1 GPU, remove `DS_DRAFT`, `LLAMA_LOAD_MODE` and `LLAMA_EXTRA_ARGS` and set
 `LLAMA_N_CPU_MOE=24` and `LLAMA_CTX_SIZE=131072` when you create the pod. Without any of them, `start.sh` falls back to its
 1-GPU defaults (`LLAMA_N_CPU_MOE=28`, no drafter).
 
@@ -451,7 +484,7 @@ longer than that.
 | `LLAMA_CTX_SIZE` | `65536` (template: `262144`) | Shared by all parallel slots. 256K tested on 2 GPUs, 128K on 1 GPU |
 | `LLAMA_EXTRA_ARGS` | none | More llama-server flags, split on spaces |
 | `LLAMA_THREADS` | the pod's vCPU count | |
-| `LLAMA_LOAD_MODE` | `mmap` | |
+| `LLAMA_LOAD_MODE` | `mmap` (template: `none`) | `none`: experts in pinned RAM, prompts read 1.6× faster on 2 GPUs, see [Prompt processing](#prompt-processing-prefill-since-v021). Not tested on 1 GPU |
 | `LLAMA_REASONING_EFFORT` | `75` | 1-100. low = 50, medium = 62, high = 75, max = 100 |
 | `GPU_PRICE_PER_HR` | `2.69` | Only used for the cost line in the log |
 | `DS_DRAFT` | none | `Q8_0` (7.98 GB) or `BF16` (8.51 GB): DSpark drafter for speculative decoding, see [below](#speculative-decoding-dspark) |
@@ -616,8 +649,13 @@ tested). `bench.sh` sends random words, which the drafter cannot predict, so use
 - **`LLAMA_THREADS`:** vCPUs are usually hyperthreads. The test pod had 32; try `16` against the
   default.
 - **`LLAMA_LOAD_MODE=none`:** loads the experts into pinned RAM instead of mapping the file. Uploads
-  to the GPU are faster, which helps long prompts, and Engram reads cannot push experts out of the
-  page cache. The Engram table itself stays on disk.
+  to the GPU are faster: prompts read 1.6× faster on 2 GPUs, 2.4× together with `-ub 1024`, see
+  [Prompt processing](#prompt-processing-prefill-since-v021). Engram reads cannot push experts out
+  of the page cache. The Engram table itself stays on disk. Not tested on 1 GPU, where about 110 GB
+  of experts would be pinned.
+- **`-b`/`-ub` (in `LLAMA_EXTRA_ARGS`):** a larger ubatch reads prompts faster but needs larger
+  compute buffers, so raise `LLAMA_N_CPU_MOE` if loading fails with `failed to allocate compute pp
+  buffers`. Tested values in [Prompt processing](#prompt-processing-prefill-since-v021).
 - **`LLAMA_EXTRA_ARGS=--moe-cache-mib 8192`:** keeps the most used RAM experts in a GPU cache. It
   competes with a lower N for the same VRAM, so benchmark both. See `docs/moe-cache.md` in llama.cpp.
 - **`LLAMA_EXTRA_ARGS=--parallel 1`:** one slot instead of four, for a single user.

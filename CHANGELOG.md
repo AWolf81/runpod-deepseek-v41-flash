@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-19
+
+### Changed
+
+- Template: prompts are read 2.4× faster on 2 GPUs (627 → 1,531 tok/s at 64K) with the same
+  decode speed: `LLAMA_LOAD_MODE=none` (pinned RAM) and `-b 2048 -ub 1024` in `LLAMA_EXTRA_ARGS`.
+  `start.sh` is unchanged; only the template variables changed.
+
+### Added
+
+- `prefill` test in `scripts/axel_suite.py`: prompt processing at 8K, 32K and 64K tokens.
+- Prompt processing results for ubatch 512-8192, mmap and pinned RAM, and their decode cost
+  (README, `results/prefill-tuning`).
+- Template README: setting for long prompts (`-ub 4096`, about 2,200 tok/s).
+
+### Fixed
+
+- Template: `LLAMA_CTX_SIZE=262144` was missing, so new pods started with 64K context.
+
 ## [0.2.0] - 2026-12-17
 
 ### Changed
@@ -81,7 +100,8 @@ First release. Experimental: every setup was measured on one pod.
 - Cost per result, and an indicative owning vs renting comparison.
 - MIT license.
 
-[Unreleased]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/AWolf81/runpod-deepseek-v41-flash/releases/tag/v0.1.0

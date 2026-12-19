@@ -1,0 +1,27 @@
+{
+ "label": "prefill-n6-pinned-ub512",
+ "prefill": {
+  "runs": [
+   {
+    "target_tokens": 8192,
+    "prompt_tokens": 8086,
+    "ttft_s": 8.86,
+    "server_prompt_tok_s": 916.7
+   },
+   {
+    "target_tokens": 32768,
+    "prompt_tokens": 32508,
+    "ttft_s": 32.42,
+    "server_prompt_tok_s": 1006.78
+   },
+   {
+    "target_tokens": 65536,
+    "prompt_tokens": 66302,
+    "ttft_s": 65.85,
+    "server_prompt_tok_s": 1008.94
+   }
+  ],
+  "date": "2026-12-19T20:41:25Z",
+  "wall_s": 107.6
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "label": "prefill-ub1024-n7-pinned",
+ "prefill": {
+  "runs": [
+   {
+    "target_tokens": 8192,
+    "prompt_tokens": 7999,
+    "ttft_s": 7.15,
+    "server_prompt_tok_s": 1121.88
+   },
+   {
+    "target_tokens": 32768,
+    "prompt_tokens": 32661,
+    "ttft_s": 23.08,
+    "server_prompt_tok_s": 1420.41
+   },
+   {
+    "target_tokens": 65536,
+    "prompt_tokens": 66323,
+    "ttft_s": 46.24,
+    "server_prompt_tok_s": 1438.81
+   }
+  ],
+  "date": "2026-12-19T20:45:23Z",
+  "wall_s": 76.9
+ }
+}

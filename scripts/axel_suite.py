@@ -15,6 +15,8 @@ Source: https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090
   tools    Not an Axel test. OpenAI tool calling: one call, two parallel calls of the same
            tool, two different tools at once, a round trip with tool results, and a prompt
            that needs no tool. Each case runs with thinking off and on (effort 50).
+  prefill  Not an Axel test. Prompt processing speed at 8K, 32K and 64K tokens: a new log
+           for each size, prompt cache off, thinking off, 8 output tokens.
 
 Results go to results/<label>/ (summary.json, pelican.svg, ...). Standard library only.
   BASE_URL=https://<pod-id>-8000.proxy.runpod.net LLAMA_API_KEY=... \
@@ -145,7 +147,8 @@ def short(base, key, out):
             "axel": {"pooled_decode_tok_s": 42.81}}
 
 
-def needle(base, key, out, target_tokens, seed=7):
+def make_log(base, key, target_tokens, seed=7):
+    """Synthetic engineering log of about target_tokens with three secrets; returns (prompt, secrets)."""
     rng = random.Random(seed)
     secrets = {"calibration_checksum": f"CAL-{rng.randrange(16**8):08X}",
                "thermal_interlock_token": f"TIL-{rng.randrange(10**6):06d}-{rng.choice('QRSTUVWXYZ')}",
@@ -172,6 +175,11 @@ def needle(base, key, out, target_tokens, seed=7):
               "\n\nFrom the log above, return only a JSON object with the keys "
               "\"calibration_checksum\", \"thermal_interlock_token\" and \"verification_signoff_key\", "
               "each set to the exact value recorded in the log.")
+    return prompt, secrets
+
+
+def needle(base, key, out, target_tokens, seed=7):
+    prompt, secrets = make_log(base, key, target_tokens, seed)
     r = chat(base, key, prompt, thinking=True, effort=50, max_tokens=4096)
     (out / "needle_answer.txt").write_text(r["content"])
     got = {}
@@ -188,6 +196,18 @@ def needle(base, key, out, target_tokens, seed=7):
             "draft_acceptance": round(r["draft_accepted"] / r["draft_n"], 3) if r["draft_n"] else None,
             "correct": f"{correct}/3", "expected": secrets, "got": got,
             "axel": {"prompt_tokens": 127993, "ttft_s": 196.90, "correct": "3/3"}}
+
+
+def prefill(base, key, out, sizes=(8192, 32768, 65536)):
+    """Prompt processing only: a fresh log per size (new seed, cache_prompt off), 8 output tokens."""
+    runs = []
+    for i, size in enumerate(sizes):
+        prompt, _ = make_log(base, key, size, seed=int(time.time()) + i)
+        r = chat(base, key, prompt, thinking=False, max_tokens=8)
+        runs.append({"target_tokens": size, "prompt_tokens": r["prompt_tokens"], "ttft_s": r["ttft_s"],
+                     "server_prompt_tok_s": r["server_prompt_tok_s"]})
+        print(json.dumps(runs[-1]), flush=True)
+    return {"runs": runs}
 
 
 TOOLS = [
@@ -297,6 +317,8 @@ def main():
             res = needle(base, key, out, a.needle_tokens)
         elif t == "tools":
             res = tools(base, key, out)
+        elif t == "prefill":
+            res = prefill(base, key, out)
         else:
             sys.exit(f"unknown test {t}")
         res["date"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

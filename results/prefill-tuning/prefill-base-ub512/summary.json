@@ -1,0 +1,27 @@
+{
+ "label": "prefill-base-ub512",
+ "prefill": {
+  "runs": [
+   {
+    "target_tokens": 8192,
+    "prompt_tokens": 7954,
+    "ttft_s": 13.68,
+    "server_prompt_tok_s": 582.07
+   },
+   {
+    "target_tokens": 32768,
+    "prompt_tokens": 32383,
+    "ttft_s": 51.55,
+    "server_prompt_tok_s": 628.99
+   },
+   {
+    "target_tokens": 65536,
+    "prompt_tokens": 66225,
+    "ttft_s": 105.71,
+    "server_prompt_tok_s": 627.47
+   }
+  ],
+  "date": "2026-12-19T20:04:09Z",
+  "wall_s": 171.4
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "label": "prefill-ub4096-n11",
+ "prefill": {
+  "runs": [
+   {
+    "target_tokens": 8192,
+    "prompt_tokens": 7966,
+    "ttft_s": 9.78,
+    "server_prompt_tok_s": 816.23
+   },
+   {
+    "target_tokens": 32768,
+    "prompt_tokens": 32779,
+    "ttft_s": 20.5,
+    "server_prompt_tok_s": 1607.61
+   },
+   {
+    "target_tokens": 65536,
+    "prompt_tokens": 66328,
+    "ttft_s": 42.31,
+    "server_prompt_tok_s": 1573.59
+   }
+  ],
+  "date": "2026-12-19T20:13:35Z",
+  "wall_s": 73.1
+ }
+}

@@ -1,4 +1,4 @@
-# DeepSeek-V4.1-Flash-1214 (llama.cpp), v0.2.0, experimental
+# DeepSeek-V4.1-Flash-1214 (llama.cpp), v0.2.1, experimental
 
 ## Settings: pick the number of GPUs first
 
@@ -7,10 +7,12 @@
 | GPU count when deploying | **2** | 1 |
 | `DS_DRAFT` | `Q8_0` | remove it |
 | `LLAMA_N_CPU_MOE` | `6` | `24` |
-| `LLAMA_EXTRA_ARGS` | `--tensor-split 55,45` | remove it |
+| `LLAMA_LOAD_MODE` | `none` (pinned RAM, faster prompts) | remove it |
+| `LLAMA_EXTRA_ARGS` | `--tensor-split 55,45 -b 2048 -ub 1024` | remove it |
 | `LLAMA_CTX_SIZE` | `262144` (256K, tested) | `131072` (128K, tested) |
 | `GPU_PRICE_PER_HR` (download cost in the log) | `5.44` | `2.75` |
-| Decode speed | 65-80 tok/s (1214) | 25-30 tok/s (1017) |
+| Decode speed | 65-85 tok/s (1214) | 25-30 tok/s (1017) |
+| Prompt reading | ~1,500 tok/s (1214) | ~200 tok/s (1017) |
 | Cost (Secure Cloud) | about $5.44/hr | about $2.75/hr |
 
 The template is set for **2 GPUs**. Deploying it unchanged on 1 GPU runs out of memory while
@@ -48,6 +50,8 @@ Thinking: `"chat_template_kwargs": {"thinking_mode": "chat"}` (off, fastest) or
 
 ## Other setups
 - 2 GPUs without drafter: remove `DS_DRAFT`, `LLAMA_N_CPU_MOE=4` (55-59 tok/s).
+- 2 GPUs for long prompts (agents): `LLAMA_N_CPU_MOE=11`,
+  `LLAMA_EXTRA_ARGS=--tensor-split 60,40 -b 4096 -ub 4096`: prompts ~2,200 tok/s, decode ~64 tok/s.
 - Closest to the original weights: 3 GPUs, 500 GB volume, `DS_QUANT=UD-Q4_K_XL`, `DS_ENGRAM=Q6_K`,
   `DS_DRAFT=Q8_0`, `LLAMA_N_CPU_MOE=5`, `LLAMA_EXTRA_ARGS=--tensor-split 40,30,30` (68-87 tok/s).
 
