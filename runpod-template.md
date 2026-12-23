@@ -1,4 +1,4 @@
-# DeepSeek-V4.1-Flash-1214 (llama.cpp), v0.2.1, experimental
+# DeepSeek-V4.1-Flash-1214 (llama.cpp), v0.3.0, experimental
 
 ## Settings: pick the number of GPUs first
 
@@ -47,6 +47,22 @@ Use streaming: the RunPod proxy cuts requests that take longer than 100 s.
 Web UI: `https://<pod-id>-8000.proxy.runpod.net/` (asks for the API key).
 Thinking: `"chat_template_kwargs": {"thinking_mode": "chat"}` (off, fastest) or
 `{"thinking_mode": "thinking", "reasoning_effort": 100}` (best quality, much slower).
+
+## Agent on the pod: DeepSeek Harness (optional, new in v0.3.0)
+Add `DSH_VERSION=0.3.0-rc.4` and the pod installs DeepSeek Harness (`dsh`, ~1 GB on the volume, about
+a minute) and starts its web UI once the model is loaded. Its tools act on the pod
+(`/workspace/projects`). The login URL with its token is in the log (`[dsh] dsh web: ...`).
+- Default `DSH_BIND=local`: tunnel over SSH, `ssh -L 3080:127.0.0.1:3080 root@<ip> -p <port>`, then
+  open `http://127.0.0.1:3080/?token=...`.
+- `DSH_BIND=proxy`: `https://<pod-id>-3080.proxy.runpod.net/?token=...`. Public URL: the token is
+  the only lock, and the agent can run shell commands. Do not share it.
+- Over SSH in a terminal: `dsh --profile headless "your task"`.
+- `DSH_SKILLS=strix`: Strix security-testing skills. They run the `strix` CLI, which needs Docker
+  (not on RunPod) or a Strix Cloud account. Only test what you may test.
+
+Tested with a stand-in server, not yet with the real model on a GPU pod. To use opencode or
+another agent on your own computer instead, point it at `https://<pod-id>-8000.proxy.runpod.net/v1`
+with your `LLAMA_API_KEY`. Details: "Agents" in the repo README.
 
 ## Other setups
 - 2 GPUs without drafter: remove `DS_DRAFT`, `LLAMA_N_CPU_MOE=4` (55-59 tok/s).

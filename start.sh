@@ -218,7 +218,159 @@ if [[ -n "${DS_DRAFT}" ]]; then
                 --spec-draft-n-max "${LLAMA_DRAFT_N_MAX:-3}" --gpu-layers-draft all)
 fi
 
-# ---------- 4) Serve ----------
+# ---------- 4) Optional: DeepSeek Harness (dsh), an agent that uses this server ----------
+# Off unless DSH_VERSION is set. Runs in the background and never stops llama-server.
+# Node, dsh and its home live on the volume disk, so later boots skip the install.
+DSH_VERSION="${DSH_VERSION:-}"
+DSH_PORT="${DSH_PORT:-3080}"
+DSH_BIND="${DSH_BIND:-local}"          # local: 127.0.0.1, reach it over SSH. proxy: RunPod proxy URL
+DSH_NODE_VERSION="${DSH_NODE_VERSION:-v24.24.0}"
+DSH_SKILLS="${DSH_SKILLS:-}"            # strix: Strix security-testing skills
+STRIX_REF="${STRIX_REF:-cd443cebc7be1518a30fdc8e0c7b17bbc0528449}"
+DSH_ROOT="${DSH_ROOT:-/workspace/dsh}"
+DSH_WORKDIR="${DSH_WORKDIR:-/workspace/projects}"
+
+dlog() { echo "[dsh] $(date -u +%FT%TZ) $*"; }
+
+dsh_install() {
+    local node_dir="${DSH_ROOT}/node-${DSH_NODE_VERSION}" tarball sums
+    if [[ ! -x "${node_dir}/bin/node" ]]; then
+        tarball="node-${DSH_NODE_VERSION}-linux-x64.tar.gz"
+        dlog "installing Node.js ${DSH_NODE_VERSION}"
+        mkdir -p "${DSH_ROOT}/tmp"
+        curl -fsSL "https://nodejs.org/dist/${DSH_NODE_VERSION}/${tarball}" -o "${DSH_ROOT}/tmp/${tarball}" &&
+        sums="$(curl -fsSL "https://nodejs.org/dist/${DSH_NODE_VERSION}/SHASUMS256.txt")" &&
+        (cd "${DSH_ROOT}/tmp" && grep " ${tarball}\$" <<< "${sums}" | sha256sum -c --quiet) &&
+        mkdir -p "${node_dir}" &&
+        tar -xzf "${DSH_ROOT}/tmp/${tarball}" -C "${node_dir}" --strip-components=1 &&
+        rm -rf "${DSH_ROOT}/tmp" || return 1
+    fi
+    export PATH="${DSH_ROOT}/npm/bin:${node_dir}/bin:${PATH}"
+    if [[ "$(dsh --version 2>/dev/null)" != *"${DSH_VERSION}"* ]]; then
+        dlog "installing @deepseek-ai/dsh@${DSH_VERSION}"
+        npm install -g --prefix "${DSH_ROOT}/npm" --no-fund --no-audit --loglevel=error \
+            "@deepseek-ai/dsh@${DSH_VERSION}" || return 1
+    fi
+}
+
+# Context per request: llama-server splits LLAMA_CTX_SIZE between its parallel slots.
+dsh_context() {
+    curl -fsS -H "Authorization: Bearer ${LLAMA_API_KEY}" "http://127.0.0.1:${LLAMA_PORT:-8000}/props" |
+        python3 -c 'import json,sys; print(json.load(sys.stdin)["default_generation_settings"]["n_ctx"])' 2>/dev/null ||
+        echo "${LLAMA_CTX_SIZE}"
+}
+
+# Provider and default model, in the patch file of the web and headless profiles. Not in
+# $DSH_HOME/cordis.patch.yml: that layer outranks the profiles, so it would undo settings saved in
+# the web UI. A profile file is only (re)written while nobody has changed it since start.sh wrote it.
+dsh_config() {
+    local ctx="$1" p file sum
+    mkdir -p "${DSH_HOME}" "${DSH_WORKDIR}"
+    for p in web headless; do
+        file="${DSH_HOME}/profiles/${p}/cordis.patch.yml"
+        sum="${DSH_ROOT}/.${p}-patch.sha256"
+        [[ -f "${file}" ]] || dsh --profile "${p}" --help >/dev/null 2>&1 || true   # creates the profile
+        if [[ ! -f "${file}" ]]; then
+            dlog "WARNING: profile ${p} missing, provider not configured"
+        elif ! grep -qvE '^\s*(#.*)?$|^\[\]$' "${file}" ||
+             { [[ -f "${sum}" ]] && sha256sum --status -c "${sum}"; }; then
+            dsh_patch "${ctx}" > "${file}" && sha256sum "${file}" > "${sum}"
+        else
+            dlog "profile ${p}: settings changed in dsh, leaving ${file} as it is"
+        fi
+    done
+    # Same settings for SSH logins, which do not get the container's environment
+    (umask 077; printf 'export %s=%q\n' PATH "${PATH}" DSH_HOME "${DSH_HOME}" \
+        LLAMA_API_KEY "${LLAMA_API_KEY}" > /etc/profile.d/dsh.sh)
+}
+
+dsh_patch() {
+    local model="${SERVED_MODEL_NAME:-deepseek-v4.1-flash}" ctx="$1"
+    cat <<EOF
+# Written by start.sh (runpod-deepseek-v41-flash). start.sh updates this file on each boot until
+# you change it, in the web UI or here; after that it leaves it alone.
+- id: llm-pi-ai
+  config:
+    providers:
+      runpod:
+        displayName: RunPod llama-server
+        apiKeyEnv: LLAMA_API_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:${LLAMA_PORT:-8000}/v1
+        compat:
+          maxTokensField: max_tokens
+          supportsDeveloperRole: false
+          supportsStore: false
+          supportsReasoningEffort: false
+          # Thinking off/on in the model picker becomes thinking_mode chat/thinking.
+          # The effort stays at LLAMA_REASONING_EFFORT.
+          thinkingFormat: chat-template
+          chatTemplateKwargs:
+            thinking_mode: {"\$var": thinking.effort}
+        models:
+          - id: ${model}
+            name: DeepSeek-V4.1-Flash (this pod)
+            contextWindow: ${ctx}
+            maxTokens: 32768
+            reasoningEfforts:
+              off: chat
+              high: thinking
+- id: agent-default-model
+  config:
+    provider: runpod
+    model: ${model}
+EOF
+}
+
+dsh_skills() {
+    [[ ",${DSH_SKILLS}," == *",strix,"* ]] || return 0
+    [[ -f "${DSH_HOME}/skills/.strix-${STRIX_REF}" ]] && return 0
+    dlog "installing Strix skills (usestrix/strix@${STRIX_REF:0:12})"
+    local tmp="${DSH_ROOT}/tmp-strix"
+    rm -rf "${tmp}" && mkdir -p "${tmp}" "${DSH_HOME}/skills" &&
+    curl -fsSL "https://codeload.github.com/usestrix/strix/tar.gz/${STRIX_REF}" |
+        tar -xz -C "${tmp}" --strip-components=1 --wildcards '*/skills/*' &&
+    rm -f "${DSH_HOME}"/skills/.strix-* &&
+    cp -r "${tmp}"/skills/* "${DSH_HOME}/skills/" &&
+    touch "${DSH_HOME}/skills/.strix-${STRIX_REF}" &&
+    rm -rf "${tmp}"
+}
+
+# The RunPod proxy reaches the pod's own address, not 127.0.0.1. dsh refuses 0.0.0.0.
+pod_ip() {
+    python3 -c 'import socket; s=socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect(("10.255.255.255", 1)); print(s.getsockname()[0])'
+}
+
+dsh_main() {
+    export DSH_HOME="${DSH_ROOT}/home"
+    local args=(--port "${DSH_PORT}" --no-open) public
+    dsh_install || { dlog "ERROR: install failed, DeepSeek Harness not started"; return 1; }
+    dsh_skills || dlog "WARNING: Strix skills not installed"
+    dlog "dsh $(dsh --version 2>/dev/null) installed; waiting for llama-server"
+    until curl -fs "http://127.0.0.1:${LLAMA_PORT:-8000}/health" >/dev/null 2>&1; do sleep 10; done
+    dsh_config "$(dsh_context)"
+    case "${DSH_BIND}" in
+        local) args+=(--host 127.0.0.1) ;;
+        proxy)
+            [[ -n "${RUNPOD_POD_ID:-}" ]] || { dlog "ERROR: DSH_BIND=proxy needs RUNPOD_POD_ID"; return 1; }
+            public="${RUNPOD_POD_ID}-${DSH_PORT}.proxy.runpod.net"
+            args+=(--host "$(pod_ip)" --trusted-host "${public}" --public-url "https://${public}/") ;;
+        *) dlog "ERROR: DSH_BIND must be local or proxy"; return 1 ;;
+    esac
+    cd "${DSH_WORKDIR}"
+    while true; do
+        dlog "starting: dsh --profile web ${args[*]} (the login URL with its token follows)"
+        dsh --profile web "${args[@]}" 2>&1 | sed -u 's/^/[dsh] /' | tee -a "${DSH_ROOT}/dsh.log" || true
+        dlog "dsh exited, restarting in 30 s"
+        sleep 30
+    done
+}
+
+if [[ -n "${DSH_VERSION}" ]]; then
+    dsh_main &
+fi
+
+# ---------- 5) Serve ----------
 # nproc can report all cores of the host instead of the pod's share, and too many threads
 # make CPU experts much slower. Order: LLAMA_THREADS, RunPod's vCPU count, cgroup limit, nproc.
 cpu_count() {

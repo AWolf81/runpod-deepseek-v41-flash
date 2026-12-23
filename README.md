@@ -14,6 +14,10 @@ variables when you create the pod.
 **Model release: DeepSeek-V4.1-Flash-1214** (since v0.2.0, with parallel tool calls), see
 [1214 results](#deepseek-v41-flash-1214-default-since-v020). 1017 is still available with `DS_REPO`.
 
+**Agents (since v0.3.0):** set `DSH_VERSION=0.3.0-rc.4` and the pod also runs
+[DeepSeek Harness](#deepseek-harness-on-the-pod), DeepSeek's agent, next to the model; or connect
+[opencode](#opencode-on-your-computer) on your computer to the pod's API.
+
 **Use the public template:** [DeepSeek-V4.1-Flash on RunPod](https://console.runpod.io/hub/template/yyvado2r7r?ref=nqca85x5). It is set up for 2 GPUs;
 for 1 GPU see the settings table in the template README.
 
@@ -341,7 +345,7 @@ RunPod → Templates → New Template:
 | Container start command | see below |
 | Container disk | 20 GB |
 | Volume disk | **400 GB**, mounted at `/workspace` |
-| Expose HTTP ports | `8000`, label `api` |
+| Expose HTTP ports | `8000`, label `api`; `3080`, label `dsh` (only for [DeepSeek Harness](#deepseek-harness-on-the-pod) with `DSH_BIND=proxy`) |
 | Expose TCP ports | `22`, label `ssh` (only for SSH) |
 | Environment variables | `LLAMA_API_KEY`, plus any [others](#environment-variables) you want to offer |
 
@@ -358,10 +362,10 @@ Or with [runpodctl](https://docs.runpod.io/runpodctl/overview):
 
 ```bash
 runpodctl template create \
-  --name "deepseek-v41-flash v0.2.1" \
+  --name "deepseek-v41-flash v0.3.0" \
   --image ghcr.io/ggml-org/llama.cpp:server-cuda-b13186 \
   --container-disk-in-gb 20 --volume-in-gb 400 --volume-mount-path /workspace \
-  --ports "8000/http,22/tcp" --port-labels "8000=api,22=ssh" \
+  --ports "8000/http,3080/http,22/tcp" --port-labels "8000=api,3080=dsh,22=ssh" \
   --env '{"LLAMA_API_KEY":"{{ RUNPOD_SECRET_LLAMA_API_KEY }}","DS_DRAFT":"Q8_0","LLAMA_N_CPU_MOE":"6","LLAMA_LOAD_MODE":"none","LLAMA_EXTRA_ARGS":"--tensor-split 55,45 -b 2048 -ub 1024","LLAMA_CTX_SIZE":"262144","GPU_PRICE_PER_HR":"5.44"}' \
   --docker-entrypoint "bash,-c" \
   --docker-start-cmd "curl -fsSL https://raw.githubusercontent.com/AWolf81/runpod-deepseek-v41-flash/main/start.sh -o /start.sh && exec bash /start.sh" \
@@ -492,6 +496,7 @@ longer than that.
 | `DS_ENGRAM` | none | `Q6_K`, `Q5_K` or `IQ4_NL`: separate Engram table instead of the quant's own, required for Q3/Q4/Q8, see [Quants](#quants) |
 | `DS_FORCE_DOWNLOAD` | `0` | `1` checks the files against Hugging Face again |
 | `PUBLIC_KEY` | set by RunPod | Starts SSH, see below |
+| `DSH_VERSION`, `DSH_BIND`, `DSH_SKILLS`, … | not set | Optional DeepSeek Harness agent on the pod, see [Agents](#agents-deepseek-harness-on-the-pod-or-opencode-on-your-computer) |
 
 [.env.example](.env.example) lists the common ones.
 
@@ -505,6 +510,137 @@ RunPod sets `PUBLIC_KEY` from the SSH keys in your account. `start.sh` then inst
 `sshd` (key login only). Expose TCP port 22 and use the "SSH over exposed TCP" command from the
 Connect tab. Each fresh container creates new host keys, so your client may report a changed host
 key after a stop and start.
+
+## Agents: DeepSeek Harness on the pod, or opencode on your computer
+
+The pod serves an OpenAI-compatible API, so two kinds of agent can use it:
+
+| | DeepSeek Harness on the pod (since v0.3.0) | opencode (or another agent) on your computer |
+|---|---|---|
+| Runs | on the pod, next to llama-server | on your machine |
+| Its tools (shell, files) act on | the pod: `/workspace/projects` | your machine and your local repo |
+| Talks to the model | over `127.0.0.1`, no proxy, no 100 s limit | over the RunPod proxy, streaming |
+| Setup | `DSH_VERSION` when you create the pod | a provider entry in `opencode.json` |
+| Use it from | a browser (SSH tunnel or proxy URL), or SSH in a terminal | your terminal |
+
+Use opencode when the code lives on your computer. Use DeepSeek Harness when the agent should work
+on the pod, for example to clone a repo there, run long jobs, or keep working when your laptop is
+off. Both can run at the same time. opencode cannot drive DeepSeek Harness: they are two separate
+agents that share the model.
+
+### DeepSeek Harness on the pod
+
+[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (`dsh`) is DeepSeek's open-source
+agent (MIT, developer preview). Set `DSH_VERSION` when you create the pod and `start.sh` installs
+Node.js and `dsh` on the volume disk (~1 GB, about one minute; later boots reuse it), points it at
+llama-server and starts its web UI once the model is loaded. llama-server starts as before; if
+`dsh` fails, the API keeps running.
+
+| Variable | Default | |
+|---|---|---|
+| `DSH_VERSION` | not set (off) | npm version of `@deepseek-ai/dsh`, tested: `0.3.0-rc.4`. Pin a version: dsh is a developer preview and its config format still changes |
+| `DSH_BIND` | `local` | `local`: web UI on `127.0.0.1`, reach it over an SSH tunnel. `proxy`: on the RunPod proxy URL `https://<pod-id>-3080.proxy.runpod.net` |
+| `DSH_PORT` | `3080` | Web UI port. For `proxy`, the template must expose it as an HTTP port (the template does) |
+| `DSH_SKILLS` | not set | `strix`: install the [Strix](https://github.com/usestrix/strix) security-testing skills, see below |
+| `STRIX_REF` | `cd443ceb…` (2026-12-22) | Commit of usestrix/strix to take the skills from |
+| `DSH_NODE_VERSION` | `v24.24.0` | Node.js release (dsh 0.3 needs ≥ 24.22.3); the download is checked against its SHA-256 |
+| `DSH_WORKDIR` | `/workspace/projects` | The agent's working folder |
+
+What `start.sh` sets up:
+
+- Node.js, `dsh` and its home (`DSH_HOME=/workspace/dsh/home`: sessions, settings, skills) live in
+  `/workspace/dsh`, so they survive a pod restart. Terminating the pod deletes them.
+- The patch files of the `web` and `headless` profiles
+  (`/workspace/dsh/home/profiles/<profile>/cordis.patch.yml`) get a provider `runpod`
+  (`http://127.0.0.1:8000/v1`, key from `LLAMA_API_KEY`) as the default model. The context size is
+  read from llama-server (`LLAMA_CTX_SIZE` divided by its parallel slots). `start.sh` updates the
+  files on each boot until you change them (in the web UI or by hand); then it leaves them alone and
+  logs that. Delete a file to get the defaults back on the next boot.
+- **Thinking** is off by default, as recommended for everyday use (`thinking_mode: chat`). Choose
+  `high` in the model picker to turn it on (`thinking_mode: thinking`). The effort itself stays at
+  `LLAMA_REASONING_EFFORT`.
+- `/etc/profile.d/dsh.sh` (root only) puts `dsh`, `DSH_HOME` and `LLAMA_API_KEY` into SSH logins.
+- The log shows `[dsh]` lines, including the login URL with its token:
+  `[dsh] dsh web: http://127.0.0.1:3080/?token=...`. Also in `/workspace/dsh/dsh.log`.
+
+**From a browser over SSH (`DSH_BIND=local`, the default).** The web UI listens only on the pod
+itself, so nothing new is exposed. Tunnel it with the SSH command from the Connect tab plus `-L`:
+
+```bash
+ssh -L 3080:127.0.0.1:3080 root@<ip> -p <port> -i ~/.ssh/id_ed25519
+```
+
+Then open the URL with the token from the log (`http://127.0.0.1:3080/?token=...`) on your
+computer. Without the token the UI answers 401.
+
+**From a browser over the RunPod proxy (`DSH_BIND=proxy`).** No SSH needed. The log prints
+`https://<pod-id>-3080.proxy.runpod.net/?token=...`. The proxy URL is public, so the token is the
+only lock: anyone who has the URL can run shell commands on your pod. Do not share it or paste it
+into screenshots. With `proxy`, the SSH tunnel above does not work.
+
+**In a terminal over SSH.** Log in with SSH and run one task:
+
+```bash
+cd /workspace/projects
+dsh --profile headless "clone https://github.com/<you>/<repo> and run its tests"
+```
+
+The answer goes to stdout. `--json` prints the run as events, `--session-id <id>` continues a
+session. dsh asks before risky actions in the web UI; `--permission-mode` and `--approval-policy`
+choose what a headless run may do (`dsh --profile headless --help`). The agent runs as root on the
+pod: give it a pod with nothing you would mind losing.
+
+**Strix skills (`DSH_SKILLS=strix`).** Copies the nine skills from
+[usestrix/strix](https://github.com/usestrix/strix/tree/main/skills) (Apache-2.0) to
+`/workspace/dsh/home/skills`, where dsh finds them (OWASP Top 10, web app, API and code security
+testing, fixing findings, CI scanning). Every one of them drives the `strix` CLI, and the CLI needs a
+Docker daemon for its sandbox, which a RunPod pod does not have. On the pod, the skills can only
+use Strix Cloud (`strix cloud ...`, an app.strix.ai account; install the CLI with
+`pipx install strix-agent`). For the free, self-hosted scans, run Strix on a machine with Docker and
+point it at this pod: `STRIX_LLM=openai/deepseek-v4.1-flash`,
+`LLM_API_BASE=https://<pod-id>-8000.proxy.runpod.net/v1`, `LLM_API_KEY=$LLAMA_API_KEY` (not
+tested). Some of the skills failed third-party audits on skills.sh. Only test systems you are
+allowed to test.
+
+Tested 2026-12-23 in the `server-cuda-b13186` image with a stand-in for llama-server (no GPU):
+install, second boot without reinstall, the provider and API key, `thinking_mode: chat`, the
+headless run from an SSH-style login shell, both bind modes (401 without the token), profile files
+left alone after a change, and the Strix skills in the system prompt. **Not yet tested with the
+real model on a GPU pod**, nor tool calls through dsh.
+
+### opencode on your computer
+
+[opencode](https://opencode.ai) talks to any OpenAI-compatible server. Add the pod as a provider in
+`opencode.json` (in your project or `~/.config/opencode/`):
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "runpod": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "RunPod DeepSeek-V4.1-Flash",
+      "options": {
+        "baseURL": "https://<pod-id>-8000.proxy.runpod.net/v1",
+        "apiKey": "{env:LLAMA_API_KEY}"
+      },
+      "models": {
+        "deepseek-v4.1-flash": {
+          "name": "DeepSeek-V4.1-Flash",
+          "tool_call": true,
+          "limit": { "context": 65536, "output": 32768 }
+        }
+      }
+    }
+  }
+}
+```
+
+Then `export LLAMA_API_KEY=...`, start `opencode` and pick `runpod/deepseek-v4.1-flash` with
+`/models`. Set `limit.context` to the context of one slot (`curl -H "Authorization: Bearer
+$LLAMA_API_KEY" $BASE_URL/props`, `default_generation_settings.n_ctx`). opencode streams, so the
+proxy's 100 s limit does not apply. Its tools run on your computer; the pod only generates text.
+This works the same for other agents that accept an OpenAI-compatible base URL. Not tested yet.
 
 ## Quants
 

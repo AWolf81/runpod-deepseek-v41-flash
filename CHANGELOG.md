@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
+### Added
+
+- Optional DeepSeek Harness (`dsh`) agent on the pod: set `DSH_VERSION` (tested `0.3.0-rc.4`).
+  `start.sh` installs Node.js (SHA-256 checked) and `dsh` on the volume disk, points it at
+  llama-server (provider `runpod`, key from `LLAMA_API_KEY`, context read from `/props`) and starts
+  its web UI on port 3080 once the model is loaded. Runs in the background; llama-server is
+  unaffected if it fails.
+- `DSH_BIND`: `local` (default, `127.0.0.1`, reach it over an SSH tunnel) or `proxy` (RunPod proxy
+  URL, token login). Also `DSH_PORT`, `DSH_NODE_VERSION`, `DSH_WORKDIR`.
+- `DSH_SKILLS=strix`: the nine Strix security-testing skills (usestrix/strix, pinned by
+  `STRIX_REF`). They drive the `strix` CLI, which needs Docker or a Strix Cloud account.
+- SSH logins get `dsh`, `DSH_HOME` and `LLAMA_API_KEY` (`/etc/profile.d/dsh.sh`, root only), so
+  `dsh --profile headless "task"` works in a terminal.
+- Thinking in dsh: off by default (`thinking_mode: chat`), `high` in the model picker turns it on.
+- README: "Agents" section, DeepSeek Harness on the pod and opencode on your computer.
+- Template: HTTP port 3080 (`dsh`).
+
+### Tested
+
+- In the `server-cuda-b13186` image with a stand-in for llama-server: install, reuse on the next
+  boot, provider and key, headless run from a login shell, both bind modes, profile files left
+  alone after a change, Strix skills loaded. Not yet tested with the real model on a GPU pod.
+
 ## [0.2.1] - 2026-12-19
 
 ### Changed
@@ -100,7 +125,8 @@ First release. Experimental: every setup was measured on one pod.
 - Cost per result, and an indicative owning vs renting comparison.
 - MIT license.
 
-[Unreleased]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/AWolf81/runpod-deepseek-v41-flash/compare/v0.1.0...v0.1.1
